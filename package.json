@@ -61,7 +61,7 @@
         "@nx/eslint-plugin": "24.2.1",
         "@nx/js": "24.2.1",
         "@nx/vitest": "24.2.1",
-        "@stylistic/eslint-plugin": "6.1.0",
+        "@stylistic/eslint-plugin": "6.1.1",
         "@swc-node/register": "1.12.1",
         "@swc/core": "1.16.31",
         "@swc/helpers": "0.5.24",
