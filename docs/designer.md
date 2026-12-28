@@ -1,0 +1,32 @@
+# The designer
+
+The designer edits the website as plain data and shows the real website in a frame. It needs only `@flamox365/website-model`, never a block component, so it can be written in any framework.
+
+## Form
+
+`blockDefinitions` describes every block: name, purpose, icon, where it may stand, and its fields. Each field has a `kind` that selects the control, a `label` and an optional `hint`.
+
+| Method                               | Purpose                                                                            |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `definition.createProperties(…)`     | The settings of a new block                                                        |
+| `field.availability(…)`              | Whether a setting has an effect right now, and the reason to show when it has none |
+| `definition.emptyReason(…)`          | Why a block does not appear yet                                                    |
+| `new WebsiteFormat().emptyBlocks(…)` | Everything that is still empty, for example to warn before publishing              |
+| `template.create(…)`                 | A complete new website                                                             |
+
+`pageDefinitions` contains every standard page. Users arrange blocks freely on the home page and on their own pages. On all other pages they turn sections on and off.
+
+## Preview
+
+The website renders the current draft with `editing: { parentOrigin }`. Blocks then carry their identifier and empty blocks explain what is missing. Published pages contain neither.
+
+Both sides exchange messages with `postMessage`. Read them with `parsePreviewMessage` and check source and origin first.
+
+| Message                  | Direction          | Purpose                                                               |
+| ------------------------ | ------------------ | --------------------------------------------------------------------- |
+| `website-preview:ready`  | Website → designer | The page is complete                                                  |
+| `website-preview:select` | Website → designer | The user clicked a block                                              |
+| `website-preview:mark`   | Designer → website | Highlights a block and scrolls to it on request                       |
+| `website-preview:load`   | Designer → website | Shows an address with the current draft and keeps the scroll position |
+
+The page `/designer` of the showcase is a small working example.

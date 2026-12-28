@@ -1,0 +1,157 @@
+---
+import { visitParameters } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
+import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
+import { MosaikSelect, MosaikSelectItem } from '@pixel-brewery/mosaik-elements-astro/components/select';
+import { MosaikTextbox } from '@pixel-brewery/mosaik-elements-astro/components/text-box';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'enquiry'>;
+
+const names = { offer: 'Angebot', availability: 'Verfügbarkeit', service: 'Service', general: 'Allgemeine Frage' } as const;
+const { block, context } = Astro.props;
+const { properties } = block;
+const { visit, routes, page } = context;
+const forms = properties.forms.filter((form): form is keyof typeof names => form in names);
+const current = forms.find((form) => form === visit.form) ?? forms[0];
+const withProduct = current === 'offer' || current === 'availability';
+const products = withProduct ? (await context.content.searchProducts({ text: '', filters: {}, sort: 'name' })).products : [];
+const productOptions = products.map((product) => ({ value: product.id, label: product.name }));
+const siteOptions = context.sites.map((site) => ({ value: site.id, label: site.name }));
+const chosenProduct = products.find((product) => product.id === visit.subject)?.id;
+const here = (parameters: Record<string, string> = {}) => routes.page(page.id, visit.recordId, parameters);
+const privacyHref = context.href('privacy');
+---
+
+{routes.enquiryUrl && current && (
+    <section class:list={['block block-enquiry', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {(properties.kicker || properties.title || properties.lead) && (
+                <header class="section-head">
+                    <div>
+                        {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                        {properties.title && (
+                            <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                                {properties.title}
+                            </h2>
+                        )}
+                        {properties.lead && <p class="lead">{properties.lead}</p>}
+                    </div>
+                </header>
+            )}
+            <form novalidate class="enquiry-form panel" method="post" action={routes.enquiryUrl}>
+                {visit.isSent ? (
+                    <div class="empty-state is-success" role="status">
+                        <mosaik-icon class="icon" icon="checkmarkCircle" aria-hidden="true" />
+                        <h3>Danke, deine Anfrage ist da</h3>
+                        <p>Wir melden uns so schnell wie möglich.</p>
+                        <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={here()}>
+                            <span slot="label">Noch eine Anfrage schreiben</span>
+                        </mosaik-button>
+                    </div>
+                ) : (
+                    <>
+                        {Object.entries({ ...routes.parameters, kind: current, page: page.id, record: visit.recordId }).map(([name, value]) => (
+                            <input type="hidden" {name} {value} />
+                        ))}
+                        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="decoy" />
+                        {forms.length > 1 && (
+                            <div class="chips" role="group" aria-label="Art der Anfrage">
+                                {forms.map((form) => (
+                                    <a
+                                        class:list={['chip', form === current && 'is-active']}
+                                        href={here({ [visitParameters.form]: form })}
+                                        aria-current={form === current ? 'true' : undefined}
+                                    >
+                                        {names[form]}
+                                    </a>
+                                ))}
+                            </div>
+                        )}
+                        <div class="fields">
+                            {current === 'offer' && (
+                                <>
+                                    <MosaikFormField class="field" label="Welcher Ofen?" name="product">
+                                        <MosaikSelect value={chosenProduct ?? ''}>
+                                            <MosaikSelectItem value="" label="Noch offen" />
+                                            {productOptions.map(({ value, label }) => (
+                                                <MosaikSelectItem {value} {label} />
+                                            ))}
+                                        </MosaikSelect>
+                                    </MosaikFormField>
+                                    <MosaikFormField class="field" label="Postleitzahl" name="postcode">
+                                        <MosaikTextbox type="text" autocomplete value="" maxlength={10} />
+                                    </MosaikFormField>
+                                </>
+                            )}
+                            {current === 'availability' && (
+                                <>
+                                    <MosaikFormField class="field" label="Welcher Ofen?" name="product">
+                                        <MosaikSelect value={chosenProduct ?? productOptions[0]?.value ?? ''}>
+                                            {productOptions.map(({ value, label }) => (
+                                                <MosaikSelectItem {value} {label} />
+                                            ))}
+                                        </MosaikSelect>
+                                    </MosaikFormField>
+                                    <MosaikFormField class="field" label="An welchem Standort?" name="site">
+                                        <MosaikSelect value={siteOptions[0]?.value ?? ''}>
+                                            {siteOptions.map(({ value, label }) => (
+                                                <MosaikSelectItem {value} {label} />
+                                            ))}
+                                        </MosaikSelect>
+                                    </MosaikFormField>
+                                </>
+                            )}
+                            {current === 'service' && (
+                                <>
+                                    <MosaikFormField class="field" label="Worum geht es?" name="topic">
+                                        <MosaikSelect value="maintenance">
+                                            <MosaikSelectItem value="maintenance" label="Wartung" />
+                                            <MosaikSelectItem value="part" label="Ersatzteil" />
+                                            <MosaikSelectItem value="fault" label="Störung" />
+                                        </MosaikSelect>
+                                    </MosaikFormField>
+                                    <MosaikFormField class="field" label="Modell deines Ofens" name="model">
+                                        <MosaikTextbox type="text" autocomplete value="" maxlength={200} />
+                                    </MosaikFormField>
+                                </>
+                            )}
+                            <MosaikFormField class="field" label="Dein Name" name="name" required>
+                                <MosaikTextbox type="text" autocomplete required value="" maxlength={200} />
+                            </MosaikFormField>
+                            <MosaikFormField class="field" label="E-Mail" name="email" required>
+                                <MosaikTextbox type="email" autocomplete keyboard="email" required value="" maxlength={200} />
+                            </MosaikFormField>
+                        </div>
+                        <MosaikFormField class="field" label={current === 'service' ? 'Was ist passiert?' : 'Deine Nachricht'} name="message" required>
+                            <MosaikTextbox type="text" multiline multilineRows={4} autocomplete required value="" maxlength={5000} />
+                        </MosaikFormField>
+                        <MosaikFormField class="agreement" name="agreement" required>
+                            <MosaikCheckbox required>
+                                <span slot="label">
+                                    Ihr dürft meine Angaben nutzen, um mir zu antworten.
+                                    {privacyHref && (
+                                        <>
+                                            {' '}
+                                            Mehr dazu im <a href={privacyHref}>Datenschutz</a>.
+                                        </>
+                                    )}
+                                </span>
+                            </MosaikCheckbox>
+                        </MosaikFormField>
+                        <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
+                            <span slot="label">Anfrage senden</span>
+                        </MosaikButton>
+                    </>
+                )}
+            </form>
+        </div>
+    </section>
+)}
+<script>
+    import '../browser/FormFields.js';
+</script>

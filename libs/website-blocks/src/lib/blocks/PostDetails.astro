@@ -1,0 +1,76 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import { blockMarkers } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { paragraphs } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'postDetails'>;
+
+const { block, context } = Astro.props;
+const { post } = context;
+const others = block.properties.more ? (await context.content.posts()).filter((candidate) => candidate.id !== post.id).slice(0, 3) : [];
+---
+
+<article class="block block-post-details" {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class="page-title">
+            <p class="meta">
+                {post.topic}
+                {block.properties.date && `, ${post.date}`}
+            </p>
+            <h1>{post.name}</h1>
+            <p class="lead">{post.description}</p>
+        </div>
+        <div class="picture">
+            <img {...imageAttributes(post.image, { eager: true })} />
+        </div>
+        <div class="prose">
+            {post.sections.map((section) => (
+                <>
+                    <h2>{section.title}</h2>
+                    {paragraphs(section.text).map((lines) => (
+                        <p>
+                            {lines.map((line, index) => (
+                                <>
+                                    {index > 0 && <br />}
+                                    {line}
+                                </>
+                            ))}
+                        </p>
+                    ))}
+                    {section.points && (
+                        <ul>
+                            {section.points.map((point) => (
+                                <li>{point}</li>
+                            ))}
+                        </ul>
+                    )}
+                </>
+            ))}
+        </div>
+        {others.length > 0 && (
+            <aside class="more-posts">
+                <h2>Weitere Beiträge</h2>
+                <div class="grid posts">
+                    {others.map((other) => (
+                        <mosaik-card class="card post-card" appearance="outline" role="article">
+                            <a class="picture" href={context.href(`post:${other.id}`)} tabindex="-1" aria-hidden="true">
+                                <img {...imageAttributes(other.image, { alt: '' })} />
+                            </a>
+                            <div class="post-card-body">
+                                <p class="meta">
+                                    {other.topic}, {other.minutes} Minuten Lesezeit
+                                </p>
+                                <h3>
+                                    <a href={context.href(`post:${other.id}`)}>{other.name}</a>
+                                </h3>
+                                <p>{other.description}</p>
+                            </div>
+                        </mosaik-card>
+                    ))}
+                </div>
+            </aside>
+        )}
+    </div>
+</article>

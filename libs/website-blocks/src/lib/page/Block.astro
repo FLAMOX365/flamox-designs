@@ -1,0 +1,31 @@
+---
+import { blockDefinition, type IBlock } from '@flamox365/website-model';
+import { blockComponents } from '../blocks/blockComponents.js';
+import { blockMarkers } from '../context/blockMarkers.js';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+
+/** Selects the component of a block. An empty block shows a hint in the designer and nothing on the website. */
+interface Props {
+    readonly block: IBlock;
+    readonly context: WebsiteContext;
+}
+
+const { block, context } = Astro.props;
+/* Every component accepts exactly the block type it is listed under. */
+const components = blockComponents as unknown as Readonly<Partial<Record<string, (props: Props) => unknown>>>;
+const Component = block.enabled ? components[block.type] : undefined;
+const reason = Component && blockDefinition(block.type).emptyReason(block.properties, context.website);
+---
+
+{Component &&
+    (reason === undefined ? (
+        <Component {block} {context} />
+    ) : (
+        context.editing && (
+            <section class="block block-empty" {...blockMarkers(block, context)}>
+                <div class="container">
+                    <p>Dieser Abschnitt ist leer und erscheint nicht auf der Webseite. {reason}</p>
+                </div>
+            </section>
+        )
+    ))}

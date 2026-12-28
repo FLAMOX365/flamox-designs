@@ -1,0 +1,59 @@
+---
+import { visitParameters } from '@flamox365/website-model';
+import { WebsiteNavigation } from '../context/WebsiteNavigation.js';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { pick } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'categories'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const categories = pick(context.categories, properties.picked);
+const cards = categories.map((category) => ({
+    category,
+    picture: context.settings.design === 'classic' ? (category.roomImage ?? category.image) : category.image,
+    href: context.routes.page('products', '', { [visitParameters.category]: category.id }),
+}));
+const links = new WebsiteNavigation(context).links(properties.links);
+---
+
+{categories.length > 0 && context.isEnabled('products') && (
+    <section class:list={['block block-categories', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {(properties.kicker || properties.title || properties.lead) && (
+                <header class="section-head">
+                    <div>
+                        {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                        {properties.title && (
+                            <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                                {properties.title}
+                            </h2>
+                        )}
+                        {properties.lead && <p class="lead">{properties.lead}</p>}
+                    </div>
+                </header>
+            )}
+            <div class={`categories count-${categories.length}`}>
+                {cards.map(({ category, picture, href }) => (
+                    <a class="category-card" {href}>
+                        <img {...imageAttributes(picture, { alt: '' })} />
+                        <span>
+                            <strong>{category.name}</strong>
+                            <small>{category.description}</small>
+                            <b class="category-action">Modelle entdecken</b>
+                        </span>
+                    </a>
+                ))}
+            </div>
+            {links.length > 0 && (
+                <p class="more-links">
+                    {links.map((link) => (
+                        <a href={link.href}>{link.label}</a>
+                    ))}
+                </p>
+            )}
+        </div>
+    </section>
+)}

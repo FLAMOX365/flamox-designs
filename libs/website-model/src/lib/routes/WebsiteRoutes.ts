@@ -1,0 +1,146 @@
+// #region Imports
+
+import type { ICategory, ICompany, ISite } from '../content/records.js';
+import type { IPage, IWebsite } from '../website/IWebsite.js';
+import { pageDefinitions } from '../website/pageDefinitions.js';
+import { visitParameters, WebsiteVisit } from './WebsiteVisit.js';
+import { WebsiteTarget, type ContactKind, type RecordKind } from './WebsiteTarget.js';
+
+// #endregion
+
+/**
+ * What the host knows about the addresses of a website.
+ *
+ * @public
+ */
+export interface IWebsiteRoutesOptions {
+    /** The path below which the website is served, for example `/` or `/ofenhaus`. */
+    readonly basePath?: string;
+    /** The address of the booking page. Without it no booking button appears. */
+    readonly bookingUrl?: string;
+    /** The address that receives enquiries. Without it no form appears. */
+    readonly enquiryUrl?: string;
+    /** Adds parameters to every address, for example the token of a preview. */
+    readonly parameters?: Readonly<Record<string, string>>;
+}
+
+/**
+ * Translates between destinations and addresses.
+ *
+ * @public
+ */
+export class WebsiteRoutes {
+    // #region Fields
+
+    public readonly enquiryUrl: string | undefined;
+    /** Parameters that every address and every form carries along. */
+    public readonly parameters: Readonly<Record<string, string>>;
+    private readonly _website: IWebsite;
+    private readonly _basePath: string;
+    private readonly _bookingUrl: string | undefined;
+
+    // #endregion
+
+    // #region Ctor
+
+    constructor(website: IWebsite, options: IWebsiteRoutesOptions = {}) {
+        this._website = website;
+        this._basePath = `/${options.basePath ?? ''}`.replace(/\/{2,}/gu, '/').replace(/\/$/u, '');
+        this._bookingUrl = options.bookingUrl;
+        this.enquiryUrl = options.enquiryUrl;
+        this.parameters = options.parameters ?? {};
+    }
+
+    // #endregion
+
+    // #region Methods
+
+    /**
+     * Finds the address of a destination.
+     *
+     * @param target - The stored destination.
+     * @param company - Provides phone number and email address.
+     * @returns Nothing when the destination does not exist or its page is turned off, so no button ever leads nowhere.
+     */
+    public href(target: string, company?: Pick<ICompany, 'phone' | 'email'>): string | undefined {
+        const parsed = WebsiteTarget.parse(target);
+        if (!parsed) return undefined;
+        switch (parsed.kind) {
+            case 'booking':
+                return this._bookingUrl;
+            case 'phone':
+                return company?.phone ? `tel:${company.phone.replace(/[^\d+]/gu, '')}` : undefined;
+            case 'email':
+                return company?.email ? `mailto:${encodeURIComponent(company.email).replace('%40', '@')}` : undefined;
+            case 'page':
+                return this.page(parsed.id);
+            case 'category':
+                return this.page('products', '', { [visitParameters.category]: parsed.id });
+            default:
+                return this.record(parsed.kind, parsed.id);
+        }
+    }
+
+    /** The address of a page with additional parameters. */
+    public page(id: string, recordId = '', parameters: Readonly<Record<string, string | readonly string[]>> = {}): string | undefined {
+        const page = this._website.pages.find((candidate) => candidate.id === id && candidate.enabled);
+        if (!page) return undefined;
+        const path = [this._basePath, page.slug, encodeURIComponent(recordId)].filter(Boolean).join('/') || '/';
+        const query = new URLSearchParams(this.parameters);
+        for (const [name, values] of Object.entries(parameters)) for (const value of [values].flat()) query.append(name, value);
+        return query.size ? `${path}?${query}` : path;
+    }
+
+    /**
+     * Finds the page for an address.
+     *
+     * @returns Nothing for an unknown or disabled page. Whether a record exists is decided by the content.
+     */
+    public resolve(url: URL): WebsiteVisit | undefined {
+        const base = this._basePath;
+        if (base && url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return undefined;
+        let segments: string[];
+        try {
+            segments = url.pathname.slice(base.length).split('/').filter(Boolean).map(decodeURIComponent);
+        } catch {
+            return undefined;
+        }
+        const [slug = '', recordId = '', ...rest] = segments;
+        if (rest.length) return undefined;
+        const page = this._website.pages.find(
+            (candidate) => candidate.enabled && candidate.slug === slug && Boolean(this.recordKind(candidate)) === Boolean(recordId),
+        );
+        return page ? new WebsiteVisit(page, recordId, url.searchParams) : undefined;
+    }
+
+    /**
+     * Lists every destination a user can choose, with the names from the menu.
+     *
+     * @param categories - The categories of the organization.
+     * @param sites - The sites of the organization.
+     */
+    public targets(categories: readonly ICategory[], sites: readonly ISite[]): { readonly value: string; readonly label: string }[] {
+        const contacts: readonly [ContactKind, string][] = [
+            ['booking', 'Termin vereinbaren'],
+            ['phone', 'Anrufen'],
+            ['email', 'E-Mail schreiben'],
+        ];
+        return [
+            ...this._website.pages.filter((page) => !this.recordKind(page)).map((page) => ({ value: page.id, label: page.name })),
+            ...categories.map((category) => ({ value: WebsiteTarget.record('category', category.id), label: category.name })),
+            ...sites.map((site) => ({ value: WebsiteTarget.record('site', site.id), label: site.name })),
+            ...contacts.map(([value, label]) => ({ value, label })),
+        ];
+    }
+
+    private record(kind: RecordKind, id: string): string | undefined {
+        const definition = pageDefinitions.find((candidate) => candidate.record === kind);
+        return definition && this.page(definition.id, id);
+    }
+
+    private recordKind(page: IPage): RecordKind | undefined {
+        return pageDefinitions.find((definition) => definition.id === page.id)?.record;
+    }
+
+    // #endregion
+}

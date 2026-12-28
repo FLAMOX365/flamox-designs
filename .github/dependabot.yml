@@ -1,0 +1,40 @@
+# Green Dependabot pull requests merge automatically: .github/workflows/dependabot-merge.yml
+version: 2
+updates:
+    - package-ecosystem: npm
+      directory: /
+      rebase-strategy: auto
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      ignore:
+          # Dependabot cannot read GitHub Packages of another organization, and a new Mosaik needs a look at every design.
+          - dependency-name: '@pixel-brewery/*'
+      commit-message:
+          prefix: chore(deps)
+          prefix-development: chore(deps-dev)
+      groups:
+          astro-updates:
+              patterns: [astro, '@astrojs/*', astro-eslint-parser, eslint-plugin-astro]
+          font-updates:
+              patterns: ['@fontsource-variable/*']
+          nx-updates:
+              patterns: ['@nx/*', nx]
+          testing-updates:
+              patterns: [vite, vitest, '@vitest/*']
+          linting-updates:
+              patterns: [eslint*, '@eslint/*', typescript-eslint, '@typescript-eslint/*', prettier]
+
+    - package-ecosystem: github-actions
+      directory: /
+      rebase-strategy: auto
+      schedule:
+          interval: weekly
+          day: monday
+      open-pull-requests-limit: 5
+      commit-message:
+          prefix: chore(ci)
+      groups:
+          github-actions-updates:
+              patterns: ['*']

@@ -1,0 +1,62 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'process'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
+---
+
+<section class:list={['block block-process', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {(properties.kicker || properties.title || properties.lead) && (
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                    {properties.lead && <p class="lead">{properties.lead}</p>}
+                </div>
+            </header>
+        )}
+        <ol class="process-steps">
+            {properties.steps.map((step) => (
+                <li>
+                    <h3>{step.name}</h3>
+                    <p>{step.text}</p>
+                </li>
+            ))}
+        </ol>
+        {(actionHref || secondHref) && (
+            <div class="buttons">
+                {actionHref && (
+                    <mosaik-button
+                        class:list={['button', properties.actionTarget === 'phone' && 'is-phone']}
+                        variant="primary"
+                        appearance="solid"
+                        href={actionHref}
+                    >
+                        <span slot="label">{properties.actionLabel}</span>
+                    </mosaik-button>
+                )}
+                {secondHref && (
+                    <mosaik-button
+                        class:list={['button is-outlined', properties.secondActionTarget === 'phone' && 'is-phone']}
+                        variant="primary"
+                        appearance="outline"
+                        href={secondHref}
+                    >
+                        <span slot="label">{properties.secondActionLabel}</span>
+                    </mosaik-button>
+                )}
+            </div>
+        )}
+    </div>
+</section>

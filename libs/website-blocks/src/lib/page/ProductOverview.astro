@@ -1,0 +1,152 @@
+---
+import { visitParameters } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
+import { MosaikRadio, MosaikRadioGroup } from '@pixel-brewery/mosaik-elements-astro/components/radio';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { blockMarkers } from '../context/blockMarkers.js';
+import { formatPrice } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+import { findBlock } from './findBlock.js';
+
+/** Images, price and configuration of a product. The sum updates in the browser. */
+interface Props {
+    readonly context: WebsiteContext;
+}
+
+const { context } = Astro.props;
+const { page, product, settings, routes } = context;
+const media = findBlock(page, 'productMedia');
+const price = findBlock(page, 'productPrice');
+const options = findBlock(page, 'productOptions');
+const showsPrice = settings.prices && product.price !== null;
+const hasOptions = product.colors.length > 0 || product.extras.length > 0;
+const enquiryHref = routes.page('contact', '', { [visitParameters.form]: 'offer', [visitParameters.subject]: product.id });
+const isColor = (value: string) => /^#[0-9a-f]{6}$/iu.test(value);
+---
+
+<section class="block product-overview">
+    <div class="container product-layout" data-price={showsPrice ? product.price : undefined}>
+        {media && (
+            <div class="product-media" {...blockMarkers(media, context)}>
+                <div class="picture product-image">
+                    <img {...imageAttributes(product.image, { eager: true })} />
+                </div>
+                {media.properties.room && product.roomImage && (
+                    <div class="picture product-room">
+                        <img {...imageAttributes(product.roomImage)} />
+                    </div>
+                )}
+            </div>
+        )}
+        <div class="product-summary">
+            <div class="page-title">
+                <p class="meta">
+                    {product.manufacturer}, {product.categoryName}
+                </p>
+                <h1>{product.name}</h1>
+                <p class="lead">{product.description}</p>
+            </div>
+            {price && (
+                <div class="product-price" {...blockMarkers(price, context)}>
+                    {settings.prices && (
+                        <>
+                            <p class="total-price" aria-live="polite">
+                                {product.price === null ? 'Preis auf Anfrage' : formatPrice(product.price)}
+                            </p>
+                            <p class="meta">{price.properties.note}</p>
+                        </>
+                    )}
+                    <div class="buttons">
+                        {price.properties.actionLabel && enquiryHref && (
+                            <mosaik-button class="button" variant="primary" appearance="solid" href={enquiryHref}>
+                                <span slot="label">{price.properties.actionLabel}</span>
+                            </mosaik-button>
+                        )}
+                        {context.isEnabled('finder') && (
+                            <MosaikButton
+                                data-list="wishlist"
+                                data-product={product.id}
+                                data-name={product.name}
+                                class="button is-outlined"
+                                variant="primary"
+                                appearance="outline"
+                                type="button"
+                                aria-pressed={false}
+                            >
+                                <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
+                                <span slot="label">Merken</span>
+                            </MosaikButton>
+                        )}
+                    </div>
+                </div>
+            )}
+            {options && hasOptions && (
+                <div class="product-options" {...blockMarkers(options, context)}>
+                    <h2>{options.properties.title}</h2>
+                    {product.colors.length > 0 && (
+                        <fieldset>
+                            <legend>Farbe</legend>
+                            <MosaikRadioGroup class="swatches" aria-label="Farbe" value={product.colors[0]?.name}>
+                                {product.colors.map((color) => (
+                                    <MosaikRadio class="swatch" value={color.name} label={color.name} data-image={color.image.src} data-alt={color.image.alt}>
+                                        <i slot="checkmark" style={isColor(color.value) ? `background:${color.value}` : undefined} />
+                                    </MosaikRadio>
+                                ))}
+                            </MosaikRadioGroup>
+                        </fieldset>
+                    )}
+                    {product.extras.length > 0 && (
+                        <fieldset>
+                            <legend>Ausstattung</legend>
+                            {product.extras.map((extra) => (
+                                <div class="extra">
+                                    <MosaikCheckbox
+                                        class="check"
+                                        value={extra.name}
+                                        label={extra.name}
+                                        data-price={settings.prices ? extra.price : undefined}
+                                    />
+                                    {settings.prices && <small>{formatPrice(extra.price)}</small>}
+                                </div>
+                            ))}
+                        </fieldset>
+                    )}
+                </div>
+            )}
+        </div>
+    </div>
+</section>
+<script>
+    import '../browser/VisitorLists.js';
+    import type { CheckboxElement } from '@pixel-brewery/mosaik-elements-foundation/components/check-box';
+    import { formatPrice } from '../context/formatting.js';
+
+    function showColor(layout: HTMLElement, { dataset }: HTMLElement): void {
+        const image = layout.querySelector<HTMLImageElement>('.product-image img');
+        if (!image || !dataset['image']) return;
+        image.removeAttribute('srcset');
+        image.src = dataset['image'];
+        image.alt = dataset['alt'] ?? '';
+    }
+
+    function showPrice(layout: HTMLElement): void {
+        const output = layout.querySelector('.total-price');
+        const price = layout.dataset['price'];
+        if (!output || price === undefined) return;
+        const extras = [...layout.querySelectorAll<CheckboxElement>('mosaik-checkbox[data-price]')].filter((extra) => extra.isChecked);
+        output.textContent = formatPrice(extras.reduce((sum, extra) => sum + Number(extra.dataset['price']), Number(price)));
+    }
+
+    for (const type of ['checked', 'unchecked']) {
+        document.addEventListener(type, ({ target }) => {
+            const layout = target instanceof HTMLElement ? target.closest<HTMLElement>('.product-layout') : null;
+            if (!layout || !(target instanceof HTMLElement)) return;
+            if (target.localName === 'mosaik-radio') {
+                if (type === 'checked') showColor(layout, target);
+            } else showPrice(layout);
+        });
+    }
+</script>

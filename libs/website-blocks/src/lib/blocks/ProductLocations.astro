@@ -1,0 +1,42 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { pick } from '../context/formatting.js';
+
+type Props = IBlockProps<'productLocations'>;
+
+const { block, context } = Astro.props;
+const sites = pick(context.sites, context.product.siteIds);
+---
+
+{sites.length > 0 && (
+    <section class:list={['block block-product-locations is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                </header>
+            )}
+            <ul class="locations">
+                {sites.map((site) => (
+                    <li>
+                        <mosaik-icon class="icon" icon="location" aria-hidden="true" />
+                        <div>
+                            <strong>
+                                <a href={context.href(`site:${site.id}`)}>{site.name}</a>
+                            </strong>
+                            <span>{site.street}</span>
+                        </div>
+                        {context.href('booking') && (
+                            <mosaik-button class="button is-text" variant="primary" appearance="plain" href={context.href('booking')}>
+                                <span slot="label">Termin vereinbaren</span>
+                            </mosaik-button>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+)}

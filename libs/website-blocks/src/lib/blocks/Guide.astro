@@ -1,0 +1,67 @@
+---
+import { visitParameters } from '@flamox365/website-model';
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { pick } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'guide'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const { page, visit, routes } = context;
+const all = pick(await context.content.posts(), properties.picked);
+const topics = [...new Set(all.map((post) => post.topic))];
+const topic = properties.topics && topics.includes(visit.topic) ? visit.topic : '';
+const posts = topic ? all.filter((post) => post.topic === topic) : all;
+---
+
+{all.length > 0 && (
+    <section class:list={['block block-guide', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                    {properties.lead && <p class="lead">{properties.lead}</p>}
+                </div>
+                {properties.topics && topics.length > 1 && (
+                    <div class="chips">
+                        {['', ...topics].map((name) => (
+                            <a
+                                class:list={['chip', name === topic && 'is-active']}
+                                href={routes.page(page.id, '', name ? { [visitParameters.topic]: name } : {})}
+                                aria-current={name === topic ? 'true' : undefined}
+                            >
+                                {name || 'Alle'}
+                            </a>
+                        ))}
+                    </div>
+                )}
+            </header>
+            <div class="grid posts">
+                {posts.map((post) => (
+                    <mosaik-card class="card post-card" appearance="outline" role="article">
+                        <a class="picture" href={context.href(`post:${post.id}`)} tabindex="-1" aria-hidden="true">
+                            <img {...imageAttributes(post.image, { alt: '' })} />
+                        </a>
+                        <div class="post-card-body">
+                            <p class="meta">
+                                {post.topic}, {post.minutes} Minuten Lesezeit
+                            </p>
+                            <h3>
+                                <a href={context.href(`post:${post.id}`)}>{post.name}</a>
+                            </h3>
+                            <p>{post.description}</p>
+                        </div>
+                    </mosaik-card>
+                ))}
+            </div>
+        </div>
+    </section>
+)}

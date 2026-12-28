@@ -1,0 +1,48 @@
+{
+    "name": "website-blocks",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/website-blocks/src",
+    "projectType": "library",
+    "tags": ["lib"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/website-blocks",
+                "tsConfig": "libs/website-blocks/tsconfig.lib.json",
+                "packageJson": "libs/website-blocks/package.json",
+                "main": "libs/website-blocks/src/index.ts",
+                "assets": [
+                    "libs/website-blocks/*.md",
+                    {
+                        "input": "libs/website-blocks/src",
+                        "glob": "**/*.{astro,css,svg}",
+                        "output": "src"
+                    },
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "commands": ["tsc --noEmit -p libs/website-blocks/tsconfig.lib.json", "astro check --root libs/website-blocks --tsconfig tsconfig.spec.json"],
+                "parallel": false
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/website-blocks"
+            }
+        }
+    }
+}

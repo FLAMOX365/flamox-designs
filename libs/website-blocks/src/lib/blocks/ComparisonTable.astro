@@ -1,0 +1,59 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'comparisonTable'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+---
+
+<section class:list={['block block-comparison-table', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {(properties.kicker || properties.title) && (
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                </div>
+            </header>
+        )}
+        <div class="table-frame">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Leistung</th>
+                        <th scope="col">{properties.firstColumn}</th>
+                        <th scope="col">{properties.secondColumn}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {properties.rows.map((row) => (
+                        <tr>
+                            <th scope="row">{row.name}</th>
+                            {[row.first, row.second].map((value) => (
+                                <td>
+                                    {value === 'Ja' ? (
+                                        <span class="value-yes">
+                                            <mosaik-icon class="icon" icon="checkmark" aria-hidden="true" />
+                                            Ja
+                                        </span>
+                                    ) : value === 'Nein' ? (
+                                        <span class="value-no">Nein</span>
+                                    ) : (
+                                        value
+                                    )}
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

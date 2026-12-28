@@ -1,0 +1,67 @@
+---
+/** Shows how a designer embeds a website and exchanges messages with it. */
+const address = '/studio/stage?vorschau=1';
+---
+
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Vorschau im Designer</title>
+        <style>
+            body {
+                margin: 0;
+                display: grid;
+                grid-template-rows: auto 1fr;
+                height: 100vh;
+                font:
+                    16px/1.5 system-ui,
+                    sans-serif;
+            }
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                align-items: center;
+                padding: 12px 16px;
+            }
+            iframe {
+                width: 100%;
+                height: 100%;
+                border: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <button type="button" value="/studio/stage?vorschau=1">
+                Bühne
+            </button>
+            <button type="button" value="/studio/magazine?vorschau=1">
+                Magazin
+            </button>
+            <button type="button" value="/studio/stage/oefen?vorschau=1">
+                Artikelliste
+            </button>
+            <output>Klick einen Abschnitt an.</output>
+        </header>
+        <iframe src={address} title="Vorschau der Webseite"></iframe>
+        <script>
+            import { parsePreviewMessage, type PreviewMessage } from '@flamox365/website-model';
+
+            const frame = document.querySelector('iframe');
+            const output = document.querySelector('output');
+            const send = (message: PreviewMessage) => frame?.contentWindow?.postMessage(message, location.origin);
+
+            window.addEventListener('message', (event) => {
+                if (event.source !== frame?.contentWindow || event.origin !== location.origin) return;
+                const message = parsePreviewMessage(event.data);
+                if (message?.type !== 'website-preview:select') return;
+                if (output) output.textContent = `Ausgewählt: ${message.blockId}`;
+                send({ type: 'website-preview:mark', blockId: message.blockId, scroll: false });
+            });
+            for (const button of document.querySelectorAll('button')) button.onclick = () => send({ type: 'website-preview:load', url: button.value });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,13 @@
+{
+    "name": "@flamox365/website-showcase",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@astrojs/node": "11.2.2",
+        "@flamox365/website-blocks": "workspace:^",
+        "@flamox365/website-model": "workspace:^",
+        "@pixel-brewery/mosaik-elements-astro": "^0.1.280",
+        "astro": "7.5.3"
+    }
+}

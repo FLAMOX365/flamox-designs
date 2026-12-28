@@ -1,0 +1,50 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'siteArea'>;
+
+const { block, context } = Astro.props;
+const { site } = context;
+const map = await context.content.siteMap([site.id]);
+const mapUrl = map?.url.startsWith('https://') ? map.url : undefined;
+---
+
+{site.area.length > 0 && (
+    <section class:list={['block block-site-area', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            <div class="service-area">
+                {block.properties.title && (
+                    <header class="section-head">
+                        <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                    </header>
+                )}
+                <ul class="chips">
+                    {site.area.map((place) => (
+                        <li class="chip">{place}</li>
+                    ))}
+                </ul>
+                {map && mapUrl && (
+                    <div class="map" data-embed={mapUrl} data-name="Karte mit Standorten">
+                        <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                            <path class="map-green" d="M980 60h380v250l-190 80l-190 -90ZM90 120h270v210H90Z" />
+                            <path class="map-water" d="M0 700C300 620 420 860 760 800S1300 600 1600 720V1000H0Z" />
+                            <path class="map-road" stroke-width="26" d="M0 460C400 400 700 520 1600 380M700 0C680 360 860 560 800 1000" />
+                            <path class="map-road" stroke-width="12" d="M0 220H1600M260 0V700M480 0V640M1120 0V680M1380 0V700M0 580C500 560 900 640 1600 540" />
+                        </svg>
+                        <div class="map-consent">
+                            <p>Die Karte kommt von {map.provider}. Beim Laden werden Daten dorthin übertragen.</p>
+                            <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button">
+                                <span slot="label">Karte laden</span>
+                            </MosaikButton>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    </section>
+)}
+<script>
+    import '../browser/embeds.js';
+</script>

@@ -1,0 +1,19 @@
+{
+    "singleQuote": true,
+    "tabWidth": 4,
+    "plugins": ["prettier-plugin-astro"],
+    "overrides": [
+        {
+            "files": "*.*",
+            "options": {
+                "printWidth": 160
+            }
+        },
+        {
+            "files": "*.astro",
+            "options": {
+                "parser": "astro"
+            }
+        }
+    ]
+}

@@ -1,0 +1,112 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
+import { MosaikCookiesConsent } from '@pixel-brewery/mosaik-elements-astro/components/cookie-consent';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { blockMarkers } from '../context/blockMarkers.js';
+
+/** Asks before anything is measured. Accepting and declining look the same. */
+interface Props {
+    readonly context: WebsiteContext;
+}
+
+const { context } = Astro.props;
+const { consent } = context.website.globals;
+const { measure, advertising, title, lead } = consent.properties;
+const isSelected = context.editing?.selectedBlockId === consent.id;
+---
+
+{measure && (!context.editing || isSelected) && (
+    <MosaikCookiesConsent
+        class="consent"
+        header={title}
+        hasAcceptedCookies={!isSelected}
+        hidden={!isSelected}
+        customizable={advertising}
+        aria-label="Einwilligung"
+        {...blockMarkers(consent, context)}
+    >
+        <p>{lead}</p>
+        {advertising && (
+            <div slot="settings" class="consent-choices">
+                <MosaikCheckbox class="check" value="measure" label="Besuche zählen" />
+                <MosaikCheckbox class="check" value="advertising" label="Werbung messen" />
+                <MosaikButton class="button is-outlined" variant="primary" appearance="outline" data-consent="selection">
+                    <span slot="label">Auswahl speichern</span>
+                </MosaikButton>
+            </div>
+        )}
+        <MosaikButton slot="actions" class="button is-outlined" variant="primary" appearance="outline" data-consent="all">
+            <span slot="label">{advertising ? 'Alle akzeptieren' : 'Ja, gern'}</span>
+        </MosaikButton>
+        <MosaikButton slot="actions" class="button is-outlined" variant="primary" appearance="outline" data-consent="none">
+            <span slot="label">{advertising ? 'Alle ablehnen' : 'Nein, danke'}</span>
+        </MosaikButton>
+    </MosaikCookiesConsent>
+)}
+<script>
+    import type { CheckboxElement } from '@pixel-brewery/mosaik-elements-foundation/components/check-box';
+    import type { CookiesConsentElement } from '@pixel-brewery/mosaik-elements-foundation/components/cookie-consent';
+    import { PageRefresher } from '../browser/PageRefresher.js';
+
+    /** What a visitor agreed to. The host of the website receives every decision as the event `website:consent` and measures nothing before. */
+    interface IConsent {
+        readonly measure: boolean;
+        readonly advertising: boolean;
+    }
+
+    const key = 'website-consent';
+    const find = () => document.querySelector<CookiesConsentElement>('mosaik-cookies-consent');
+    const announce = (detail: IConsent) => document.dispatchEvent(new CustomEvent<IConsent>('website:consent', { detail }));
+
+    function read(): IConsent | undefined {
+        try {
+            const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+            if (typeof value !== 'object' || value === null || !('measure' in value) || !('advertising' in value)) return undefined;
+            return { measure: value.measure === true, advertising: value.advertising === true };
+        } catch {
+            return undefined;
+        }
+    }
+
+    async function show(): Promise<void> {
+        const element = find();
+        if (!element) return;
+        await customElements.whenDefined(element.localName);
+        element.intl = Object.assign(element.intl, { customizeLabel: 'Einzeln auswählen', settingsLabel: 'Auswahl' });
+        const stored = read();
+        for (const checkbox of element.querySelectorAll<CheckboxElement>('mosaik-checkbox')) {
+            checkbox.isChecked = stored?.[checkbox.getAttribute('value') as keyof IConsent] ?? false;
+        }
+        element.hasAcceptedCookies = false;
+    }
+
+    function decide(element: CookiesConsentElement, choice: string | undefined): void {
+        const checkboxes = [...element.querySelectorAll<CheckboxElement>('mosaik-checkbox')];
+        const agrees = (name: keyof IConsent) =>
+            choice === 'selection' && checkboxes.some((checkbox) => checkbox.getAttribute('value') === name && checkbox.isChecked);
+        const consent: IConsent =
+            choice === 'all' ? { measure: true, advertising: checkboxes.length > 0 } : { measure: agrees('measure'), advertising: agrees('advertising') };
+        try {
+            localStorage.setItem(key, JSON.stringify(consent));
+        } catch {
+            // Without storage the decision applies to this page only.
+        }
+        element.hasAcceptedCookies = true;
+        announce(consent);
+    }
+
+    document.addEventListener('click', ({ target }) => {
+        const button = target instanceof Element ? target.closest<HTMLElement>('mosaik-button[data-consent], mosaik-button[data-opens-consent]') : null;
+        const element = find();
+        if (button?.hasAttribute('data-opens-consent'))
+            void show().then(() => element?.querySelector<HTMLElement>('mosaik-button[data-consent="all"]')?.focus());
+        else if (button && element) decide(element, button.dataset['consent']);
+    });
+    document.addEventListener(PageRefresher.refreshed, () => {
+        if (!read()) void show();
+    });
+    const stored = read();
+    if (stored) announce(stored);
+    else void show();
+</script>

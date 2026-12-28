@@ -1,0 +1,50 @@
+{
+    "name": "@flamox365/website-model",
+    "version": "0.0.0",
+    "description": "Settings, designs, templates and validation rules of FLAMOX365 websites. Pure TypeScript without a user interface.",
+    "keywords": [
+        "website",
+        "blocks",
+        "schema",
+        "template",
+        "design",
+        "zod"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-website-blocks#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-website-blocks/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-website-blocks.git",
+        "directory": "libs/website-model"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        }
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "zod": "^4.6.7"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

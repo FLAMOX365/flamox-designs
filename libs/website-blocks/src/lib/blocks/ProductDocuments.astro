@@ -1,0 +1,33 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'productDocuments'>;
+
+const { block, context } = Astro.props;
+const { documents } = context.product;
+---
+
+{documents.length > 0 && (
+    <section class:list={['block block-product-documents is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                </header>
+            )}
+            <ul class="documents">
+                {documents.map((document) => (
+                    <li>
+                        <a href={document.url}>
+                            <mosaik-icon class="icon" icon="documentArrowDown" aria-hidden="true" />
+                            <span>{document.name}</span>
+                            <small>{document.size}</small>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+)}

@@ -1,0 +1,11 @@
+---
+import { WebsitePage } from '@flamox365/website-blocks';
+import { ShowcaseWebsite } from '../../../data/ShowcaseWebsite.js';
+
+const context = await ShowcaseWebsite.find(Astro.url)?.context(Astro.url);
+if (!context) return new Response('Diese Seite gibt es nicht.', { status: 404 });
+---
+
+<WebsitePage {context} origin={Astro.url.origin}>
+    <meta slot="head" name="robots" content="noindex" />
+</WebsitePage>

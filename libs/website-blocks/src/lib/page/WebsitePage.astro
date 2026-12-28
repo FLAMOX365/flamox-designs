@@ -1,0 +1,84 @@
+---
+import { WebsiteTheme } from '@flamox365/website-model';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import Block from './Block.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Consent from './Consent.astro';
+import { styleSheets } from './designStyleSheets.js';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Notice from './Notice.astro';
+import ProductListing from './ProductListing.astro';
+import ProductOverview from './ProductOverview.astro';
+
+/** A complete page. Use the slot `head` for additional elements such as icons or a robots rule. */
+interface Props {
+    readonly context: WebsiteContext;
+    /** The public origin of the website, for example `https://www.example.com`. It enables the canonical address. */
+    readonly origin?: string;
+}
+
+const { context, origin } = Astro.props;
+const { page, settings, visit, website, routes } = context;
+const theme = new WebsiteTheme(settings);
+/* The Mosaik theme reads them after the page is complete. */
+Astro.locals.websiteSettings = settings;
+const address = routes.page(page.id, visit.recordId);
+const canonical = origin && address && !context.editing ? new URL(address, origin).href : undefined;
+const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.id !== 'home';
+---
+
+<!doctype html>
+<html lang="de" theme-mode={settings.appearance === 'dark' ? 'dark' : 'light'} data-appearance={settings.appearance}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{context.title}</title>
+        <meta name="description" content={context.description} />
+        {canonical && <link rel="canonical" href={canonical} />}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={context.title} />
+        <meta property="og:description" content={context.description} />
+        <meta property="og:site_name" content={context.company.name} />
+        {canonical && <meta property="og:url" content={canonical} />}
+        {context.editing && <meta name="robots" content="noindex" />}
+        {styleSheets(settings.design, theme.webFonts).map((href) => (
+            <link rel="stylesheet" {href} />
+        ))}
+        <style is:inline id="website-theme" set:html={theme.styleSheet}></style>
+        <slot name="head" />
+        <script>
+            // The Mosaik elements follow the light or dark mode of the device, when the website asks for that.
+            const dark = matchMedia('(prefers-color-scheme: dark)');
+            const root = document.documentElement;
+            const follow = () => {
+                const mode = dark.matches ? 'dark' : 'light';
+                if (root.dataset['appearance'] === 'system' && root.getAttribute('theme-mode') !== mode) root.setAttribute('theme-mode', mode);
+            };
+            dark.addEventListener('change', follow);
+            new MutationObserver(follow).observe(root, { attributeFilter: ['data-appearance'] });
+            follow();
+
+            // Visitors never load the connection to the designer.
+            if (document.body.dataset['previewOrigin']) void import('../browser/Preview.js');
+        </script>
+    </head>
+    <body class:list={[context.editing && 'is-editing']} data-preview-origin={context.editing?.parentOrigin}>
+        <Notice {context} />
+        <Header {context} />
+        <main class={`page-${page.id}`}>
+            {showsBreadcrumbs && <Breadcrumbs {context} />}
+            {page.id === 'products' && <ProductListing {context} />}
+            {page.id === 'product' && <ProductOverview {context} />}
+            {page.id !== 'products' && (
+                <div class="page-flow">
+                    {page.blocks.map((block) => (
+                        <Block {block} {context} />
+                    ))}
+                </div>
+            )}
+        </main>
+        <Footer {context} />
+        <Consent {context} />
+    </body>
+</html>

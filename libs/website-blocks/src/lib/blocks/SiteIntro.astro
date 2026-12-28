@@ -1,0 +1,42 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'siteIntro'>;
+
+const { block, context } = Astro.props;
+const { site } = context;
+const { kicker, lead, image } = block.properties;
+const phone = context.routes.href('phone', { phone: site.phone, email: '' });
+const picture = await context.image(image);
+---
+
+<section class:list={['block block-site-intro page-head', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class="picture">{picture && <img {...imageAttributes(picture, { eager: true })} />}</div>
+        <div class="page-title">
+            {kicker && <p class="kicker">{kicker}</p>}
+            <h1>{site.name}</h1>
+            {lead && <p class="lead">{lead}</p>}
+            <p>
+                {site.street}, {site.postcode} {site.name}
+            </p>
+            <div class="buttons">
+                {context.href('booking') && (
+                    <mosaik-button class="button" variant="primary" appearance="solid" href={context.href('booking')}>
+                        <span slot="label">Termin vereinbaren</span>
+                    </mosaik-button>
+                )}
+                {phone && (
+                    <mosaik-button class="button is-outlined is-phone" variant="primary" appearance="outline" href={phone}>
+                        <mosaik-icon class="icon" slot="icon" icon="call" aria-hidden="true" />
+                        <span slot="label">{site.phone}</span>
+                    </mosaik-button>
+                )}
+            </div>
+        </div>
+    </div>
+</section>

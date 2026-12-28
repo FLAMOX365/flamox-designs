@@ -1,0 +1,98 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/badge';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { formatPrice } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'wishlist'>;
+
+const { block, context } = Astro.props;
+const products = await context.content.products(context.visit.wishes);
+const sign = context.wishIcon === 'heart' ? 'Herz' : 'Lesezeichen';
+---
+
+<section class:list={['block block-wishlist', toneClass(block, context)]} {...blockMarkers(block, context)} data-shows-lists={!context.editing || undefined}>
+    <div class="container">
+        {block.properties.title && (
+            <header class="section-head">
+                <div>
+                    {block.properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {block.properties.title}
+                        </h2>
+                    )}
+                </div>
+            </header>
+        )}
+        {products.length > 0 ? (
+            <div class="grid cards">
+                {products.map((product) => (
+                    <mosaik-card class="card product-card" appearance="outline" role="article">
+                        <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
+                            <img {...imageAttributes(product.image, { alt: '' })} />
+                        </a>
+                        {product.isNew && <mosaik-badge class="new-badge" label="Neu" />}
+                        {context.isEnabled('finder') && (
+                            <MosaikButton
+                                data-list="wishlist"
+                                data-product={product.id}
+                                data-name={product.name}
+                                class="icon-button wish-button"
+                                appearance="outline"
+                                aria-label={`${product.name} merken`}
+                                aria-pressed={false}
+                            >
+                                <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
+                            </MosaikButton>
+                        )}
+                        <div class="product-card-body">
+                            <div class="product-card-title">
+                                <h3>
+                                    <a href={context.href(`product:${product.id}`)}>{product.name}</a>
+                                </h3>
+                                <p class="meta">
+                                    {product.manufacturer}, {product.categoryName}
+                                </p>
+                            </div>
+                            <ul class="facts">
+                                <li>
+                                    <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
+                                    {product.powerKw} kW
+                                </li>
+                                <li>
+                                    <mosaik-icon class="icon" icon="rulerPen" aria-hidden="true" />
+                                    {product.width} × {product.height} cm
+                                </li>
+                            </ul>
+                            <div class="product-card-footer">
+                                {context.settings.prices && <p class="price">{product.price === null ? 'Preis auf Anfrage' : formatPrice(product.price)}</p>}
+                                <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
+                                    {product.energyLabel}
+                                </span>
+                            </div>
+                        </div>
+                    </mosaik-card>
+                ))}
+            </div>
+        ) : (
+            <div class="empty-state">
+                <mosaik-icon class="icon" icon={context.wishIcon} aria-hidden="true" />
+                <h3>Deine Merkliste ist leer</h3>
+                <p>{`Tippe bei einem Ofen auf das ${sign}, dann findest du ihn hier wieder.`}</p>
+                {context.href('products') && (
+                    <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href('products')}>
+                        <span slot="label">Öfen ansehen</span>
+                    </mosaik-button>
+                )}
+            </div>
+        )}
+    </div>
+</section>
+<script>
+    import '../browser/VisitorLists.js';
+</script>

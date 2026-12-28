@@ -1,0 +1,133 @@
+// #region Imports
+
+import { WebsiteContext, WebsitePage } from '@flamox365/website-blocks';
+import { blockDefinition, designs, websiteTemplates, type BlockType, type IWebsite } from '@flamox365/website-model';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { ShowcaseWebsite } from './ShowcaseWebsite.js';
+
+// #endregion
+
+const origin = 'https://example.com';
+let container: AstroContainer;
+
+const render = (context: WebsiteContext, url: URL) =>
+    container.renderToString(WebsitePage as never, { props: { context, origin }, partial: false, request: new Request(url) });
+const count = (html: string, pattern: RegExp) => html.match(pattern)?.length ?? 0;
+const load = async (path: string) => {
+    const url = new URL(path, origin);
+    const context = await ShowcaseWebsite.find(url)?.context(url);
+    if (!context) throw new Error(`There is no page at ${path}.`);
+    return { url, context };
+};
+
+/** Names everything that must never appear on a page. */
+function problems(html: string): string[] {
+    const text = html.replaceAll(/<(script|style)[\s\S]*?<\/\1>/gu, '');
+    const ids = [...text.matchAll(/ id="([^"]+)"/gu)].map(([, id]) => id);
+    return [
+        ...['undefined', 'NaN', '[object'].filter((word) => text.includes(word)),
+        ...(count(text, /<h1[ >]|aria-level="1"/gu) === 1 ? [] : ['not exactly one main heading']),
+        ...ids.filter((id, index) => ids.indexOf(id) !== index).map((id) => `duplicate id ${id}`),
+        ...(/<img(?![^>]* alt)[^>]*>/u.test(text) ? ['an image without alternative text'] : []),
+        ...(text.includes('href=""') ? ['an empty link'] : []),
+    ];
+}
+
+/** Opens every page that is reachable from the home page. */
+async function visitAll(home: string): Promise<{ readonly pages: number; readonly problems: readonly string[] }> {
+    const paths = [home];
+    const found: string[] = [];
+    for (const path of paths) {
+        const url = new URL(path, origin);
+        const context = await ShowcaseWebsite.find(url)?.context(url);
+        if (!context) {
+            found.push(`${path}: a dead link`);
+            continue;
+        }
+        const html = await render(context, url);
+        found.push(...problems(html).map((problem) => `${path}: ${problem}`));
+        for (const [, href = ''] of html.matchAll(/ href="([^"#?]+)/gu)) if (href.startsWith(`${home}/`) && !paths.includes(href)) paths.push(href);
+    }
+    return { pages: paths.length, problems: found };
+}
+
+beforeAll(async () => {
+    container = await AstroContainer.create();
+});
+
+describe('WebsitePage', () => {
+    it.each(websiteTemplates.flatMap(({ id }) => designs.map((design) => `/${id}/${design.id}`)))(
+        'shows every page of %s without a dead link',
+        async (home) => {
+            const result = await visitAll(home);
+            expect(result.problems).toEqual([]);
+            expect(result.pages).toBeGreaterThan(5);
+        },
+        30_000,
+    );
+
+    it('never treats a text as markup', async () => {
+        const { url, context } = await load('/studio/stage');
+        const attack = '"><img src=x onerror=alert(1)>';
+        const poisoned = JSON.parse(
+            JSON.stringify(context.website, (key, value: unknown) => (['title', 'lead', 'text', 'name', 'question', 'answer'].includes(key) ? attack : value)),
+        ) as IWebsite;
+        const page = poisoned.pages.find((candidate) => candidate.id === 'home');
+        const poisonedContext = await WebsiteContext.load({
+            website: poisoned,
+            content: context.content,
+            routes: context.routes,
+            visit: Object.assign(Object.create(Object.getPrototypeOf(context.visit) as object), context.visit, { page }),
+        });
+        const html = await render(poisonedContext as WebsiteContext, url);
+        expect(html).toContain('&lt;img src=x');
+        // Inside of quotes only a quotation mark would be dangerous.
+        expect(html.replaceAll(/="[^"]*"/gu, '')).not.toContain('<img src=x');
+    });
+
+    it('keeps identifiers and the connection to the designer away from visitors', async () => {
+        const visitor = await load('/studio/stage');
+        expect(await render(visitor.context, visitor.url)).not.toMatch(/data-block=|data-preview-origin=/u);
+        const designer = await load('/studio/stage?vorschau=1');
+        expect(await render(designer.context, designer.url)).toMatch(/data-preview-origin="https:\/\/example\.com"[\s\S]*data-block=/u);
+    });
+
+    it('shows an empty section only in the designer', async () => {
+        const withEmptyVideo = async (path: string) => {
+            const { url, context } = await load(path);
+            const block = { id: 'film', type: 'video' as BlockType, enabled: true, properties: blockDefinition('video').createProperties() };
+            Object.assign(context.page, { blocks: [...context.page.blocks, block] });
+            return render(context, url);
+        };
+        expect(await withEmptyVideo('/studio/stage')).not.toContain('block-empty');
+        expect(await withEmptyVideo('/studio/stage?vorschau=1')).toContain('block-empty');
+    });
+
+    it('shows prices only when the website asks for them', async () => {
+        const path = '/studio/stage/oefen/alva';
+        const shown = await load(`${path}?preise=an`);
+        const hidden = await load(`${path}?preise=aus`);
+        expect(await render(shown.context, shown.url)).toMatch(/\d €/u);
+        expect(await render(hidden.context, hidden.url)).not.toMatch(/\d €/u);
+    });
+
+    it('contacts nobody else before the visitor agrees', async () => {
+        for (const path of ['/studio/stage', '/studio/stage/oefen/alva', '/sites/stage/standorte']) {
+            const { url, context } = await load(path);
+            const html = await render(context, url);
+            const sources = [...html.matchAll(/<(?:script|img|iframe|link|source)[^>]* (?:src|srcset|href)="(https?:[^"]+)"/gu)].map(
+                ([, address = '']) => address,
+            );
+            expect(sources.filter((address) => !address.startsWith(origin))).toEqual([]);
+            expect(html).not.toContain('<iframe');
+        }
+    });
+
+    it('answers an unknown address with nothing', async () => {
+        for (const path of ['/studio/stage/oefen/unbekannt', '/studio/stage/unbekannt']) {
+            const url = new URL(path, origin);
+            expect(await ShowcaseWebsite.find(url)?.context(url)).toBeUndefined();
+        }
+    });
+});

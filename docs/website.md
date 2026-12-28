@@ -1,0 +1,65 @@
+# Set up a website
+
+A website is an Astro application with server rendering. It finds out whose website an address belongs to, loads the stored website and its content, and hands both to one component.
+
+## Configuration
+
+Mosaik renders its elements on the server. The website package brings the theme, which follows the colors, fonts and corners of the shown website, and the icons.
+
+```js
+// astro.config.mjs
+import mosaik from '@pixel-brewery/mosaik-elements-astro/integration';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+    output: 'server',
+    integrations: [mosaik({ theme: { resolver: '@flamox365/website-blocks/theme' }, setup: '@flamox365/website-blocks/setup' })],
+});
+```
+
+Add the adapter of your host, for example `@astrojs/vercel` or `@astrojs/node`.
+
+## Page
+
+One route serves every page of a website.
+
+```astro
+---
+// src/pages/[...path].astro
+import { WebsiteContext, WebsitePage } from '@flamox365/website-blocks';
+import { WebsiteFormat, WebsiteRoutes } from '@flamox365/website-model';
+
+const website = new WebsiteFormat().parse(await loadPublishedWebsite(Astro.url.hostname));
+const routes = new WebsiteRoutes(website, { bookingUrl: 'https://…', enquiryUrl: '/anfrage' });
+const visit = routes.resolve(Astro.url);
+const context = visit && (await WebsiteContext.load({ website, content, routes, visit }));
+if (!context) return new Response(null, { status: 404 });
+---
+
+<WebsitePage {context} origin={Astro.url.origin} />
+```
+
+- `WebsiteFormat` checks a stored website completely and adds settings that did not exist when it was saved.
+- `WebsiteRoutes` translates between destinations and addresses. Without `bookingUrl` no booking button appears, without `enquiryUrl` no form.
+- `WebsiteContext.load` returns nothing when a record does not exist. Answer with status 404 then.
+- The slot `head` of `WebsitePage` accepts additional elements, for example the icon of the browser tab.
+
+## Content
+
+`content` is your implementation of `IWebsiteContent`. It is the only connection to your data, and it returns only what everybody may see. `StaticWebsiteContent` serves plain data, for example a published snapshot.
+
+Load each page once: requests of several blocks for the same data are worth a small cache per request.
+
+## Enquiries
+
+Forms send a normal `POST` request to `enquiryUrl`. The fields `kind`, `page` and `record` tell where the enquiry comes from. Check every value again, limit the number of requests, and lead the visitor back with status 303:
+
+```ts
+routes.page(page, record, { [visitParameters.form]: kind, [visitParameters.sent]: '1' });
+```
+
+[`anfrage.ts`](../apps/showcase/src/pages/anfrage.ts) of the showcase contains the complete way back.
+
+## Visits and advertising
+
+The website measures nothing on its own. When a user turned measuring on, the consent window asks the visitor and stores the answer in the browser under `website-consent`.

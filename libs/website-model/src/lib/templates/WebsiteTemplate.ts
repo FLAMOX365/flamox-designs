@@ -1,0 +1,108 @@
+// #region Imports
+
+import type { BlockProperties, GlobalBlockType } from '../blocks/blockDefinitions.js';
+import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
+import { defaultWebsiteSettings, type IWebsiteSettings } from '../theme/IWebsiteSettings.js';
+import type { IBlock, IPage, IWebsite } from '../website/IWebsite.js';
+import { WebsiteBuilder } from './WebsiteBuilder.js';
+
+// #endregion
+
+/**
+ * What a new website needs to know about its organization.
+ *
+ * @public
+ */
+export interface ITemplateOptions {
+    readonly companyName: string;
+    readonly references?: IWebsiteReferences;
+    /** Keeps a look the user already chose. */
+    readonly settings?: Partial<IWebsiteSettings>;
+    readonly createId?: () => string;
+}
+
+/**
+ * Adjustments to the blocks that appear on every page.
+ *
+ * @public
+ */
+export type GlobalAdjustments = { readonly [TType in GlobalBlockType]?: Partial<BlockProperties<TType>> };
+
+/**
+ * A prepared website. Every template works with every design.
+ *
+ * @public
+ */
+export abstract class WebsiteTemplate {
+    // #region Properties
+
+    public abstract readonly id: string;
+    public abstract readonly name: string;
+    public abstract readonly description: string;
+
+    /** The look the template was drawn with. */
+    public get look(): Partial<IWebsiteSettings> {
+        return {};
+    }
+
+    /** Standard pages that start turned off. */
+    protected get disabledPages(): readonly string[] {
+        return [];
+    }
+
+    // #endregion
+
+    // #region Methods
+
+    /** Creates a complete website that the user can change afterwards. */
+    public create(options: ITemplateOptions): IWebsite {
+        const builder = new WebsiteBuilder(options.companyName, options.references, options.createId);
+        const globals = this.globals(builder);
+        return {
+            version: 1,
+            template: this.id,
+            settings: { ...defaultWebsiteSettings, ...this.look, ...options.settings },
+            globals: {
+                notice: builder.block('notice', globals.notice, false),
+                header: builder.block('header', globals.header),
+                footer: builder.block('footer', globals.footer),
+                consent: builder.block('consent', globals.consent),
+            },
+            pages: this.pages(builder),
+        };
+    }
+
+    /** The sections of the home page. */
+    protected abstract home(builder: WebsiteBuilder): readonly IBlock[];
+
+    protected globals(_builder: WebsiteBuilder): GlobalAdjustments {
+        return {};
+    }
+
+    protected pages(builder: WebsiteBuilder): readonly IPage[] {
+        return builder.standardPages(this.home(builder), this.service(builder), this.disabledPages);
+    }
+
+    protected service(builder: WebsiteBuilder): readonly IBlock[] {
+        return [
+            builder.block('hero', {
+                title: 'Montage und Wartung vom eigenen Team',
+                lead: 'Wir bauen ein, was wir verkaufen, und kümmern uns auch danach.',
+                image: 'starter:day',
+                actionLabel: 'Service anfragen',
+                actionTarget: 'contact',
+                secondActionLabel: '',
+                quickFacts: false,
+            }),
+            builder.block('text'),
+            builder.block('process'),
+            builder.block('comparisonTable'),
+            builder.block('costCalculator'),
+            builder.block('video'),
+            builder.block('questions'),
+            builder.block('enquiry'),
+        ];
+    }
+
+    // #endregion
+}

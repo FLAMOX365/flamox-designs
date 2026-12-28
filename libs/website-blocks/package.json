@@ -1,0 +1,84 @@
+{
+    "name": "@flamox365/website-blocks",
+    "version": "0.0.0",
+    "description": "Astro blocks and designs for FLAMOX365 websites.",
+    "keywords": [
+        "astro",
+        "astro-component",
+        "website",
+        "blocks",
+        "design",
+        "withastro"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-website-blocks#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-website-blocks/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-website-blocks.git",
+        "directory": "libs/website-blocks"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        },
+        "./setup": {
+            "types": "./src/lib/setup.d.ts",
+            "import": "./src/lib/setup.js",
+            "default": "./src/lib/setup.js"
+        },
+        "./theme": {
+            "types": "./src/lib/theme.d.ts",
+            "import": "./src/lib/theme.js",
+            "default": "./src/lib/theme.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "src/**/*.astro",
+        "src/**/*.css",
+        "src/**/*.svg",
+        "README.md",
+        "LICENSE"
+    ],
+    "engines": {
+        "node": ">=22.23.4"
+    },
+    "dependencies": {
+        "@flamox365/website-model": "workspace:^",
+        "@floating-ui/dom": "^1.0.0",
+        "@fontsource-variable/archivo": "^6.0.1",
+        "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+        "@fontsource-variable/dm-sans": "^6.0.1",
+        "@fontsource-variable/inter": "^6.0.1",
+        "@fontsource-variable/manrope": "^6.0.0",
+        "@fontsource-variable/newsreader": "^6.0.2",
+        "@fontsource-variable/outfit": "^6.0.0",
+        "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+        "@fontsource-variable/source-serif-4": "^6.0.2",
+        "@lit/context": "^1.0.0",
+        "@lit/task": "^1.0.0",
+        "@pixel-brewery/mosaik-elements-astro": "^0.1.280",
+        "@pixel-brewery/mosaik-elements-foundation": "^0.1.280",
+        "@pixel-brewery/mosaik-icons": "^0.1.280",
+        "@pixel-brewery/mosaik-themes": "^0.1.280",
+        "chroma-js": "^3.0.0",
+        "lit": "^3.0.0"
+    },
+    "peerDependencies": {
+        "astro": "^7.5.0"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

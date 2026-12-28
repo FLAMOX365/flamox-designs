@@ -1,0 +1,118 @@
+// #region Imports
+
+import type { IProductSearch, IProductSearchResult, ProductFilter, ProductSort } from './IProductSearch.js';
+import type { ICategory, IProduct, ISite } from './records.js';
+
+// #endregion
+
+const roomPower = [5, 7, 9] as const;
+
+/**
+ * Searches, filters and suggests products in memory.
+ *
+ * @internal
+ */
+export class ProductCatalog {
+    // #region Fields
+
+    private readonly _products: readonly IProduct[];
+    private readonly _categories: readonly ICategory[];
+    private readonly _sites: readonly ISite[];
+
+    // #endregion
+
+    // #region Ctor
+
+    constructor(products: readonly IProduct[], categories: readonly ICategory[], sites: readonly ISite[]) {
+        this._products = products;
+        this._categories = categories;
+        this._sites = sites;
+    }
+
+    // #endregion
+
+    // #region Methods
+
+    public search(search: IProductSearch): IProductSearchResult {
+        const text = search.text.trim().toLocaleLowerCase('de');
+        const filters = Object.entries(search.filters) as [ProductFilter, readonly string[]][];
+        const products = this._products
+            .filter((product) => !text || `${product.name} ${product.manufacturer} ${product.categoryName}`.toLocaleLowerCase('de').includes(text))
+            .filter((product) => filters.every(([filter, values]) => !values.length || this.values(product, filter).some((value) => values.includes(value))))
+            .sort(this.comparison(search.sort));
+        return { products, total: products.length, options: this.options() };
+    }
+
+    public similar(id: string, count: number): IProduct[] {
+        const product = this._products.find((candidate) => candidate.id === id);
+        if (!product) return [];
+        const distance = (candidate: IProduct) => (candidate.categoryId === product.categoryId ? 0 : 1000) + Math.abs(candidate.powerKw - product.powerKw);
+        return this._products
+            .filter((candidate) => candidate !== product)
+            .sort((left, right) => distance(left) - distance(right))
+            .slice(0, count);
+    }
+
+    public recommend(answers: readonly number[], count: number): IProduct[] {
+        return [...this._products].sort((left, right) => this.score(right, answers) - this.score(left, answers)).slice(0, count);
+    }
+
+    private options(): IProductSearchResult['options'] {
+        const plain = (filter: ProductFilter) =>
+            [...new Set(this._products.flatMap((product) => this.values(product, filter)))]
+                .sort((left, right) => left.localeCompare(right, 'de'))
+                .map((value) => ({ value, label: value }));
+        const named = (filter: ProductFilter, records: readonly { id: string; name: string }[]) =>
+            plain(filter).map(({ value }) => ({ value, label: records.find((record) => record.id === value)?.name ?? value }));
+        return {
+            category: named('category', this._categories),
+            manufacturer: plain('manufacturer'),
+            power: plain('power'),
+            feature: plain('feature'),
+            site: named('site', this._sites),
+        };
+    }
+
+    private values(product: IProduct, filter: ProductFilter): readonly string[] {
+        switch (filter) {
+            case 'category':
+                return [product.categoryId];
+            case 'manufacturer':
+                return [product.manufacturer];
+            case 'power':
+                return [product.powerKw <= 5 ? 'Bis 5 kW' : product.powerKw < 8 ? '6 bis 7 kW' : 'Ab 8 kW'];
+            case 'feature':
+                return product.features;
+            case 'site':
+                return product.siteIds;
+        }
+    }
+
+    private comparison(sort: ProductSort): (left: IProduct, right: IProduct) => number {
+        switch (sort) {
+            case 'name':
+                return (left, right) => left.name.localeCompare(right.name, 'de');
+            case 'power':
+                return (left, right) => left.powerKw - right.powerKw;
+            case 'price':
+                return (left, right) => (left.price ?? Number.MAX_SAFE_INTEGER) - (right.price ?? Number.MAX_SAFE_INTEGER);
+            case 'new':
+                return (left, right) => Number(right.isNew) - Number(left.isNew);
+        }
+    }
+
+    private score(product: IProduct, [room = 1, fuel = 2, wish = -1, building = 2]: readonly number[]): number {
+        const pellets = product.categoryName === 'Pelletofen';
+        const matches = [
+            fuel === 1 && pellets ? 20 : 0,
+            fuel === 0 && pellets ? -20 : 0,
+            wish === 0 && product.glass !== 'Eine Seite' ? 6 : 0,
+            wish === 1 && product.features.includes('Wärmespeicher') ? 6 : 0,
+            wish === 2 && product.width < 50 ? 6 : 0,
+            building === 0 && product.features.includes('Raumluftunabhängig') ? 4 : 0,
+        ];
+        return matches.reduce((sum, value) => sum + value, -2 * Math.abs(product.powerKw - (roomPower[room] ?? 7)));
+    }
+
+    // #endregion
+}

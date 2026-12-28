@@ -1,0 +1,22 @@
+---
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'exhibitionIntro'>;
+
+const { block, context } = Astro.props;
+const { kicker, title, lead, image } = block.properties;
+const picture = await context.image(image);
+---
+
+<section class:list={['block block-exhibition-intro page-head', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class="picture">{picture && <img {...imageAttributes(picture, { eager: true })} />}</div>
+        <div class="page-title">
+            {kicker && <p class="kicker">{kicker}</p>}
+            <h1>{title}</h1>
+            {lead && <p class="lead">{lead}</p>}
+        </div>
+    </div>
+</section>

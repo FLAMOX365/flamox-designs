@@ -1,0 +1,85 @@
+---
+import { MosaikSlider } from '@pixel-brewery/mosaik-elements-astro/components/slider';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { formatPrice } from '../context/formatting.js';
+
+type Props = IBlockProps<'costCalculator'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const positions = properties.positions.map((position) => {
+    const maximum = Math.max(position.minimum, position.maximum);
+    return { ...position, maximum, initial: Math.min(maximum, Math.max(position.minimum, position.initial)) };
+});
+const total = positions.reduce((sum, position) => sum + position.initial, 0);
+---
+
+<section class:list={['block block-cost-calculator', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {(properties.kicker || properties.title || properties.lead) && (
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                    {properties.lead && <p class="lead">{properties.lead}</p>}
+                </div>
+            </header>
+        )}
+        <div class="calculator panel">
+            <div class="calculator-inputs">
+                {positions.map((position) => (
+                    <div class="calculator-position">
+                        <p aria-hidden="true">
+                            {position.name}
+                            <output>{formatPrice(position.initial)}</output>
+                        </p>
+                        <MosaikSlider
+                            label={position.name}
+                            variant="primary"
+                            min={position.minimum}
+                            max={position.maximum}
+                            step={50}
+                            value={position.initial}
+                            track
+                        />
+                    </div>
+                ))}
+            </div>
+            <div class="calculator-result">
+                <span>Zusammen etwa</span>
+                <strong aria-live="polite">{formatPrice(total)}</strong>
+                <p>{properties.footnote}</p>
+                {context.href('booking') && (
+                    <mosaik-button class="button" variant="primary" appearance="solid" href={context.href('booking')}>
+                        <span slot="label">Termin vereinbaren</span>
+                    </mosaik-button>
+                )}
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    import type { SliderElement } from '@pixel-brewery/mosaik-elements-foundation/components/slider';
+    import { formatPrice } from '../context/formatting.js';
+
+    // Adds up the positions while the visitor moves the sliders.
+    document.addEventListener('input', ({ target }) => {
+        const calculator = target instanceof Element ? target.closest('.calculator') : null;
+        if (!calculator) return;
+        let total = 0;
+        for (const slider of calculator.querySelectorAll<SliderElement>('mosaik-slider')) {
+            const value = Number(slider.value);
+            total += value;
+            const output = slider.closest('.calculator-position')?.querySelector('output');
+            if (output) output.textContent = formatPrice(value);
+        }
+        const result = calculator.querySelector('.calculator-result strong');
+        if (result) result.textContent = formatPrice(total);
+    });
+</script>

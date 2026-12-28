@@ -1,0 +1,139 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { WebsiteNavigation } from '../context/WebsiteNavigation.js';
+import { blockMarkers } from '../context/blockMarkers.js';
+
+/** Contact, opening hours and legal links. */
+interface Props {
+    readonly context: WebsiteContext;
+}
+
+const { context } = Astro.props;
+const { company, sites } = context;
+const { header, footer, consent } = context.website.globals;
+const { properties } = footer;
+const navigation = new WebsiteNavigation(context);
+const groups = properties.columns === 'own' ? navigation.groups(properties.groups) : [];
+const [mainSite] = sites;
+const awards = properties.awards ? await context.content.awards() : [];
+const siteLinks = sites.flatMap((site) => {
+    const href = context.href(`site:${site.id}`);
+    return href ? [{ site, href }] : [];
+});
+const columns =
+    groups.length > 0
+        ? groups
+        : [
+              ...(properties.menu ? [{ name: 'Entdecken', links: navigation.menu }] : []),
+              ...(properties.sites && siteLinks.length > 0
+                  ? [{ name: 'Standorte', links: siteLinks.map(({ site, href }) => ({ label: site.name, href, current: false })) }]
+                  : []),
+          ];
+const social = properties.social ? company.social.filter((profile) => profile.url.startsWith('https://')) : [];
+const phoneHref = context.href('phone');
+const emailHref = context.href('email');
+const legal = navigation.links(['imprint', 'privacy']);
+---
+
+<footer class="site-footer" {...blockMarkers(footer, context)}>
+    <div class="container">
+        <div class="footer-company">
+            <a class:list={['logo', header.properties.logo === 'plate' && 'is-plate']} href={context.href('home')} aria-label={`${company.name}, Startseite`}>
+                {header.properties.logo !== 'plate' && (
+                    <span class="logo-mark">
+                        <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
+                    </span>
+                )}
+                <span class="logo-name">{company.name}</span>
+            </a>
+            <p>{properties.lead}</p>
+            <div class="link-list">
+                {phoneHref && (
+                    <a class="icon-link" href={phoneHref}>
+                        <mosaik-icon class="icon" icon="call" aria-hidden="true" />
+                        {company.phone}
+                    </a>
+                )}
+                {emailHref && (
+                    <a class="icon-link" href={emailHref}>
+                        <mosaik-icon class="icon" icon="mail" aria-hidden="true" />
+                        {company.email}
+                    </a>
+                )}
+            </div>
+            {social.length > 0 && (
+                <p class="social-links">
+                    {social.map((profile) => (
+                        <a href={profile.url} target="_blank" rel="noopener">
+                            {profile.name}
+                        </a>
+                    ))}
+                </p>
+            )}
+            {groups.length > 0 && properties.hours && mainSite && (
+                <div class="footer-hours">
+                    <h2>Geöffnet in {mainSite.name}</h2>
+                    <dl class="data-list">
+                        {mainSite.openingHours.map(({ days, time }) => (
+                            <div>
+                                <dt>{days}</dt>
+                                <dd>{time}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            )}
+        </div>
+        {columns.map((column) => (
+            <div>
+                <h2>{column.name}</h2>
+                <ul>
+                    {column.links.map((link) => (
+                        <li>
+                            <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+                                {link.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        ))}
+        {groups.length === 0 && properties.hours && mainSite && (
+            <div>
+                <h2>Geöffnet in {mainSite.name}</h2>
+                <dl class="data-list">
+                    {mainSite.openingHours.map(({ days, time }) => (
+                        <div>
+                            <dt>{days}</dt>
+                            <dd>{time}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        )}
+    </div>
+    {properties.nearby && siteLinks.some(({ site }) => site.area.length > 1) && (
+        <div class="container footer-nearby">
+            <strong>Öfen in deiner Nähe</strong>
+            {siteLinks.flatMap(({ site, href }) => site.area.slice(1, 3).map((place) => <a {href}>{place}</a>))}
+        </div>
+    )}
+    <div class="container footer-bottom">
+        <p>{awards.length > 0 ? awards.map((award) => award.name).join(', ') : `© ${context.today.slice(0, 4)} ${company.name}`}</p>
+        <p>
+            {legal.map((link) => (
+                <a href={link.href}>{link.label}</a>
+            ))}
+            {consent.properties.measure && (
+                <MosaikButton data-opens-consent class="link-button" appearance="plain">
+                    <span slot="label">Datenschutzeinstellungen</span>
+                </MosaikButton>
+            )}
+        </p>
+    </div>
+</footer>
+<script>
+    import '../browser/VisitorLists.js';
+</script>

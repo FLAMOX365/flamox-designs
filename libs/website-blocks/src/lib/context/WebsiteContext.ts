@@ -1,0 +1,208 @@
+// #region Imports
+
+import type {
+    IBlock,
+    ICategory,
+    ICompany,
+    IImage,
+    IPage,
+    IPost,
+    IProduct,
+    IProject,
+    ISite,
+    IWebsite,
+    IWebsiteContent,
+    IWebsiteSettings,
+    WebsiteRoutes,
+    WebsiteVisit,
+} from '@flamox365/website-model';
+import { pageDefinitions, type RecordKind } from '@flamox365/website-model';
+import { starterImageUrls } from '../assets/starterImageUrls.js';
+
+// #endregion
+
+/**
+ * Connects the website with the designer that shows it in a frame.
+ *
+ * @public
+ */
+export interface IWebsiteEditing {
+    /** The origin of the designer. Messages from any other origin are ignored. */
+    readonly parentOrigin: string;
+    /** Shows a block that visitors currently cannot see, for example a notice before its start. */
+    readonly selectedBlockId?: string;
+}
+
+/**
+ * What a page needs to render.
+ *
+ * @public
+ */
+export interface IWebsiteContextOptions {
+    readonly website: IWebsite;
+    readonly content: IWebsiteContent;
+    readonly routes: WebsiteRoutes;
+    readonly visit: WebsiteVisit;
+    readonly editing?: IWebsiteEditing;
+    /** The current day as `YYYY-MM-DD`. The default is today in Germany. */
+    readonly today?: string;
+}
+
+type WebsiteRecord = IProduct | ISite | IProject | IPost;
+
+/**
+ * Everything the blocks of one page can use.
+ *
+ * @public
+ */
+export class WebsiteContext {
+    // #region Fields
+
+    public readonly website: IWebsite;
+    public readonly content: IWebsiteContent;
+    public readonly routes: WebsiteRoutes;
+    public readonly visit: WebsiteVisit;
+    public readonly editing: IWebsiteEditing | undefined;
+    public readonly today: string;
+    public readonly company: ICompany;
+    public readonly categories: readonly ICategory[];
+    public readonly sites: readonly ISite[];
+    private readonly _record: WebsiteRecord | undefined;
+
+    // #endregion
+
+    // #region Ctor
+
+    private constructor(options: IWebsiteContextOptions, company: ICompany, categories: readonly ICategory[], sites: readonly ISite[], record?: WebsiteRecord) {
+        this.website = options.website;
+        this.content = options.content;
+        this.routes = options.routes;
+        this.visit = options.visit;
+        this.editing = options.editing;
+        this.today = options.today ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format();
+        this.company = company;
+        this.categories = categories;
+        this.sites = sites;
+        this._record = record;
+    }
+
+    // #endregion
+
+    // #region Properties
+
+    public get page(): IPage {
+        return this.visit.page;
+    }
+
+    public get settings(): IWebsiteSettings {
+        return this.website.settings;
+    }
+
+    /** The icon of the wish list, which depends on the design. */
+    public get wishIcon(): 'bookmark' | 'heart' {
+        return this.settings.design === 'classic' ? 'heart' : 'bookmark';
+    }
+
+    /** The name of the shown record or page. */
+    public get heading(): string {
+        return this._record?.name ?? this.page.name;
+    }
+
+    /** The title for browsers and search engines. */
+    public get title(): string {
+        return this._record ? `${this._record.name} | ${this.company.name}` : this.page.title;
+    }
+
+    /** The description for search engines. */
+    public get description(): string {
+        return (this._record && 'description' in this._record ? this._record.description : this.page.description).slice(0, 160);
+    }
+
+    /** The product of a product page. */
+    public get product(): IProduct {
+        return this.record('product');
+    }
+
+    /** The site of a site page. */
+    public get site(): ISite {
+        return this.record('site');
+    }
+
+    /** The project of a project page. */
+    public get project(): IProject {
+        return this.record('project');
+    }
+
+    /** The article of a guide page. */
+    public get post(): IPost {
+        return this.record('post');
+    }
+
+    // #endregion
+
+    // #region Methods
+
+    /**
+     * Loads what every page shows and the record of the address.
+     *
+     * @returns Nothing when the record does not exist. Answer the request with status 404 then.
+     */
+    public static async load(options: IWebsiteContextOptions): Promise<WebsiteContext | undefined> {
+        const { content, visit } = options;
+        const kind = WebsiteContext.recordKind(visit.page);
+        const [company, categories, sites, record] = await Promise.all([
+            content.company(),
+            content.categories(),
+            content.sites(),
+            kind && WebsiteContext.loadRecord(content, kind, visit.recordId),
+        ]);
+        return kind && !record ? undefined : new WebsiteContext(options, company, categories, sites, record);
+    }
+
+    /** The address of a destination, or nothing when it is not available. */
+    public href(target: string): string | undefined {
+        return this.routes.href(target, this.company);
+    }
+
+    /** Tells whether visitors can open a page. */
+    public isEnabled(pageId: string): boolean {
+        return this.website.pages.some((page) => page.id === pageId && page.enabled);
+    }
+
+    /** Tells whether the heading of a block is the main heading of the page. */
+    public isMain(block: IBlock): boolean {
+        return this.page.blocks.find((candidate) => candidate.enabled)?.id === block.id;
+    }
+
+    /** Finds a starter image or an image of the organization. */
+    public async image(id: string): Promise<IImage | undefined> {
+        return starterImageUrls[id] ?? (await this.content.image(id));
+    }
+
+    private static recordKind(page: IPage): RecordKind | undefined {
+        return pageDefinitions.find((definition) => definition.id === page.id)?.record;
+    }
+
+    private static async loadRecord(content: IWebsiteContent, kind: RecordKind, id: string): Promise<WebsiteRecord | undefined> {
+        const byId = (records: readonly WebsiteRecord[]) => records.find((record) => record.id === id);
+        switch (kind) {
+            case 'product':
+                return byId(await content.products([id]));
+            case 'site':
+                return byId(await content.sites());
+            case 'project':
+                return byId(await content.projects());
+            case 'post':
+                return byId(await content.posts());
+            case 'category':
+                return undefined;
+        }
+    }
+
+    private record<TRecord extends WebsiteRecord>(kind: RecordKind): TRecord {
+        if (!this._record || WebsiteContext.recordKind(this.page) !== kind) throw new Error(`The page ${this.page.id} does not show a ${kind}.`);
+        return this._record as TRecord;
+    }
+
+    // #endregion
+}

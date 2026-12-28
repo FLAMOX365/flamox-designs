@@ -1,0 +1,45 @@
+---
+import { VideoLink } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'productVideo'>;
+
+const { block, context } = Astro.props;
+const { product } = context;
+const video = VideoLink.parse(product.videoUrl ?? '');
+---
+
+{product.videoUrl && (
+    <section class:list={['block block-product-video', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                </header>
+            )}
+            {video && (
+                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={block.properties.title || 'Video'}>
+                    <div class="picture">
+                        <img {...imageAttributes(product.roomImage ?? product.image, { alt: '' })} />
+                    </div>
+                    <MosaikButton class="video-start" appearance="plain">
+                        <span slot="label">
+                            <span class="play-button">
+                                <mosaik-icon class="icon" icon="play" aria-hidden="true" />
+                            </span>
+                            <span>Video laden</span>
+                            <small>Erst dann werden Daten an {video.provider} übertragen.</small>
+                        </span>
+                    </MosaikButton>
+                </div>
+            )}
+        </div>
+    </section>
+)}
+<script>
+    import '../browser/embeds.js';
+</script>

@@ -1,0 +1,40 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'contactWays'>;
+
+const { block, context } = Astro.props;
+const { kicker, title, lead, picked } = block.properties;
+const { phone, email } = context.company;
+const all = [
+    { id: 'phone', icon: 'call', name: 'Telefon', text: phone },
+    { id: 'email', icon: 'mail', name: 'E-Mail', text: email },
+    { id: 'booking', icon: 'calendarDay', name: 'Termin', text: 'Online vereinbaren' },
+] as const;
+const ways = picked.flatMap((id) => all.filter((way) => way.id === id)).map((way) => ({ ...way, href: context.href(way.id) }));
+---
+
+<section class:list={['block block-contact-ways page-head', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class="page-title">
+            {kicker && <p class="kicker">{kicker}</p>}
+            <h1>{title}</h1>
+            {lead && <p class="lead">{lead}</p>}
+        </div>
+        <ul class="contact-ways">
+            {ways
+                .filter((way) => way.href)
+                .map((way) => (
+                    <li>
+                        <a href={way.href}>
+                            <mosaik-icon class="icon" icon={way.icon} aria-hidden="true" />
+                            <span>{way.name}</span>
+                            <strong>{way.text}</strong>
+                        </a>
+                    </li>
+                ))}
+        </ul>
+    </div>
+</section>

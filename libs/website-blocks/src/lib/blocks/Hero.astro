@@ -1,0 +1,84 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'hero'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const image = properties.background === 'image' ? await context.image(properties.image) : undefined;
+const noteHref = properties.imageNote && context.href(properties.imageNoteTarget);
+const facts = properties.quickFacts ? context.company.quickFacts.map((fact) => ({ ...fact, href: fact.target && context.href(fact.target) })) : [];
+const moreHref = properties.moreLabel && context.href(properties.moreTarget);
+const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
+---
+
+<section class:list={['block', 'block-hero', `is-${properties.background}`, properties.quickFacts && 'has-quick-facts']} {...blockMarkers(block, context)}>
+    <div class:list={['picture', ['hero-picture', !image && `hero-${properties.background}`].filter(Boolean).join(' ')]}>
+        {image && <img {...imageAttributes(image, { eager: true })} />}
+        {noteHref && (
+            <a class="image-note" href={noteHref}>
+                {properties.imageNote} →
+            </a>
+        )}
+    </div>
+    <div class="container hero-inner">
+        <div class="hero-text">
+            {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+            <h1>
+                {properties.title}
+                {properties.accent && <em>{properties.accent}</em>}
+            </h1>
+            {properties.lead && <p class="lead">{properties.lead}</p>}
+            {(actionHref || secondHref) && (
+                <div class="buttons">
+                    {actionHref && (
+                        <mosaik-button
+                            class:list={['button', properties.actionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="solid"
+                            href={actionHref}
+                        >
+                            <span slot="label">{properties.actionLabel}</span>
+                        </mosaik-button>
+                    )}
+                    {secondHref && (
+                        <mosaik-button
+                            class:list={['button is-outlined', properties.secondActionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="outline"
+                            href={secondHref}
+                        >
+                            {properties.secondActionTarget === 'phone' && <mosaik-icon class="icon" slot="icon" icon="call" aria-hidden="true" />}
+                            <span slot="label">{properties.secondActionLabel}</span>
+                        </mosaik-button>
+                    )}
+                </div>
+            )}
+            {moreHref && (
+                <p class="hero-more">
+                    <a href={moreHref}>{properties.moreLabel}</a>
+                </p>
+            )}
+        </div>
+    </div>
+    {properties.quickFacts && (
+        <div class="container hero-quick-facts">
+            <ul class="quick-facts">
+                {facts.map((fact) => (
+                    <li>
+                        <mosaik-icon class="icon" icon={fact.icon} aria-hidden="true" />
+                        <div>
+                            <strong>{fact.href ? <a href={fact.href}>{fact.title}</a> : fact.title}</strong>
+                            <span>{fact.text}</span>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )}
+</section>

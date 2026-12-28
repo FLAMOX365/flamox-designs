@@ -1,0 +1,102 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikCarousel, MosaikCarouselItem } from '@pixel-brewery/mosaik-elements-astro/components/carousel';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'reviews'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const { average, items } = await context.content.reviews();
+const reviews = items.slice(0, Number(properties.count));
+const { design } = context.settings;
+const slides = (design === 'stage' || design === 'focus') && reviews.length > 1;
+/* Two designs show one voice at a time, all others a grid. */
+const List = slides ? MosaikCarousel : 'div';
+const Item = slides ? MosaikCarouselItem : Fragment;
+const averageText = average?.value.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const picture = await context.image('starter:flame');
+const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+---
+
+{reviews.length > 0 && (
+    <section class:list={['block block-reviews', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {design === 'stage' && <div class="picture backdrop">{picture && <img {...imageAttributes(picture, { alt: '' })} />}</div>}
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                    {properties.lead && <p class="lead">{properties.lead}</p>}
+                </div>
+                {properties.average && average && (
+                    <p class="average-rating">
+                        <strong>{averageText}</strong>
+                        <span class="stars" role="img" aria-label={`${averageText} von 5 Sternen`}>
+                            {'★'.repeat(Math.round(average.value))}
+                        </span>
+                        <span>aus {average.count} Bewertungen</span>
+                    </p>
+                )}
+            </header>
+            <List
+                class:list={[slides ? 'slider' : 'grid', 'reviews', `count-${reviews.length}`]}
+                drag={slides ? 'follow' : undefined}
+                visibleItems={slides ? 1 : undefined}
+                aria-label={slides ? 'Stimmen' : undefined}
+            >
+                {reviews.map((review) => (
+                    <Item aria-label={slides ? `Stimme von ${review.author}` : undefined}>
+                        <figure class="review">
+                            <blockquote>{review.text}</blockquote>
+                            <figcaption>
+                                {review.author}
+                                <span>
+                                    {properties.source && review.source && (
+                                        <>
+                                            <u>{review.source}</u> ·{' '}
+                                        </>
+                                    )}
+                                    {review.date}
+                                </span>
+                            </figcaption>
+                        </figure>
+                    </Item>
+                ))}
+            </List>
+            {slides && (
+                <div class="slider-controls">
+                    <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label="Stimmen zurück">
+                        <mosaik-icon class="icon" slot="icon" icon="chevron-left" aria-hidden="true" />
+                    </MosaikButton>
+                    <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label="Stimmen weiter">
+                        <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
+                    </MosaikButton>
+                </div>
+            )}
+            {actionHref && (
+                <div class="more">
+                    <mosaik-button
+                        class:list={['button is-outlined', properties.actionTarget === 'phone' && 'is-phone']}
+                        variant="primary"
+                        appearance="outline"
+                        href={actionHref}
+                    >
+                        <span slot="label">{properties.actionLabel}</span>
+                    </mosaik-button>
+                </div>
+            )}
+        </div>
+    </section>
+)}
+<script>
+    import '../browser/carousels.js';
+</script>

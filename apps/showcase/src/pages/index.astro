@@ -1,0 +1,65 @@
+---
+import { designs, websiteTemplates } from '@flamox365/website-model';
+---
+
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Webseiten zum Ausprobieren</title>
+        <style>
+            body {
+                font:
+                    16px/1.5 system-ui,
+                    sans-serif;
+                margin: 0 auto;
+                padding: 32px 20px;
+                max-width: 1100px;
+                color: #1f1e1d;
+            }
+            td,
+            th {
+                text-align: left;
+                padding: 10px 14px 10px 0;
+                border-bottom: 1px solid #e0dcd8;
+                vertical-align: top;
+            }
+            small {
+                display: block;
+                font-weight: 400;
+                color: #6a6764;
+            }
+            div {
+                overflow-x: auto;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Webseiten zum Ausprobieren</h1>
+        <p>
+            Jede Vorlage funktioniert mit jedem Design. Häng <code>?modus=dunkel</code> oder <code>?preise=aus</code> an eine Adresse, um diese Einstellungen zu
+            sehen. Die
+            <a href="/designer">Vorschau im Designer</a> zeigt, wie eine Anwendung die Webseite einbettet.
+        </p>
+        <div>
+            <table>
+                <tbody>
+                    {websiteTemplates.map((template) => (
+                        <tr>
+                            <th scope="row">
+                                {template.name}
+                                <small>{template.description}</small>
+                            </th>
+                            {designs.map((design) => (
+                                <td>
+                                    <a href={`/${template.id}/${design.id}`}>{design.name}</a>
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    </body>
+</html>

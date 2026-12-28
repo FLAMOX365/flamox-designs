@@ -1,0 +1,29 @@
+---
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { paragraphs } from '../context/formatting.js';
+
+type Props = IBlockProps<'privacy'>;
+
+const { block, context } = Astro.props;
+---
+
+<section class:list={['block block-privacy legal-page', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class="page-title">
+            <h1>Datenschutz</h1>
+        </div>
+        <div class="prose">
+            {paragraphs(block.properties.text).map((lines) => (
+                <p>
+                    {lines.map((line, index) => (
+                        <>
+                            {index > 0 && <br />}
+                            {line}
+                        </>
+                    ))}
+                </p>
+            ))}
+        </div>
+    </div>
+</section>

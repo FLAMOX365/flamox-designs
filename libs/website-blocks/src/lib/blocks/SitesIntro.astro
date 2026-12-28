@@ -1,0 +1,19 @@
+---
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'sitesIntro'>;
+
+const { block, context } = Astro.props;
+const { kicker, title, lead } = block.properties;
+---
+
+<section class:list={['block block-sites-intro page-head is-plain', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class="page-title">
+            {kicker && <p class="kicker">{kicker}</p>}
+            <h1>{title}</h1>
+            {lead && <p class="lead">{lead}</p>}
+        </div>
+    </div>
+</section>

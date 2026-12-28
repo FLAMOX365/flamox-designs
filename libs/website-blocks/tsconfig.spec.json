@@ -1,0 +1,12 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "outDir": "../../dist/out-tsc",
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "jsx": "preserve",
+        "lib": ["es2023", "dom", "dom.iterable"],
+        "types": ["astro/client", "vitest", "node"]
+    },
+    "include": ["src/**/*.ts", "src/**/*.astro"]
+}

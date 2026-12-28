@@ -1,0 +1,39 @@
+---
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { paragraphs } from '../context/formatting.js';
+
+type Props = IBlockProps<'text'>;
+
+const { block, context } = Astro.props;
+const { kicker, title, lead } = block.properties;
+---
+
+<section class:list={['block block-text', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {(kicker || title) && (
+            <header class="section-head">
+                <div>
+                    {kicker && <p class="kicker">{kicker}</p>}
+                    {title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {title}
+                        </h2>
+                    )}
+                </div>
+            </header>
+        )}
+        <div class="prose">
+            {paragraphs(lead).map((lines) => (
+                <p>
+                    {lines.map((line, index) => (
+                        <>
+                            {index > 0 && <br />}
+                            {line}
+                        </>
+                    ))}
+                </p>
+            ))}
+        </div>
+    </div>
+</section>

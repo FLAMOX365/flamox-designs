@@ -1,0 +1,40 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'awards'>;
+
+const { block, context } = Astro.props;
+const awards = await context.content.awards();
+---
+
+{awards.length > 0 && (
+    <section class:list={['block block-awards', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {(block.properties.kicker || block.properties.title) && (
+                <header class="section-head">
+                    <div>
+                        {block.properties.kicker && <p class="kicker">{block.properties.kicker}</p>}
+                        {block.properties.title && (
+                            <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                                {block.properties.title}
+                            </h2>
+                        )}
+                    </div>
+                </header>
+            )}
+            <ul class="awards">
+                {awards.map((award) => (
+                    <li>
+                        <mosaik-icon class="icon" icon={award.icon} aria-hidden="true" />
+                        <div>
+                            <strong>{award.name}</strong>
+                            <span>{award.description}</span>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+)}

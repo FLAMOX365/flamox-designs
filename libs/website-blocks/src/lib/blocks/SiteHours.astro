@@ -1,0 +1,29 @@
+---
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'siteHours'>;
+
+const { block, context } = Astro.props;
+---
+
+<section class:list={['block block-site-hours is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {block.properties.title && (
+            <header class="section-head">
+                <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+            </header>
+        )}
+        <dl class="data-list">
+            {context.site.openingHours.map(({ days, time }) => (
+                <div>
+                    <dt>{days}</dt>
+                    <dd>{time}</dd>
+                </div>
+            ))}
+        </dl>
+    </div>
+</section>
+<script>
+    import '../browser/VisitorLists.js';
+</script>

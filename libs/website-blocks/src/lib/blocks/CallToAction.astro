@@ -1,0 +1,48 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import { blockMarkers } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'callToAction'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const picture = await context.image(properties.image);
+const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
+---
+
+<section class="block block-call-to-action" {...blockMarkers(block, context)}>
+    <div class="picture">{picture && <img {...imageAttributes(picture)} />}</div>
+    <div class="container">
+        <div class="call-to-action">
+            <h2>{properties.title}</h2>
+            {properties.lead && <p class="lead">{properties.lead}</p>}
+            {(actionHref || secondHref) && (
+                <div class="buttons">
+                    {actionHref && (
+                        <mosaik-button
+                            class:list={['button', properties.actionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="solid"
+                            href={actionHref}
+                        >
+                            <span slot="label">{properties.actionLabel}</span>
+                        </mosaik-button>
+                    )}
+                    {secondHref && (
+                        <mosaik-button
+                            class:list={['button is-outlined', properties.secondActionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="outline"
+                            href={secondHref}
+                        >
+                            <span slot="label">{properties.secondActionLabel}</span>
+                        </mosaik-button>
+                    )}
+                </div>
+            )}
+        </div>
+    </div>
+</section>

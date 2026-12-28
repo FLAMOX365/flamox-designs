@@ -1,0 +1,49 @@
+{
+    "name": "showcase",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "apps/showcase/src",
+    "projectType": "application",
+    "tags": ["app"],
+    "targets": {
+        "serve": {
+            "executor": "nx:run-commands",
+            "continuous": true,
+            "options": {
+                "command": "astro dev --root apps/showcase"
+            }
+        },
+        "build": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "dependsOn": ["^build"],
+            "inputs": ["production", "^production"],
+            "outputs": ["{workspaceRoot}/dist/apps/showcase"],
+            "options": {
+                "command": "astro build --root apps/showcase"
+            }
+        },
+        "preview": {
+            "executor": "nx:run-commands",
+            "continuous": true,
+            "dependsOn": ["build"],
+            "options": {
+                "command": "astro preview --root apps/showcase"
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "astro check --root apps/showcase"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/apps/showcase"
+            }
+        }
+    }
+}

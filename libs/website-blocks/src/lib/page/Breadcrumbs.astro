@@ -1,0 +1,15 @@
+---
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { WebsiteNavigation } from '../context/WebsiteNavigation.js';
+
+/** The path to the current page. */
+interface Props {
+    readonly context: WebsiteContext;
+}
+
+const path = new WebsiteNavigation(Astro.props.context).path;
+---
+
+<nav class="breadcrumbs" aria-label="Weg zur Seite">
+    <div class="container">{path.map(({ label, href }) => (href ? <a {href}>{label}</a> : <span aria-current="page">{label}</span>))}</div>
+</nav>

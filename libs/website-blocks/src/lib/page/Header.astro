@@ -1,0 +1,161 @@
+---
+import { visitParameters } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
+import { MosaikSearchbox } from '@pixel-brewery/mosaik-elements-astro/components/search-box';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { WebsiteNavigation, type INavigationLink } from '../context/WebsiteNavigation.js';
+import { blockMarkers } from '../context/blockMarkers.js';
+
+/** Logo, menu and actions. */
+interface Props {
+    readonly context: WebsiteContext;
+}
+
+const { context } = Astro.props;
+const { page, settings, visit, routes, company } = context;
+const { header } = context.website.globals;
+const { properties } = header;
+const navigation = new WebsiteNavigation(context);
+const groups = properties.menu === 'groups' ? navigation.groups(properties.groups) : [];
+const menu = navigation.menu;
+const visibleLinks = settings.design === 'article' ? 6 : settings.design === 'magazine' ? 8 : 5;
+const sections = groups.length > 0 ? groups : menu.length > visibleLinks ? [{ name: 'Mehr', links: menu.slice(visibleLinks) }] : [];
+const mainLinks = groups.length > 0 ? [] : menu.slice(0, visibleLinks);
+const isOverImage = page.blocks.find((block) => block.enabled)?.type === 'hero';
+const productsHref = properties.search ? context.href('products') : undefined;
+const finderHref = properties.wishlist ? context.href('finder') : undefined;
+const phoneHref = properties.phone ? context.href('phone') : undefined;
+const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
+---
+
+<header class:list={['site-header', properties.sticky && 'is-sticky', isOverImage && 'is-over-image']} {...blockMarkers(header, context)}>
+    <div class="container site-header-inner">
+        <a class:list={['logo', properties.logo === 'plate' && 'is-plate']} href={context.href('home')} aria-label={`${company.name}, Startseite`}>
+            {(properties.logo === 'both' || properties.logo === 'sign') && (
+                <span class="logo-mark">
+                    <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
+                </span>
+            )}
+            {properties.logo !== 'sign' && <span class="logo-name">{company.name}</span>}
+        </a>
+        <nav class="site-navigation" aria-label="Hauptmenü">
+            {mainLinks.map((link) => (
+                <a href={link.href} aria-current={current(link)}>
+                    {link.label}
+                </a>
+            ))}
+            {sections.map((section) => (
+                <details class="sub-menu" name="menu">
+                    <summary>
+                        {section.name}
+                        <mosaik-icon class="icon" icon="chevron-down" aria-hidden="true" />
+                    </summary>
+                    <div>
+                        {section.links.map((link) => (
+                            <a href={link.href} aria-current={current(link)}>
+                                {link.label}
+                            </a>
+                        ))}
+                    </div>
+                </details>
+            ))}
+        </nav>
+        {productsHref && settings.design === 'article' && (
+            <form class="header-search" method="get" action={productsHref.split('?')[0]} role="search">
+                {Object.entries(routes.parameters).map(([name, value]) => (
+                    <input type="hidden" {name} {value} />
+                ))}
+                <MosaikFormField class="search-field" name={visitParameters.search}>
+                    <MosaikSearchbox value={visit.searchText} placeholder="Ofen oder Marke suchen" aria-label="Öfen suchen" />
+                </MosaikFormField>
+            </form>
+        )}
+        <div class="header-tools">
+            {phoneHref && (
+                <a class="icon-link phone-link" href={phoneHref} aria-label={`Anrufen: ${company.phone}`}>
+                    <mosaik-icon class="icon" icon="call" aria-hidden="true" />
+                    <span>{company.phone}</span>
+                </a>
+            )}
+            {productsHref && settings.design !== 'article' && (
+                <mosaik-button class="icon-button search-link" appearance="outline" href={`${productsHref}#artikelsuche`} aria-label="Öfen suchen">
+                    <mosaik-icon class="icon" slot="icon" icon="search" aria-hidden="true" />
+                </mosaik-button>
+            )}
+            {finderHref && (
+                <MosaikButton data-list-count class="icon-button" appearance="outline" href={`${finderHref}#merkliste`} aria-label="Merkliste">
+                    <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
+                </MosaikButton>
+            )}
+            {properties.actionLabel && context.href(properties.actionTarget) && (
+                <mosaik-button
+                    class:list={['button is-small', properties.actionTarget === 'phone' && 'is-phone']}
+                    variant="primary"
+                    appearance="solid"
+                    href={context.href(properties.actionTarget)}
+                >
+                    <span slot="label">{properties.actionLabel}</span>
+                </mosaik-button>
+            )}
+            <details class="mobile-menu">
+                <summary class="icon-button" aria-label="Menü">
+                    <mosaik-icon class="icon" icon="menu" aria-hidden="true" />
+                </summary>
+                <div>
+                    {(groups.length > 0 ? groups : [{ name: '', links: menu }]).map((section) => (
+                        <>
+                            {section.name && <p class="menu-group">{section.name}</p>}
+                            {section.links.map((link) => (
+                                <a href={link.href} aria-current={current(link)}>
+                                    {link.label}
+                                </a>
+                            ))}
+                        </>
+                    ))}
+                    {properties.actionLabel && context.href(properties.actionTarget) && (
+                        <mosaik-button
+                            class:list={['button', properties.actionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="solid"
+                            href={context.href(properties.actionTarget)}
+                        >
+                            <span slot="label">{properties.actionLabel}</span>
+                        </mosaik-button>
+                    )}
+                </div>
+            </details>
+        </div>
+    </div>
+</header>
+<script>
+    import '../browser/FormFields.js';
+    import '../browser/VisitorLists.js';
+    import { PageRefresher } from '../browser/PageRefresher.js';
+
+    const find = () => document.querySelector<HTMLElement>('.site-header');
+
+    function update(): void {
+        const header = find();
+        const notice = document.querySelector<HTMLElement>('.site-notice')?.offsetHeight ?? 0;
+        document.documentElement.style.setProperty('--notice-height', `${notice}px`);
+        header?.classList.toggle('is-stuck', header.matches('.is-over-image.is-sticky') && window.scrollY > Math.max(40, notice));
+    }
+
+    function closeMenus(target: EventTarget | null): void {
+        for (const menu of find()?.querySelectorAll('details[open]') ?? []) {
+            if (!(target instanceof Node && menu.contains(target))) menu.removeAttribute('open');
+        }
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    document.addEventListener(PageRefresher.refreshed, update);
+    document.addEventListener('click', ({ target }) => closeMenus(target));
+    document.addEventListener('keydown', ({ key }) => {
+        if (key === 'Escape') closeMenus(null);
+    });
+    update();
+</script>

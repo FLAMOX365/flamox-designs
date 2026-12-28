@@ -1,0 +1,42 @@
+{
+    "name": "website-model",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/website-model/src",
+    "projectType": "library",
+    "tags": ["lib"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/website-model",
+                "tsConfig": "libs/website-model/tsconfig.lib.json",
+                "packageJson": "libs/website-model/package.json",
+                "main": "libs/website-model/src/index.ts",
+                "assets": [
+                    "libs/website-model/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/website-model/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/website-model"
+            }
+        }
+    }
+}

@@ -1,0 +1,112 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { pick } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'sites'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const sites = pick(context.sites, properties.picked);
+const people = properties.person ? await context.content.people() : [];
+const hoursHref = properties.hoursLinkLabel && context.href(properties.hoursLinkTarget);
+const cards = sites.map((site) => ({
+    site,
+    person: people.find((person) => person.id === site.personId),
+    href: context.href(`site:${site.id}`),
+    phone: context.routes.href('phone', { phone: site.phone, email: '' }),
+}));
+---
+
+{sites.length > 0 && (
+    <section class:list={['block block-sites', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {(properties.kicker || properties.title || properties.lead) && (
+                <header class="section-head">
+                    <div>
+                        {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                        {properties.title && (
+                            <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                                {properties.title}
+                            </h2>
+                        )}
+                        {properties.lead && <p class="lead">{properties.lead}</p>}
+                    </div>
+                </header>
+            )}
+            <div class={`grid sites count-${sites.length}`}>
+                {cards.map(({ site, person, href, phone }) => (
+                    <mosaik-card class="card site-card" appearance="outline" role="article">
+                        <a class="site-card-image picture" {href} tabindex="-1" aria-hidden="true">
+                            <img {...imageAttributes(site.image, { alt: '' })} />
+                        </a>
+                        <div class="site-card-body">
+                            <h3>
+                                <a {href}>{site.name}</a>
+                            </h3>
+                            {person && (
+                                <div class="advisor">
+                                    <div class="picture">{person.image && <img {...imageAttributes(person.image, { alt: '' })} />}</div>
+                                    <p>
+                                        <span>Berät dich hier</span>
+                                        <strong>{person.name}</strong>
+                                    </p>
+                                </div>
+                            )}
+                            <p>
+                                {site.street}
+                                <br />
+                                {site.postcode} {site.name}
+                            </p>
+                            {properties.hours &&
+                                (context.settings.design === 'classic' ? (
+                                    <p class="short-hours">{site.openingHoursShort}</p>
+                                ) : (
+                                    <dl class="data-list">
+                                        {site.openingHours.map(({ days, time }) => (
+                                            <div>
+                                                <dt>{days}</dt>
+                                                <dd>{time}</dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                ))}
+                            {hoursHref && (
+                                <p class="hours-link">
+                                    <a href={hoursHref}>{properties.hoursLinkLabel}</a>
+                                </p>
+                            )}
+                            {properties.area && site.area.length > 0 && <p class="nearby-places">{site.area.join(' · ')}</p>}
+                            {properties.booking && context.href('booking') && (
+                                <mosaik-button class="button booking" variant="primary" appearance="solid" href={context.href('booking')}>
+                                    <span slot="label">Termin buchen</span>
+                                </mosaik-button>
+                            )}
+                            <div class="link-list">
+                                {phone && (
+                                    <a class="icon-link" href={phone}>
+                                        <mosaik-icon class="icon" icon="call" aria-hidden="true" />
+                                        {site.phone}
+                                    </a>
+                                )}
+                                {href && (
+                                    <a class="icon-link" {href}>
+                                        <mosaik-icon class="icon" icon="arrow-right" aria-hidden="true" />
+                                        Zum Standort
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </mosaik-card>
+                ))}
+            </div>
+        </div>
+    </section>
+)}
+<script>
+    import '../browser/VisitorLists.js';
+</script>

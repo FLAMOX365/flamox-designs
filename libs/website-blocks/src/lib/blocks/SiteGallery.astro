@@ -1,0 +1,25 @@
+---
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'siteGallery'>;
+
+const { block, context } = Astro.props;
+const images = (await Promise.all(block.properties.images.map((id) => context.image(id)))).filter((image) => image !== undefined);
+---
+
+<section class:list={['block block-site-gallery block-gallery', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class={`gallery count-${images.length}`}>
+            {images.map((image) => (
+                <figure>
+                    <div class="picture">
+                        <img {...imageAttributes(image)} />
+                    </div>
+                    <figcaption>{image.alt}</figcaption>
+                </figure>
+            ))}
+        </div>
+    </div>
+</section>

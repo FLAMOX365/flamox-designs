@@ -1,0 +1,98 @@
+---
+import type { IProduct } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { formatPrice } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'productComparison'>;
+
+const { block, context } = Astro.props;
+const products = await context.content.products(context.visit.compared);
+const rows: readonly (readonly [name: string, value: (product: IProduct) => string])[] = [
+    ['Bauart', (product) => product.categoryName],
+    ['Leistung', (product) => `${product.powerKw} kW`],
+    ['Wirkungsgrad', (product) => `${product.efficiency} %`],
+    ['Maße', (product) => `${product.width} × ${product.height} × ${product.depth} cm`],
+    ['Sichtscheibe', (product) => product.glass],
+    ['Ausstattung', (product) => product.features.join(', ')],
+    ...(context.settings.prices ? [['Preis', (product: IProduct) => (product.price === null ? 'Auf Anfrage' : formatPrice(product.price))] as const] : []),
+];
+---
+
+<section
+    class:list={['block block-product-comparison', toneClass(block, context)]}
+    {...blockMarkers(block, context)}
+    data-shows-lists={!context.editing || undefined}
+>
+    <div class="container">
+        {block.properties.title && (
+            <header class="section-head">
+                <div>
+                    {block.properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {block.properties.title}
+                        </h2>
+                    )}
+                </div>
+            </header>
+        )}
+        {products.length > 0 ? (
+            <div class="table-frame">
+                <table class="comparison">
+                    <thead>
+                        <tr>
+                            <td />
+                            {products.map((product) => (
+                                <th scope="col">
+                                    <a href={context.href(`product:${product.id}`)}>
+                                        <img {...imageAttributes(product.image, { alt: '' })} />
+                                        <span>{product.name}</span>
+                                    </a>
+                                    <MosaikButton
+                                        data-list="comparison"
+                                        data-product={product.id}
+                                        class="button is-text"
+                                        variant="primary"
+                                        appearance="plain"
+                                        type="button"
+                                        aria-label={`${product.name} aus dem Vergleich entfernen`}
+                                    >
+                                        <span slot="label">Entfernen</span>
+                                    </MosaikButton>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map(([name, value]) => (
+                            <tr>
+                                <th scope="row">{name}</th>
+                                {products.map((product) => (
+                                    <td>{value(product)}</td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        ) : (
+            <div class="empty-state">
+                <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
+                <h3>Noch nichts zum Vergleichen</h3>
+                <p>Setz bei bis zu drei Öfen einen Haken bei „Vergleichen“.</p>
+                {context.href('products') && (
+                    <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href('products')}>
+                        <span slot="label">Öfen ansehen</span>
+                    </mosaik-button>
+                )}
+            </div>
+        )}
+    </div>
+</section>
+<script>
+    import '../browser/VisitorLists.js';
+</script>

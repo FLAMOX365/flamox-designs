@@ -1,0 +1,48 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { pick } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'services'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const services = pick(await context.content.services(), properties.picked);
+---
+
+<section class:list={['block block-services', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {(properties.kicker || properties.title || properties.lead) && (
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                    {properties.lead && <p class="lead">{properties.lead}</p>}
+                </div>
+            </header>
+        )}
+        <div class:list={['grid', 'services', `look-${properties.look}`]}>
+            {services.map((service) => (
+                <article class="service">
+                    {properties.look === 'image' ? (
+                        <div class="picture">{service.image && <img {...imageAttributes(service.image)} />}</div>
+                    ) : (
+                        <span class="service-icon">
+                            <mosaik-icon class="icon" icon={service.icon} aria-hidden="true" />
+                        </span>
+                    )}
+                    <div>
+                        <h3>{service.name}</h3>
+                        <p>{service.description}</p>
+                    </div>
+                </article>
+            ))}
+        </div>
+    </div>
+</section>

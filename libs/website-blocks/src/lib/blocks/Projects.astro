@@ -1,0 +1,91 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikCarousel, MosaikCarouselItem } from '@pixel-brewery/mosaik-elements-astro/components/carousel';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { pick } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'projects'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const projects = pick(await context.content.projects(), properties.picked);
+const slides = context.settings.design === 'stage';
+/* Two designs show a carousel, all others a grid. */
+const List = slides ? MosaikCarousel : 'div';
+const Item = slides ? MosaikCarouselItem : Fragment;
+const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+---
+
+{projects.length > 0 && (
+    <section class:list={['block block-projects', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                    {properties.lead && <p class="lead">{properties.lead}</p>}
+                </div>
+                {slides && projects.length > 1 && (
+                    <div class="slider-controls">
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label="Projekte zurück">
+                            <mosaik-icon class="icon" slot="icon" icon="chevron-left" aria-hidden="true" />
+                        </MosaikButton>
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label="Projekte weiter">
+                            <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
+                        </MosaikButton>
+                    </div>
+                )}
+            </header>
+            <List
+                class:list={[slides ? 'slider' : 'grid', 'projects']}
+                drag={slides ? 'follow' : undefined}
+                pageSize={slides ? 0 : undefined}
+                aria-label={slides ? 'Projekte' : undefined}
+            >
+                {projects.map((project) => (
+                    <Item aria-label={slides ? project.name : undefined}>
+                        <mosaik-card class="card project-card" appearance="outline" role="article">
+                            <a class="picture" href={context.href(`project:${project.id}`)} tabindex="-1" aria-hidden="true">
+                                <img {...imageAttributes(project.image, { alt: '' })} />
+                            </a>
+                            <div class="project-card-body">
+                                <h3>
+                                    <a href={context.href(`project:${project.id}`)}>{project.name}</a>
+                                </h3>
+                                <p>{project.description}</p>
+                                <p class="meta">
+                                    <mosaik-icon class="icon" icon="location" aria-hidden="true" />
+                                    {project.place}
+                                </p>
+                            </div>
+                        </mosaik-card>
+                    </Item>
+                ))}
+            </List>
+            {actionHref && (
+                <div class="more">
+                    <mosaik-button
+                        class:list={['button is-outlined', properties.actionTarget === 'phone' && 'is-phone']}
+                        variant="primary"
+                        appearance="outline"
+                        href={actionHref}
+                    >
+                        <span slot="label">{properties.actionLabel}</span>
+                    </mosaik-button>
+                </div>
+            )}
+        </div>
+    </section>
+)}
+<script>
+    import '../browser/carousels.js';
+</script>

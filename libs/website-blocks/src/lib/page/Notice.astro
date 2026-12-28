@@ -1,0 +1,26 @@
+---
+import { blockMarkers } from '../context/blockMarkers.js';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+
+/** The message at the top, limited to its period. */
+interface Props {
+    readonly context: WebsiteContext;
+}
+
+const { context } = Astro.props;
+const { notice } = context.website.globals;
+const { title, actionLabel, actionTarget, from, until } = notice.properties;
+const isCurrent = (!from || from <= context.today) && (!until || until >= context.today);
+const isVisible = notice.enabled && title && (isCurrent || context.editing?.selectedBlockId === notice.id);
+const href = actionLabel && context.href(actionTarget);
+---
+
+{isVisible && (
+    <div class="site-notice" {...blockMarkers(notice, context)}>
+        <div class="container">
+            <p>
+                {title} {href && <a {href}>{actionLabel}</a>}
+            </p>
+        </div>
+    </div>
+)}

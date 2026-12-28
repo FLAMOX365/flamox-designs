@@ -1,0 +1,111 @@
+// #region Imports
+
+import { maximumComparedProducts, visitParameters } from '@flamox365/website-model';
+import type { CheckboxElement } from '@pixel-brewery/mosaik-elements-foundation/components/check-box';
+import { PageRefresher } from './PageRefresher.js';
+
+// #endregion
+
+type ListName = 'wishlist' | 'comparison';
+
+const limits: Readonly<Record<ListName, number>> = { wishlist: 60, comparison: maximumComparedProducts };
+
+/**
+ * Keeps the wish list and the comparison of a visitor. They stay in the browser and never reach a server on their own.
+ *
+ * @remarks Buttons and check boxes with `data-list` and `data-product` fill the lists, `data-list-count` shows the number of entries and a page with `data-shows-lists` follows every change.
+ */
+class VisitorLists {
+    // #region Methods
+
+    public start(): void {
+        document.addEventListener('click', ({ target }) => {
+            const button = target instanceof Element ? target.closest<HTMLElement>('mosaik-button[data-list]') : null;
+            if (button) this.toggle(button);
+        });
+        for (const type of ['checked', 'unchecked']) {
+            document.addEventListener(type, ({ target }) => {
+                // A check box also reports the changes that `update` makes, so only a difference counts.
+                if (target instanceof HTMLElement && target.matches('mosaik-checkbox[data-list]') && this.has(target) !== (type === 'checked'))
+                    this.toggle(target);
+            });
+        }
+        window.addEventListener('storage', () => this.update());
+        document.addEventListener(PageRefresher.refreshed, () => this.update());
+        this.update();
+    }
+
+    private entries(name: ListName): readonly string[] {
+        try {
+            const value: unknown = JSON.parse(localStorage.getItem(`website-${name}`) ?? '[]');
+            return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string').slice(0, limits[name]) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    private has({ dataset }: HTMLElement): boolean {
+        return this.entries(dataset['list'] as ListName).includes(dataset['product'] ?? '');
+    }
+
+    /** Adds or removes a product. A full list stays unchanged. */
+    private toggle({ dataset }: HTMLElement): void {
+        const name = dataset['list'] as ListName;
+        const product = dataset['product'] ?? '';
+        const entries = this.entries(name);
+        const next = entries.includes(product) ? entries.filter((entry) => entry !== product) : [...entries, product].slice(0, limits[name]);
+        try {
+            localStorage.setItem(`website-${name}`, JSON.stringify(next));
+        } catch {
+            return;
+        }
+        this.update();
+    }
+
+    private update(): void {
+        for (const button of document.querySelectorAll<HTMLElement>('mosaik-button[data-list="wishlist"]')) this.updateButton(button);
+        for (const checkbox of document.querySelectorAll<CheckboxElement>('mosaik-checkbox[data-list]')) this.updateCheckbox(checkbox);
+        for (const link of document.querySelectorAll<HTMLElement>('[data-list-count]')) this.updateCount(link);
+        if (document.querySelector('[data-shows-lists]')) this.updatePage();
+    }
+
+    private updateButton(button: HTMLElement): void {
+        const active = this.has(button);
+        const text = button.querySelector('[slot="label"]');
+        button.setAttribute('aria-pressed', String(active));
+        if (text) text.textContent = active ? 'Gemerkt' : 'Merken';
+        else {
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-label', `${button.dataset['name'] ?? ''} ${active ? 'nicht mehr merken' : 'merken'}`);
+        }
+    }
+
+    private updateCheckbox(checkbox: CheckboxElement): void {
+        const compared = this.has(checkbox);
+        checkbox.toggleAttribute('is-checked', compared);
+        checkbox.toggleAttribute('disabled', !compared && this.entries('comparison').length >= limits.comparison);
+    }
+
+    private updateCount(link: HTMLElement): void {
+        const { length } = this.entries('wishlist');
+        link.querySelector('b')?.remove();
+        link.setAttribute('aria-label', length ? `Merkliste, ${length === 1 ? '1 Eintrag' : `${length} Einträge`}` : 'Merkliste');
+        if (length) link.append(Object.assign(document.createElement('b'), { slot: 'overlay', textContent: String(length) }));
+    }
+
+    /** The server renders the lists, so their page loads again with the current entries. */
+    private updatePage(): void {
+        const url = new URL(location.href);
+        for (const name of ['wishlist', 'comparison'] as const) {
+            const value = this.entries(name).join();
+            if (value) url.searchParams.set(visitParameters[name], value);
+            else url.searchParams.delete(visitParameters[name]);
+        }
+        const isCurrent = [...url.searchParams].sort().join('&') === [...new URL(location.href).searchParams].sort().join('&');
+        if (!isCurrent) void PageRefresher.shared.load(url);
+    }
+
+    // #endregion
+}
+
+new VisitorLists().start();

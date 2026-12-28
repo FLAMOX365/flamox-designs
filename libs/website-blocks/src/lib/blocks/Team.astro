@@ -1,0 +1,53 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { pick } from '../context/formatting.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'team'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const people = pick(await context.content.people(), properties.picked);
+---
+
+{people.length > 0 && (
+    <section class:list={['block block-team', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {(properties.kicker || properties.title || properties.lead) && (
+                <header class="section-head">
+                    <div>
+                        {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                        {properties.title && (
+                            <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                                {properties.title}
+                            </h2>
+                        )}
+                        {properties.lead && <p class="lead">{properties.lead}</p>}
+                    </div>
+                </header>
+            )}
+            <div class={`grid people count-${people.length}`}>
+                {people.map((person) => (
+                    <mosaik-card class="card person-card" appearance="outline" role="article">
+                        <div class="picture">{person.image && <img {...imageAttributes(person.image)} />}</div>
+                        <div class="person-card-body">
+                            <h3>{person.name}</h3>
+                            <p class="meta">{person.role}</p>
+                            <p>{person.description}</p>
+                            {properties.booking && context.href('booking') && (
+                                <mosaik-button class="button is-text" variant="primary" appearance="plain" href={context.href('booking')}>
+                                    <mosaik-icon class="icon" slot="icon" icon="calendarDay" aria-hidden="true" />
+                                    <span slot="label">Termin vereinbaren</span>
+                                </mosaik-button>
+                            )}
+                        </div>
+                    </mosaik-card>
+                ))}
+            </div>
+        </div>
+    </section>
+)}

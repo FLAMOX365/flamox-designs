@@ -1,0 +1,50 @@
+---
+import { VideoLink } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'video'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const video = VideoLink.parse(properties.videoUrl);
+const picture = await context.image(properties.image);
+---
+
+<section class:list={['block block-video', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {(properties.kicker || properties.title || properties.lead) && (
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                    {properties.lead && <p class="lead">{properties.lead}</p>}
+                </div>
+            </header>
+        )}
+        {video && (
+            <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={properties.title || 'Video'}>
+                <div class="picture">{picture && <img {...imageAttributes(picture, { alt: '' })} />}</div>
+                <MosaikButton class="video-start" appearance="plain">
+                    <span slot="label">
+                        <span class="play-button">
+                            <mosaik-icon class="icon" icon="play" aria-hidden="true" />
+                        </span>
+                        <span>Video laden</span>
+                        <small>Erst dann werden Daten an {video.provider} übertragen.</small>
+                    </span>
+                </MosaikButton>
+            </div>
+        )}
+    </div>
+</section>
+<script>
+    import '../browser/embeds.js';
+</script>

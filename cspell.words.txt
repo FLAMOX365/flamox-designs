@@ -1,0 +1,16 @@
+archivo
+checkmark
+einträge
+elif
+fetchpriority
+flamox
+gsub
+mktemp
+mosaik
+pipefail
+rawfile
+reicon
+startswith
+vite
+vitest
+withastro

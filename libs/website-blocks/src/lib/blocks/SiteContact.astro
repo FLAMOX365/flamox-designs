@@ -1,0 +1,39 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'siteContact'>;
+
+const { block, context } = Astro.props;
+const person = (await context.content.people()).find((candidate) => candidate.id === context.site.personId);
+---
+
+{person && (
+    <section class:list={['block block-site-contact is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                </header>
+            )}
+            <mosaik-card class="card person-card" appearance="outline" role="article">
+                <div class="picture">{person.image && <img {...imageAttributes(person.image)} />}</div>
+                <div class="person-card-body">
+                    <h3>{person.name}</h3>
+                    <p class="meta">{person.role}</p>
+                    <p>{person.description}</p>
+                    {context.href('booking') && (
+                        <mosaik-button class="button is-text" variant="primary" appearance="plain" href={context.href('booking')}>
+                            <mosaik-icon class="icon" slot="icon" icon="calendarDay" aria-hidden="true" />
+                            <span slot="label">Termin vereinbaren</span>
+                        </mosaik-button>
+                    )}
+                </div>
+            </mosaik-card>
+        </div>
+    </section>
+)}

@@ -1,0 +1,75 @@
+---
+import { MosaikDisclosure } from '@pixel-brewery/mosaik-elements-astro/components/disclosure';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { paragraphs } from '../context/formatting.js';
+
+type Props = IBlockProps<'questions'>;
+
+const { block, context } = Astro.props;
+const { properties } = block;
+const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
+---
+
+<section class:list={['block block-questions', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        {(properties.kicker || properties.title) && (
+            <header class="section-head">
+                <div>
+                    {properties.kicker && <p class="kicker">{properties.kicker}</p>}
+                    {properties.title && (
+                        <h2 role={context.isMain(block) ? 'heading' : undefined} aria-level={context.isMain(block) ? 1 : undefined}>
+                            {properties.title}
+                        </h2>
+                    )}
+                </div>
+            </header>
+        )}
+        <div>
+            <div class="questions">
+                {properties.questions.map(({ question, answer }, position) => (
+                    <MosaikDisclosure summary={question} isExpanded={position === 0} caretPosition="after">
+                        <div class="answer">
+                            {paragraphs(answer).map((lines) => (
+                                <p>
+                                    {lines.map((line, index) => (
+                                        <>
+                                            {index > 0 && <br />}
+                                            {line}
+                                        </>
+                                    ))}
+                                </p>
+                            ))}
+                        </div>
+                    </MosaikDisclosure>
+                ))}
+            </div>
+            {(actionHref || secondHref) && (
+                <div class="buttons">
+                    {actionHref && (
+                        <mosaik-button
+                            class:list={['button', properties.actionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="solid"
+                            href={actionHref}
+                        >
+                            <span slot="label">{properties.actionLabel}</span>
+                        </mosaik-button>
+                    )}
+                    {secondHref && (
+                        <mosaik-button
+                            class:list={['button is-outlined', properties.secondActionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="outline"
+                            href={secondHref}
+                        >
+                            <span slot="label">{properties.secondActionLabel}</span>
+                        </mosaik-button>
+                    )}
+                </div>
+            )}
+        </div>
+    </div>
+</section>

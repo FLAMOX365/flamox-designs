@@ -1,0 +1,90 @@
+---
+import { visitParameters } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
+import { MosaikTextbox } from '@pixel-brewery/mosaik-elements-astro/components/text-box';
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+
+type Props = IBlockProps<'siteFinder'>;
+
+const { block, context } = Astro.props;
+const { routes, visit, page } = context;
+const nearest = visit.postcode ? await context.content.nearestSite(visit.postcode) : undefined;
+const map = block.properties.map ? await context.content.siteMap(context.sites.map((site) => site.id)) : undefined;
+const mapUrl = map?.url.startsWith('https://') ? map.url : undefined;
+---
+
+<section class:list={['block block-site-finder', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <div class="container">
+        <div class="site-finder">
+            <form novalidate class="postcode-form panel" method="get" action={routes.page(page.id)?.split('?')[0]}>
+                {Object.entries(routes.parameters).map(([name, value]) => (
+                    <input type="hidden" {name} {value} />
+                ))}
+                <MosaikFormField
+                    class="field"
+                    data-pattern-message="Gib die fünf Ziffern deiner Postleitzahl ein."
+                    label="Deine Postleitzahl"
+                    name={visitParameters.postcode}
+                    required
+                >
+                    <MosaikTextbox
+                        type="text"
+                        autocomplete
+                        keyboard="numeric"
+                        required
+                        value={visit.postcode}
+                        placeholder="12345"
+                        maxlength={5}
+                        pattern="[0-9]{5}"
+                    />
+                </MosaikFormField>
+                <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
+                    <span slot="label">Studio finden</span>
+                </MosaikButton>
+                <div class="nearest-site">
+                    {nearest ? (
+                        <>
+                            <p class="meta">Am nächsten liegt</p>
+                            <h3>{nearest.name}</h3>
+                            <p>
+                                {nearest.street}, {nearest.postcode} {nearest.name}
+                            </p>
+                            {context.href(`site:${nearest.id}`) && (
+                                <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href(`site:${nearest.id}`)}>
+                                    <span slot="label">Zum Standort</span>
+                                </mosaik-button>
+                            )}
+                        </>
+                    ) : visit.postcode ? (
+                        <p class="meta">Zu dieser Postleitzahl haben wir nichts gefunden. Prüf sie bitte noch einmal.</p>
+                    ) : (
+                        <p class="meta">Hier erscheint gleich dein nächstes Studio.</p>
+                    )}
+                </div>
+            </form>
+            {block.properties.map && map && mapUrl && (
+                <div class="map" data-embed={mapUrl} data-name="Karte mit Standorten">
+                    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <path class="map-green" d="M980 60h380v250l-190 80l-190 -90ZM90 120h270v210H90Z" />
+                        <path class="map-water" d="M0 700C300 620 420 860 760 800S1300 600 1600 720V1000H0Z" />
+                        <path class="map-road" stroke-width="26" d="M0 460C400 400 700 520 1600 380M700 0C680 360 860 560 800 1000" />
+                        <path class="map-road" stroke-width="12" d="M0 220H1600M260 0V700M480 0V640M1120 0V680M1380 0V700M0 580C500 560 900 640 1600 540" />
+                    </svg>
+                    <div class="map-consent">
+                        <p>Die Karte kommt von {map.provider}. Beim Laden werden Daten dorthin übertragen.</p>
+                        <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button">
+                            <span slot="label">Karte laden</span>
+                        </MosaikButton>
+                    </div>
+                </div>
+            )}
+        </div>
+    </div>
+</section>
+<script>
+    import '../browser/FormFields.js';
+    import '../browser/embeds.js';
+</script>
