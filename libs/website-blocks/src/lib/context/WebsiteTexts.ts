@@ -1,17 +1,13 @@
 // #region Imports
 
-import type { IFilterRange, IProduct } from '@flamox365/website-model';
-import { translatedLanguages, translations } from './translations.js';
+import { visitorText, visitorTextLanguages, type IFilterRange, type IProduct, type IWebsite, type VisitorText } from '@flamox365/website-model';
 
 // #endregion
 
-/** A text that belongs to the blocks, written in German. */
-export type WebsiteText = keyof typeof translations;
-
 type TextValue = string | number;
 
-/** What the scripts say in the browser. German pages carry nothing, because the keys are German. */
-export const browserTexts: readonly WebsiteText[] = [
+/** What the scripts say in the browser. A German page carries only the texts in own words, because the keys are German. */
+export const browserTexts: readonly VisitorText[] = [
     'Bitte stimme zu, damit wir dir antworten dürfen.',
     'Fülle dieses Feld bitte aus.',
     'Gib eine gültige E-Mail-Adresse ein.',
@@ -48,7 +44,7 @@ export class WebsiteTexts {
     private static readonly _known = new Map<string, WebsiteTexts>();
     /** The language of the website, for example `de`. An unknown language becomes German. */
     public readonly language: string;
-    private readonly _position: number;
+    private readonly _own: IWebsite['texts'];
     private readonly _numbers: Intl.NumberFormat;
     private readonly _wholeAmounts: Intl.NumberFormat;
     private readonly _exactAmounts: Intl.NumberFormat;
@@ -58,9 +54,9 @@ export class WebsiteTexts {
 
     // #region Ctor
 
-    private constructor(language: string) {
-        this._position = translatedLanguages.findIndex((translated) => translated === language);
-        this.language = this._position < 0 ? 'de' : language;
+    private constructor(language: string, own?: IWebsite['texts']) {
+        this._own = own;
+        this.language = visitorTextLanguages.some((translated) => translated === language) ? language : 'de';
         const region = this.language === 'de' ? 'de-DE' : this.language;
         const amounts = { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' } as const;
         this._numbers = new Intl.NumberFormat(region, { maximumFractionDigits: 1 });
@@ -73,17 +69,19 @@ export class WebsiteTexts {
 
     // #region Properties
 
-    /** What the scripts of a page need as JSON, or nothing on a German page. */
+    /** What the scripts of a page need as JSON, or nothing when they can use the German texts. */
     public get browserTexts(): string | undefined {
-        return this._position < 0 ? undefined : JSON.stringify(Object.fromEntries(browserTexts.map((text) => [text, this.t(text)])));
+        const texts = browserTexts.map((text) => [text, visitorText(text, this.language, this._own)] as const).filter(([text, words]) => text !== words);
+        return texts.length ? JSON.stringify(Object.fromEntries(texts)).replaceAll('<', '\\u003c') : undefined;
     }
 
     // #endregion
 
     // #region Methods
 
-    /** Finds the texts of a language. */
-    public static of(language = 'de'): WebsiteTexts {
+    /** Finds the texts of a language, with the own words of a website. */
+    public static of(language = 'de', own?: IWebsite['texts']): WebsiteTexts {
+        if (own) return new WebsiteTexts(language, own);
         const texts = WebsiteTexts._known.get(language) ?? new WebsiteTexts(language);
         // Only known languages are kept, so foreign values cannot fill the memory.
         if (texts.language === language) WebsiteTexts._known.set(language, texts);
@@ -91,10 +89,8 @@ export class WebsiteTexts {
     }
 
     /** Writes a text and fills in its values. */
-    public readonly t = (text: WebsiteText, ...values: readonly TextValue[]): string =>
-        (this._position < 0 ? text : (translations[text][this._position] ?? text)).replace(/\{(\d)\}/gu, (_, index: string) =>
-            String(values[Number(index)] ?? ''),
-        );
+    public readonly t = (text: VisitorText, ...values: readonly TextValue[]): string =>
+        visitorText(text, this.language, this._own).replace(/\{(\d)\}/gu, (_, index: string) => String(values[Number(index)] ?? ''));
 
     /** Writes an amount in euros, with cents only when there are some. */
     public readonly formatPrice = (amount: number): string => (Number.isInteger(amount) ? this._wholeAmounts : this._exactAmounts).format(amount);

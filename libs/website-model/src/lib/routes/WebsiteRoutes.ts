@@ -1,7 +1,9 @@
 // #region Imports
 
 import type { ICategory, ICompany, ISite } from '../content/records.js';
+import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
 import type { IPage, IWebsite } from '../website/IWebsite.js';
+import { isBlankPage } from '../website/isBlankPage.js';
 import { pageDefinitions } from '../website/pageDefinitions.js';
 import { visitParameters, WebsiteVisit } from './WebsiteVisit.js';
 import { WebsiteTarget, type ContactKind, type RecordKind } from './WebsiteTarget.js';
@@ -22,6 +24,8 @@ export interface IWebsiteRoutesOptions {
     readonly enquiryUrl?: string;
     /** Adds parameters to every address, for example the token of a preview. */
     readonly parameters?: Readonly<Record<string, string>>;
+    /** The records of the organization. With them, a page without anything to show has no address. */
+    readonly references?: IWebsiteReferences;
 }
 
 /**
@@ -38,6 +42,7 @@ export class WebsiteRoutes {
     private readonly _website: IWebsite;
     private readonly _basePath: string;
     private readonly _bookingUrl: string | undefined;
+    private readonly _blankPages: ReadonlySet<string>;
 
     // #endregion
 
@@ -49,6 +54,8 @@ export class WebsiteRoutes {
         this._bookingUrl = options.bookingUrl;
         this.enquiryUrl = options.enquiryUrl;
         this.parameters = options.parameters ?? {};
+        const { references } = options;
+        this._blankPages = new Set(references && website.pages.filter((page) => isBlankPage(page, website, references)).map((page) => page.id));
     }
 
     // #endregion
@@ -60,7 +67,7 @@ export class WebsiteRoutes {
      *
      * @param target - The stored destination.
      * @param company - Provides phone number and email address.
-     * @returns Nothing when the destination does not exist or its page is turned off, so no button ever leads nowhere.
+     * @returns Nothing when the destination does not exist or its page is turned off or blank, so no button ever leads nowhere.
      */
     public href(target: string, company?: Pick<ICompany, 'phone' | 'email'>): string | undefined {
         const parsed = WebsiteTarget.parse(target);
@@ -84,17 +91,23 @@ export class WebsiteRoutes {
     /** The address of a page with additional parameters. */
     public page(id: string, recordId = '', parameters: Readonly<Record<string, string | readonly string[]>> = {}): string | undefined {
         const page = this._website.pages.find((candidate) => candidate.id === id && candidate.enabled);
-        if (!page) return undefined;
-        const path = [this._basePath, page.slug, encodeURIComponent(recordId)].filter(Boolean).join('/') || '/';
+        if (!page || this.isBlank(id)) return undefined;
+        const segments = [page.slug, encodeURIComponent(recordId)].filter(Boolean);
+        const path = [this._basePath, ...segments].join('/') || '/';
         const query = new URLSearchParams(this.parameters);
         for (const [name, values] of Object.entries(parameters)) for (const value of [values].flat()) query.append(name, value);
         return query.size ? `${path}?${query}` : path;
     }
 
+    /** Tells whether a page currently has nothing to show. Without the records of the organization no page counts as blank. */
+    public isBlank(pageId: string): boolean {
+        return this._blankPages.has(pageId);
+    }
+
     /**
      * Finds the page for an address.
      *
-     * @returns Nothing for an unknown or disabled page. Whether a record exists is decided by the content.
+     * @returns Nothing for an unknown or disabled page. Whether a record exists is decided by the content. A blank page is found as well, so the designer can show it.
      */
     public resolve(url: URL): WebsiteVisit | undefined {
         const base = this._basePath;

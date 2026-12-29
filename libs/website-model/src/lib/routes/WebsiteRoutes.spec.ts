@@ -24,6 +24,8 @@ describe('WebsiteRoutes', () => {
             if (visit?.page.id !== id) expect(website.pages.find((page) => page.id === id)?.slug).toBe(visit?.page.slug);
         }
         expect(resolve(routes, basePath || '/')?.page.id).toBe('home');
+        // A relative address would lead elsewhere from the page of a record.
+        expect(listed.filter(([, address]) => !address?.startsWith(`${basePath}/`) && address !== basePath)).toEqual([]);
     });
 
     it('finds a record whose identifier needs encoding', () => {
@@ -31,6 +33,16 @@ describe('WebsiteRoutes', () => {
         const address = routes.href(WebsiteTarget.record('product', 'öfen/50%')) ?? '';
         const visit = resolve(routes, address);
         expect([visit?.page.id, visit?.recordId]).toEqual(['product', 'öfen/50%']);
+    });
+
+    it('never leads to a page without anything to show, but still finds it for the designer', () => {
+        const empty = new WebsiteRoutes(website, { references: { projects: [], people: [], posts: [{ value: 'holz', label: 'Holz lagern' }] } });
+        expect([empty.href('projects'), empty.href('team'), empty.isBlank('projects')]).toEqual([undefined, undefined, true]);
+        expect([empty.isBlank('home'), empty.isBlank('imprint'), empty.isBlank('project'), empty.href('guide')]).toEqual([false, false, false, '/ratgeber']);
+        const withoutExhibits = new WebsiteRoutes(website, { references: { products: [{ value: 'a', label: 'A' }], exhibits: [], sites: [] } });
+        expect(['products', 'exhibition', 'sites', 'contact'].map((id) => withoutExhibits.isBlank(id))).toEqual([false, true, true, false]);
+        expect(resolve(empty, '/projekte')?.page.id).toBe('projects');
+        expect(new WebsiteRoutes(website).href('projects')).toBe('/projekte');
     });
 
     it('never leads to a disabled page', () => {

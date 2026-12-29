@@ -30,7 +30,7 @@ import { WebsiteContext, WebsitePage } from '@flamox365/website-blocks';
 import { WebsiteFormat, WebsiteRoutes } from '@flamox365/website-model';
 
 const website = new WebsiteFormat().parse(await loadPublishedWebsite(Astro.url.hostname));
-const routes = new WebsiteRoutes(website, { bookingUrl: 'https://…', enquiryUrl: '/anfrage' });
+const routes = new WebsiteRoutes(website, { bookingUrl: 'https://…', enquiryUrl: '/anfrage', references });
 const visit = routes.resolve(Astro.url);
 const context = visit && (await WebsiteContext.load({ website, content, routes, visit }));
 if (!context) return new Response(null, { status: 404 });
@@ -40,9 +40,15 @@ if (!context) return new Response(null, { status: 404 });
 ```
 
 - `WebsiteFormat` checks a stored website completely and adds settings that did not exist when it was saved.
-- `WebsiteRoutes` translates between destinations and addresses. Without `bookingUrl` no booking button appears, without `enquiryUrl` no form.
-- `WebsiteContext.load` returns nothing when a record does not exist. Answer with status 404 then.
+- `WebsiteRoutes` translates between destinations and addresses. Without `bookingUrl` no booking button appears, without `enquiryUrl` no form. `references` are the records of the organization, for example from `websiteReferences(data)`: with them, a page without anything to show disappears from menus and links and answers with status 404 until there is a record.
+- `WebsiteContext.load` returns nothing when a record does not exist or the page is blank. Answer with status 404 then.
 - The slot `head` of `WebsitePage` accepts additional elements, for example the icon of the browser tab.
+
+## Own words
+
+The website itself says a few things, such as the labels of a form. `visitorTextGroups` lists these texts by area. `IWebsite.texts` replaces single ones: the key is the German text, the value the own words. A missing or blank value keeps the usual words in the language of the website. Placeholders such as `{0}` stand for a value and belong into the own words as well.
+
+Use `visitorText` for messages of your host, for example for an unknown page, so that own words apply there too.
 
 ## Content
 

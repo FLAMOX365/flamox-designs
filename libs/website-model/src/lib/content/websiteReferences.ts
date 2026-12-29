@@ -12,8 +12,10 @@ import type { IWebsiteData } from './IWebsiteData.js';
  */
 export function websiteReferences(data: Omit<IWebsiteData, 'company' | 'images' | 'reviews' | 'awards'>): IWebsiteReferences {
     const options = (records: readonly { readonly id: string; readonly name: string }[]) => records.map(({ id, name }) => ({ value: id, label: name }));
+    const products = (records: IWebsiteData['products']) => records.map(({ id, name, manufacturer }) => ({ value: id, label: `${name}, ${manufacturer}` }));
     return {
-        products: data.products.map(({ id, name, manufacturer }) => ({ value: id, label: `${name}, ${manufacturer}` })),
+        products: products(data.products),
+        exhibits: products(data.products.filter(({ siteIds }) => siteIds.length > 0)),
         categories: options(data.categories),
         manufacturers: options(data.manufacturers),
         series: [...new Set(data.products.flatMap(({ series }) => series || []))]
