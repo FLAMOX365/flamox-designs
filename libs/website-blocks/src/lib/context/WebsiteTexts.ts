@@ -31,6 +31,13 @@ export const browserTexts: readonly VisitorText[] = [
     'Noch einmal versuchen',
     'Keine Standorte',
     'Quelle der Karte',
+    'Eingabe löschen',
+    'Meinen Standort verwenden',
+    'Wir suchen deinen Standort …',
+    'Deine Postleitzahl ist eingetragen',
+    'Dein Standort ist gerade nicht verfügbar. Tipp deine Postleitzahl einfach ein.',
+    'Das hat zu lange gedauert. Versuch es noch einmal oder tipp deine Postleitzahl ein.',
+    'Zu deinem Standort kennen wir keine Postleitzahl. Tipp sie einfach ein.',
 ];
 
 /**

@@ -49,6 +49,7 @@ export class ShowcaseWebsite {
             basePath: `/${template.id}/${design}`,
             bookingUrl: '/termin',
             enquiryUrl: '/anfrage',
+            postcodeUrl: '/postleitzahl',
             parameters,
             references: sampleReferences,
         });

@@ -22,6 +22,8 @@ export interface IWebsiteRoutesOptions {
     readonly bookingUrl?: string;
     /** The address that receives enquiries. Without it no form appears. */
     readonly enquiryUrl?: string;
+    /** The address that names the postcode of a position. Without it visitors type their postcode. */
+    readonly postcodeUrl?: string;
     /** Adds parameters to every address, for example the token of a preview. */
     readonly parameters?: Readonly<Record<string, string>>;
     /** The records of the organization. With them, a page without anything to show has no address. */
@@ -37,6 +39,7 @@ export class WebsiteRoutes {
     // #region Fields
 
     public readonly enquiryUrl: string | undefined;
+    public readonly postcodeUrl: string | undefined;
     /** Parameters that every address and every form carries along. */
     public readonly parameters: Readonly<Record<string, string>>;
     private readonly _website: IWebsite;
@@ -53,6 +56,7 @@ export class WebsiteRoutes {
         this._basePath = `/${options.basePath ?? ''}`.replace(/\/{2,}/gu, '/').replace(/\/$/u, '');
         this._bookingUrl = options.bookingUrl;
         this.enquiryUrl = options.enquiryUrl;
+        this.postcodeUrl = options.postcodeUrl;
         this.parameters = options.parameters ?? {};
         const { references } = options;
         this._blankPages = new Set(references && website.pages.filter((page) => isBlankPage(page, website, references)).map((page) => page.id));

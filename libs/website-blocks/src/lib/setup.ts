@@ -2,6 +2,7 @@
 
 import { registerIconSet, setDefaultIconSet, type IIconDefinition } from '@pixel-brewery/mosaik-icons';
 import {
+    reiconAdd,
     reiconAwardCertificate,
     reiconBookmark,
     reiconBox,
@@ -13,6 +14,7 @@ import {
     reiconClipboardCheck,
     reiconClock,
     reiconCookie,
+    reiconCrosshairs,
     reiconDocumentDownload,
     reiconEnvelope,
     reiconFilter,
@@ -24,6 +26,7 @@ import {
     reiconLocation,
     reiconMaximize,
     reiconMenu,
+    reiconMinus,
     reiconPlay,
     reiconRulerPen,
     reiconSearch,
@@ -42,6 +45,7 @@ const wrench: IIconDefinition = {
 
 // The same set, names and symbols as in the portal, but only what the blocks and their Mosaik elements draw: visitors load this file.
 registerIconSet('reicon', {
+    add: reiconAdd,
     'arrow-left': reiconAngleLeftFill,
     'arrow-right': reiconAngleRightFill,
     awardCertificate: reiconAwardCertificate,
@@ -69,10 +73,12 @@ registerIconSet('reicon', {
     handshake: reiconHandshake,
     heart: reiconHeart,
     home: reiconHome,
+    locate: reiconCrosshairs,
     location: reiconLocation,
     mail: reiconEnvelope,
     maximize: reiconMaximize,
     menu: reiconMenu,
+    minimize: reiconMinus,
     play: reiconPlay,
     rulerPen: reiconRulerPen,
     search: reiconSearch,

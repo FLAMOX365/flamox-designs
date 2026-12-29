@@ -40,7 +40,7 @@ if (!context) return new Response(null, { status: 404 });
 ```
 
 - `WebsiteFormat` checks a stored website completely and adds settings that did not exist when it was saved.
-- `WebsiteRoutes` translates between destinations and addresses. Without `bookingUrl` no booking button appears, without `enquiryUrl` no form. `references` are the records of the organization, for example from `websiteReferences(data)`: with them, a page without anything to show disappears from menus and links and answers with status 404 until there is a record.
+- `WebsiteRoutes` translates between destinations and addresses. Without `bookingUrl` no booking button appears, without `enquiryUrl` no form, without `postcodeUrl` no button for the location. `references` are the records of the organization, for example from `websiteReferences(data)`: with them, a page without anything to show disappears from menus and links and answers with status 404 until there is a record.
 - `WebsiteContext.load` returns nothing when a record does not exist or the page is blank. Answer with status 404 then.
 - The slot `head` of `WebsitePage` accepts additional elements, for example the icon of the browser tab.
 
@@ -91,6 +91,8 @@ Without a position there is no map and no request.
 ## Nearest site
 
 The block `siteFinder` compares postcodes. Without further data it estimates the position of a German postcode from its first two digits and names no distance. Hand an `IPostcodeDirectory` to `StaticWebsiteContent` to measure exactly, for example with the postcodes of [GeoNames](https://www.geonames.org) (CC BY 4.0). The block then shows the distance as the crow flies and links to the `source` of the directory, which such a licence asks for.
+
+With `postcodeUrl` the field gets a button that enters the postcode of the place the visitor is at. The browser asks for permission first. The block sends `POST { "latitude": 52.29, "longitude": 8.92 }` to that address and expects `{ "postcode": "32423" }`, or `null` when nothing belongs to the position. Allow the location with the header `Permissions-Policy: geolocation=(self)`, neither store nor log the position, and mention the button in the privacy notice. Without `postcodeUrl` visitors type their postcode.
 
 ## Visits and advertising
 
