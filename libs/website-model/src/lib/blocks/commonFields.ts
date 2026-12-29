@@ -49,12 +49,11 @@ export const questions = (value: { question: string; answer: string }[], optiona
         value,
     });
 
-export const linkGroups = (options: { label: string; addLabel: string; limit: number; property: string; equals: string; hint: string }) =>
+export const linkGroups = (options: { label: string; addLabel: string; limit: number; property: string; equals: string }) =>
     new CollectionField({
         label: options.label,
         addLabel: options.addLabel,
         limit: options.limit,
-        hint: options.hint,
         optional: true,
         requires: { property: options.property, equals: options.equals },
         fields: {

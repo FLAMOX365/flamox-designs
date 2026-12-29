@@ -312,6 +312,16 @@ function configuration({ id, name, price, colors }: IProductSource): IProductCon
     };
 }
 
+/** The three products of the same category whose power is closest. */
+function similarTo({ id, categoryId, powerKw }: IProductSource): string[] {
+    const distance = (product: IProductSource): number => Math.abs((product.powerKw ?? 0) - (powerKw ?? 0));
+    return sources
+        .filter((product) => product.id !== id && product.categoryId === categoryId)
+        .sort((left, right) => distance(left) - distance(right))
+        .slice(0, 3)
+        .map((product) => product.id);
+}
+
 /** Invented products of invented manufacturers. */
 export const products: readonly IProduct[] = sources.map(({ colors, ...product }) => ({
     ...product,
@@ -320,7 +330,7 @@ export const products: readonly IProduct[] = sources.map(({ colors, ...product }
     image: productImage(product.id, product.name),
     advice: '',
     questions: [],
-    similarIds: [],
+    similarIds: similarTo({ ...product, colors }),
     configuration: configuration({ ...product, colors }),
     documents: [
         { name: 'Bedienungsanleitung', url: '#bedienungsanleitung', size: 'PDF, 2,4 MB', type: 'Bedienungsanleitung' },

@@ -104,6 +104,16 @@ describe('StaticWebsiteContent', () => {
         expect((await unknown.recommendProducts([1, 0], 1)).map(({ id }) => id)).toEqual(['Alva']);
     });
 
+    it('suggests exactly the similar products of the content in their order', async () => {
+        const catalog = new StaticWebsiteContent({
+            ...({ categories: [], sites: [], images: {} } as unknown as IWebsiteData),
+            products: [product('Alva', { similarIds: ['Öko', 'gone', 'Kubo'] }), product('Kubo', {}), product('Öko', {})],
+        });
+        expect((await catalog.similarProducts('Alva', 3)).map(({ id }) => id)).toEqual(['Öko', 'Kubo']);
+        expect((await catalog.similarProducts('Alva', 1)).map(({ id }) => id)).toEqual(['Öko']);
+        expect(await catalog.similarProducts('Kubo', 3)).toEqual([]);
+    });
+
     it('finds all products of a series and offers only series that exist', async () => {
         const catalog = new StaticWebsiteContent({
             ...({ categories: [], sites: [], images: {} } as unknown as IWebsiteData),

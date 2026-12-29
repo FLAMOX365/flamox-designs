@@ -4,7 +4,7 @@ The designer edits the website as plain data and shows the real website in a fra
 
 ## Form
 
-`blockDefinitions` describes every block: name, purpose, icon, where it may stand, and its fields. Each field has a `kind` that selects the control, a `label` and an optional `hint`.
+`blockDefinitions` describes every block: name, purpose, icon, where it may stand, and its fields. Each field has a `kind` that selects the control, a `label` and an optional `hint`. The options of a choice can carry a `description`; show it inside the option. Hide a field while the setting it `requires` has another value: `availability` then returns no `reason`.
 
 | Method                               | Purpose                                                                            |
 | ------------------------------------ | ---------------------------------------------------------------------------------- |
@@ -30,5 +30,7 @@ Both sides exchange messages with `postMessage`. Read them with `parsePreviewMes
 | `website-preview:load`   | Designer → website | Shows an address with the current draft and keeps the scroll position |
 
 Offer `visitorTextGroups` for editing and store the own words in `IWebsite.texts`; `visitorText` names the usual words to show beside them. `isBlankPage` tells whether a page is hidden because it has nothing to show yet.
+
+Inside the frame, a link to another website, a phone number or a mailbox does nothing, so the designer always shows only this website. Leave `allow-popups` out of the `sandbox` of the frame to keep new windows closed as well.
 
 The page `/designer` of the showcase is a small working example.

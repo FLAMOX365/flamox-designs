@@ -96,18 +96,10 @@ export class ProductCatalog {
         };
     }
 
+    /** Shows only what the content suggests; no suggestion is better than a wrong one. */
     public similar(id: string, count: number): IProduct[] {
         const product = this._products.find((candidate) => candidate.id === id);
-        if (!product) return [];
-        const chosen = product.similarIds.flatMap((similar) => this._products.find((candidate) => candidate.id === similar) ?? []);
-        if (chosen.length) return chosen.slice(0, count);
-        const power = product.powerKw ?? usualPower;
-        const distance = (candidate: IProduct) =>
-            (candidate.categoryId === product.categoryId ? 0 : 1000) + Math.abs((candidate.powerKw ?? usualPower) - power);
-        return this._products
-            .filter((candidate) => candidate !== product)
-            .sort((left, right) => distance(left) - distance(right))
-            .slice(0, count);
+        return (product?.similarIds ?? []).flatMap((similar) => this._products.find((candidate) => candidate.id === similar) ?? []).slice(0, count);
     }
 
     public recommend(answers: readonly number[], count: number): IProduct[] {
