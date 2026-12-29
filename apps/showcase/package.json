@@ -7,7 +7,7 @@
         "@astrojs/node": "11.2.2",
         "@flamox365/website-blocks": "workspace:^",
         "@flamox365/website-model": "workspace:^",
-        "@pixel-brewery/mosaik-elements-astro": "^0.1.287",
+        "@pixel-brewery/mosaik-elements-astro": "^0.1.288",
         "astro": "7.5.3"
     }
 }
