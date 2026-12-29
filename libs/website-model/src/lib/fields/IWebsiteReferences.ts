@@ -5,7 +5,7 @@ import type { IOption } from './IOption.js';
  *
  * @public
  */
-export type ReferenceSource = 'products' | 'categories' | 'manufacturers' | 'services' | 'projects' | 'sites' | 'people' | 'posts';
+export type ReferenceSource = 'products' | 'categories' | 'manufacturers' | 'series' | 'services' | 'projects' | 'sites' | 'people' | 'posts';
 
 /**
  * The records an organization currently offers for selection.

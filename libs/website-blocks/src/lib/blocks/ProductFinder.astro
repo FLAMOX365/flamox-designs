@@ -7,7 +7,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatPrice } from '../context/formatting.js';
+import { formatNumber, productPrice } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'productFinder'>;
@@ -105,22 +105,26 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                                         </p>
                                     </div>
                                     <ul class="facts">
-                                        <li>
-                                            <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
-                                            {product.powerKw} kW
-                                        </li>
-                                        <li>
-                                            <mosaik-icon class="icon" icon="rulerPen" aria-hidden="true" />
-                                            {product.width} × {product.height} cm
-                                        </li>
+                                        {product.powerKw !== null && (
+                                            <li>
+                                                <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
+                                                {formatNumber(product.powerKw)} kW
+                                            </li>
+                                        )}
+                                        {product.width !== null && product.height !== null && (
+                                            <li>
+                                                <mosaik-icon class="icon" icon="rulerPen" aria-hidden="true" />
+                                                {formatNumber(product.width)} × {formatNumber(product.height)} cm
+                                            </li>
+                                        )}
                                     </ul>
                                     <div class="product-card-footer">
-                                        {context.settings.prices && (
-                                            <p class="price">{product.price === null ? 'Preis auf Anfrage' : formatPrice(product.price)}</p>
+                                        {context.settings.prices && <p class="price">{productPrice(product)}</p>}
+                                        {product.energyLabel && (
+                                            <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
+                                                {product.energyLabel}
+                                            </span>
                                         )}
-                                        <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
-                                            {product.energyLabel}
-                                        </span>
                                     </div>
                                 </div>
                             </mosaik-card>

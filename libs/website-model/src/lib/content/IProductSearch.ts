@@ -5,7 +5,7 @@ import type { IProduct } from './records.js';
  *
  * @public
  */
-export type ProductFilter = 'category' | 'manufacturer' | 'power' | 'feature' | 'site';
+export type ProductFilter = 'category' | 'manufacturer' | 'series' | 'power' | 'width' | 'height' | 'depth' | 'price' | 'flue' | 'glass' | 'feature' | 'site';
 
 /**
  * The order of the product list.

@@ -47,7 +47,14 @@ export const pageBlocks = {
                 options: [
                     { value: 'category', label: 'Bauart' },
                     { value: 'manufacturer', label: 'Marke' },
+                    { value: 'series', label: 'Baureihe' },
                     { value: 'power', label: 'Leistung' },
+                    { value: 'width', label: 'Breite' },
+                    { value: 'height', label: 'Höhe' },
+                    { value: 'depth', label: 'Tiefe' },
+                    { value: 'price', label: 'Preis' },
+                    { value: 'flue', label: 'Rauchrohr' },
+                    { value: 'glass', label: 'Sichtscheibe' },
                     { value: 'feature', label: 'Ausstattung' },
                     { value: 'site', label: 'Ausgestellt in' },
                 ],
@@ -96,7 +103,7 @@ export const pageBlocks = {
     }),
     productOptions: new BlockDefinition({
         name: 'Konfigurator',
-        description: 'Farbe und Ausstattung auswählen.',
+        description: 'Ausführung und Ausstattung auswählen.',
         icon: 'brush',
         placement: 'fixed',
         fields: { title: title('Stell dir deinen Ofen zusammen') },
@@ -150,11 +157,11 @@ export const pageBlocks = {
         fields: { title: title('Hier kannst du ihn ansehen') },
     }),
     productQuestions: new BlockDefinition({
-        name: 'Fragen zum Artikel',
-        description: 'Eigene Fragen und Antworten.',
+        name: 'Beratung und Fragen',
+        description: 'Deine Beratung zum Artikel und Fragen dazu. Die Fragen hier stehen bei allen Artikeln.',
         icon: 'chatQuestion',
         placement: 'fixed',
-        fields: { title: title('Fragen zu diesem Ofen'), questions: questions(starterQuestions.slice(0, 2)) },
+        fields: { title: title('Fragen zu diesem Ofen'), questions: questions(starterQuestions.slice(0, 2), true) },
     }),
     similarProducts: new BlockDefinition({
         name: 'Ähnliche Modelle',
@@ -251,7 +258,14 @@ export const pageBlocks = {
         description: 'Bilder vom Standort.',
         icon: 'image',
         placement: 'fixed',
-        fields: { images: new ImageListField({ label: 'Bilder', value: ['starter:exhibition', 'starter:loft', 'starter:country-house'] }) },
+        fields: {
+            images: new ImageListField({
+                label: 'Bilder',
+                hint: 'Eigene Bilder eines Standorts ersetzen diese hier.',
+                value: ['starter:exhibition', 'starter:loft', 'starter:country-house'],
+                optional: true,
+            }),
+        },
     }),
     siteContact: new BlockDefinition({
         name: 'Ansprechperson',

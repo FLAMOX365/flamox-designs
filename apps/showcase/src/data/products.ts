@@ -1,10 +1,10 @@
 // #region Imports
 
-import type { IProduct } from '@flamox365/website-model';
+import type { IProduct, IProductConfiguration } from '@flamox365/website-model';
 
 // #endregion
 
-interface IProductSource extends Omit<IProduct, 'image' | 'colors' | 'extras' | 'documents' | 'isNew' | 'exhibitedUntil'> {
+interface IProductSource extends Omit<IProduct, 'image' | 'configuration' | 'advice' | 'questions' | 'similarIds' | 'documents' | 'isNew' | 'exhibitedUntil'> {
     readonly colors: readonly (readonly [name: string, value: string])[];
     readonly isNew?: boolean;
 }
@@ -36,9 +36,15 @@ const sources: readonly IProductSource[] = [
         efficiency: 82,
         energyLabel: 'A+',
         glass: 'Eine Seite',
+        series: 'Alva',
         features: ['Holzfach', 'Raumluftunabhängig'],
         price: 3290,
+        priceNote: 'Preis vom Dezember 2026, mit Lieferung bis an die Bordsteinkante',
         siteIds: ['musterstadt', 'seedorf'],
+        exhibits: [
+            { siteId: 'musterstadt', version: 'Schwarz', checkedOn: '3. Dezember 2026' },
+            { siteId: 'seedorf', version: 'Sand' },
+        ],
         colors: [
             ['Schwarz', '#2f2d2c'],
             ['Grau', '#7d7a76'],
@@ -258,18 +264,52 @@ const sources: readonly IProductSource[] = [
     },
 ];
 
+/** Net prices, so that every sum including tax is a whole amount. */
+const net = (amount: number) => Math.round((amount / 1.19) * 100) / 100;
+
+function configuration({ id, name, price, colors }: IProductSource): IProductConfiguration {
+    const keys = colors.map(([color]) => color.toLocaleLowerCase('de'));
+    return {
+        vatRatePercent: 19,
+        base: [{ key: 'farbe', label: 'Farbe', values: colors.map(([label, color], index) => ({ key: keys[index] ?? label, label, color, surcharge: 0 })) }],
+        options: [
+            {
+                key: 'zubehoer',
+                label: 'Ausstattung',
+                values: [
+                    { key: 'ohne', label: 'Ohne', surcharge: 0 },
+                    { key: 'drehkonsole', label: 'Drehkonsole', surcharge: net(390) },
+                    { key: 'bodenplatte', label: 'Bodenplatte aus Glas', surcharge: net(240) },
+                    { key: 'aussenluft', label: 'Anschluss für Außenluft', surcharge: net(160) },
+                ],
+            },
+        ],
+        basePrices: [{ matches: {}, price: net(price ?? 0) }],
+        // The last color shows how a combination that does not exist is adapted.
+        rules: [
+            {
+                base: { farbe: keys.slice(-1) },
+                options: {},
+                all: [{ choice: 'zubehoer', values: ['ohne', 'drehkonsole', 'aussenluft'] }],
+                any: [],
+                surcharge: null,
+            },
+        ],
+        combinations: null,
+        images: colors.map(([color], index) => ({ matches: { farbe: keys[index] ?? color }, image: productImage(id, name, color) })),
+    };
+}
+
 /** Invented products of invented manufacturers. */
-export const products: readonly IProduct[] = sources.map((product) => ({
+export const products: readonly IProduct[] = sources.map(({ colors, ...product }) => ({
     ...product,
     isNew: product.isNew ?? false,
     ...(product.id === 'alva' && { videoUrl: sampleVideoUrl }),
     image: productImage(product.id, product.name),
-    colors: product.colors.map(([name, value]) => ({ name, value, image: productImage(product.id, product.name, name) })),
-    extras: [
-        { name: 'Drehkonsole', price: 390 },
-        { name: 'Bodenplatte aus Glas', price: 240 },
-        { name: 'Anschluss für Außenluft', price: 160 },
-    ],
+    advice: '',
+    questions: [],
+    similarIds: [],
+    configuration: configuration({ ...product, colors }),
     documents: [
         { name: 'Bedienungsanleitung', url: '#bedienungsanleitung', size: 'PDF, 2,4 MB' },
         { name: 'Maßzeichnung', url: '#masszeichnung', size: 'PDF, 0,8 MB' },

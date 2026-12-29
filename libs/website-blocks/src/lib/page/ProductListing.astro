@@ -11,7 +11,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { blockMarkers } from '../context/blockMarkers.js';
-import { formatPrice, pick } from '../context/formatting.js';
+import { formatNumber, pick, productPrice } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 import { findBlock } from './findBlock.js';
 
@@ -23,7 +23,14 @@ interface Props {
 const filterNames: Readonly<Record<ProductFilter, string>> = {
     category: 'Bauart',
     manufacturer: 'Marke',
+    series: 'Baureihe',
     power: 'Leistung',
+    width: 'Breite',
+    height: 'Höhe',
+    depth: 'Tiefe',
+    price: 'Preis',
+    flue: 'Rauchrohr',
+    glass: 'Sichtscheibe',
     feature: 'Ausstattung',
     site: 'Ausgestellt in',
 };
@@ -36,7 +43,9 @@ const filter = findBlock(page, 'listingFilter');
 const results = findBlock(page, 'listingResults');
 const query = visit.productSearch(results?.properties.sort ?? 'new');
 const { products, options, total } = await context.content.searchProducts(query);
-const filters = (filter?.properties.picked ?? []).filter((id): id is ProductFilter => id in filterNames);
+const filters = (filter?.properties.picked ?? []).filter(
+    (id): id is ProductFilter => id in filterNames && (id !== 'price' || settings.prices) && options[id as ProductFilter].length > 0,
+);
 const isSide = ['split', 'article', 'compact'].includes(settings.design);
 const selected = (id: ProductFilter) => query.filters[id] ?? [];
 const selectedCount = Object.values(query.filters).flat().length;
@@ -180,21 +189,23 @@ const address = routes.page(page.id);
                                 </div>
                                 {results.properties.facts && (
                                     <ul class="facts">
-                                        <li>
-                                            <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
-                                            {product.powerKw} kW
-                                        </li>
-                                        <li>
-                                            <mosaik-icon class="icon" icon="rulerPen" aria-hidden="true" />
-                                            {product.width} × {product.height} cm
-                                        </li>
+                                        {product.powerKw !== null && (
+                                            <li>
+                                                <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
+                                                {formatNumber(product.powerKw)} kW
+                                            </li>
+                                        )}
+                                        {product.width !== null && product.height !== null && (
+                                            <li>
+                                                <mosaik-icon class="icon" icon="rulerPen" aria-hidden="true" />
+                                                {formatNumber(product.width)} × {formatNumber(product.height)} cm
+                                            </li>
+                                        )}
                                     </ul>
                                 )}
                                 <div class="product-card-footer">
-                                    {context.settings.prices && (
-                                        <p class="price">{product.price === null ? 'Preis auf Anfrage' : formatPrice(product.price)}</p>
-                                    )}
-                                    {results.properties.energyLabel && (
+                                    {context.settings.prices && <p class="price">{productPrice(product)}</p>}
+                                    {results.properties.energyLabel && product.energyLabel && (
                                         <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
                                             {product.energyLabel}
                                         </span>

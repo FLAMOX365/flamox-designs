@@ -2,7 +2,7 @@
 
 import { starterImageUrls } from '@flamox365/website-blocks';
 import { websiteReferences, type IImage, type IPost, type IWebsiteData } from '@flamox365/website-model';
-import { products } from './products.js';
+import { products, sampleVideoUrl } from './products.js';
 
 // #endregion
 
@@ -124,6 +124,14 @@ export const sampleData: IWebsiteData = {
             ],
             openingHoursShort: 'Mo–Fr 10–18 Uhr · Sa 10–14 Uhr',
             personId: 'jana',
+            description: 'Auf zwei Etagen stehen Kaminöfen, Speicheröfen und eine Kochstelle. Vier davon brennen jeden Samstag.',
+            images: [
+                starterImage('exhibition', 'Ausstellung in Musterstadt'),
+                starterImage('building', 'Eingang in Musterstadt'),
+                starterImage('loft', 'Beratungsecke'),
+                starterImage('country-house', 'Speicheröfen im Obergeschoss'),
+            ],
+            videoUrl: sampleVideoUrl,
             area: ['Musterstadt', 'Neudorf', 'Altenberg', 'Waldheim'],
             size: '420 m² mit 38 Öfen',
         },
@@ -193,6 +201,7 @@ export const sampleData: IWebsiteData = {
             description: 'Der alte Kachelofen ist raus, der Schornstein konnte bleiben.',
             story: 'Der Ofen wurde an zwei Tagen eingebaut. Vorher haben wir den Schornstein geprüft und den Platz gemeinsam festgelegt.',
             image: starterImage('day'),
+            images: [starterImage('evening', 'Das erste Feuer'), starterImage('country-house', 'Blick aus der Küche')],
             productId: 'kubo',
         },
         {
@@ -296,6 +305,7 @@ export const sampleData: IWebsiteData = {
                 author: 'Familie aus Musterstadt',
                 date: 'November 2026',
                 source: 'Beispielportal',
+                url: 'https://www.example.com/bewertung',
             },
             {
                 text: 'Ehrliche Beratung. Uns wurde sogar ein kleinerer Ofen empfohlen als gedacht.',

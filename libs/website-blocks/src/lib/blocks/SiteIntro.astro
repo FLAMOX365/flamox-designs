@@ -11,7 +11,8 @@ const { block, context } = Astro.props;
 const { site } = context;
 const { kicker, lead, image } = block.properties;
 const phone = context.routes.href('phone', { phone: site.phone, email: '' });
-const picture = await context.image(image);
+const text = site.description || lead;
+const picture = site.images?.[0] ?? (await context.image(image));
 ---
 
 <section class:list={['block block-site-intro page-head', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -20,9 +21,9 @@ const picture = await context.image(image);
         <div class="page-title">
             {kicker && <p class="kicker">{kicker}</p>}
             <h1>{site.name}</h1>
-            {lead && <p class="lead">{lead}</p>}
+            {text && <p class="lead">{text}</p>}
             <p>
-                {site.street}, {site.postcode} {site.name}
+                {site.street}, {site.postcode} {site.place ?? site.name}
             </p>
             <div class="buttons">
                 {context.href('booking') && (

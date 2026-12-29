@@ -14,14 +14,17 @@ export class ImageListField extends Field<string[]> {
     // #region Fields
 
     public readonly kind = 'images';
+    /** Whether the block works without pictures. */
+    public readonly optional: boolean;
     private readonly _value: readonly string[];
 
     // #endregion
 
     // #region Ctor
 
-    constructor(options: IFieldOptions & { readonly value?: readonly string[] }) {
+    constructor(options: IFieldOptions & { readonly value?: readonly string[]; readonly optional?: boolean }) {
         super(options);
+        this.optional = options.optional ?? false;
         this._value = options.value ?? [];
     }
 
@@ -42,7 +45,7 @@ export class ImageListField extends Field<string[]> {
     }
 
     public override missing(value: unknown): string | undefined {
-        return Array.isArray(value) && value.length ? undefined : 'Wähle mindestens ein Bild aus.';
+        return this.optional || (Array.isArray(value) && value.length) ? undefined : 'Wähle mindestens ein Bild aus.';
     }
 
     // #endregion

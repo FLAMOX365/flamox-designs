@@ -15,7 +15,20 @@ describe('WebsiteVisit', () => {
         expect(visit('suche=+Alva+&marke=Nordglut&marke=Lohmark&marke=&sortierung=price').productSearch('new')).toEqual({
             text: 'Alva',
             sort: 'price',
-            filters: { category: [], manufacturer: ['Nordglut', 'Lohmark'], power: [], feature: [], site: [] },
+            filters: {
+                category: [],
+                manufacturer: ['Nordglut', 'Lohmark'],
+                series: [],
+                power: [],
+                width: [],
+                height: [],
+                depth: [],
+                price: [],
+                flue: [],
+                glass: [],
+                feature: [],
+                site: [],
+            },
         });
     });
 

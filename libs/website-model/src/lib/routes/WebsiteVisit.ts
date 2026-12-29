@@ -9,7 +9,14 @@ import type { IPage } from '../website/IWebsite.js';
 const filterParameters: Readonly<Record<ProductFilter, string>> = {
     category: 'bauart',
     manufacturer: 'marke',
+    series: 'baureihe',
     power: 'leistung',
+    width: 'breite',
+    height: 'hoehe',
+    depth: 'tiefe',
+    price: 'preis',
+    flue: 'rauchrohr',
+    glass: 'scheibe',
     feature: 'ausstattung',
     site: 'standort',
 };
@@ -41,6 +48,7 @@ export const visitParameters = Object.freeze({
 export const maximumComparedProducts = 3;
 const sorts: readonly ProductSort[] = ['new', 'name', 'power', 'price'];
 const maximumWishes = 60;
+const maximumChoices = 60;
 
 /**
  * What a visitor asked for. Everything comes from the address, so pages work without scripts and can be shared.
@@ -88,6 +96,16 @@ export class WebsiteVisit {
     /** The product a visitor asks about. */
     public get subject(): string {
         return this.text(visitParameters.subject, 120);
+    }
+
+    /** The values a visitor chose for a product, named as `selectionValues` does. */
+    public get selection(): Readonly<Record<string, string>> {
+        return Object.fromEntries(
+            [...this._parameters]
+                .filter(([name, value]) => /^[bo]-/u.test(name) && value)
+                .slice(0, maximumChoices)
+                .map(([name, value]) => [name, value.slice(0, 120)]),
+        );
     }
 
     /** The host sent the enquiry and led the visitor back. */

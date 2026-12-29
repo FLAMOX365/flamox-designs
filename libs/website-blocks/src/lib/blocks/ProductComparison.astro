@@ -5,7 +5,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatPrice } from '../context/formatting.js';
+import { formatNumber, productPrice, productSize } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'productComparison'>;
@@ -14,12 +14,12 @@ const { block, context } = Astro.props;
 const products = await context.content.products(context.visit.compared);
 const rows: readonly (readonly [name: string, value: (product: IProduct) => string])[] = [
     ['Bauart', (product) => product.categoryName],
-    ['Leistung', (product) => `${product.powerKw} kW`],
-    ['Wirkungsgrad', (product) => `${product.efficiency} %`],
-    ['Maße', (product) => `${product.width} × ${product.height} × ${product.depth} cm`],
-    ['Sichtscheibe', (product) => product.glass],
+    ['Leistung', (product) => (product.powerKw === null ? '' : `${formatNumber(product.powerKw)} kW`)],
+    ['Wirkungsgrad', (product) => (product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`)],
+    ['Maße', (product) => productSize(product)],
+    ['Sichtscheibe', (product) => product.glass ?? ''],
     ['Ausstattung', (product) => product.features.join(', ')],
-    ...(context.settings.prices ? [['Preis', (product: IProduct) => (product.price === null ? 'Auf Anfrage' : formatPrice(product.price))] as const] : []),
+    ...(context.settings.prices ? [['Preis', productPrice] as const] : []),
 ];
 ---
 
@@ -72,7 +72,7 @@ const rows: readonly (readonly [name: string, value: (product: IProduct) => stri
                             <tr>
                                 <th scope="row">{name}</th>
                                 {products.map((product) => (
-                                    <td>{value(product)}</td>
+                                    <td>{value(product) || 'Keine Angabe'}</td>
                                 ))}
                             </tr>
                         ))}

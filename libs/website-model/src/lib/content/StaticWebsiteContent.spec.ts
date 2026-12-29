@@ -28,8 +28,10 @@ const product = (id: string, values: Partial<IProduct>): IProduct => ({
     features: [],
     price: 1000,
     isNew: false,
-    colors: [],
-    extras: [],
+    advice: '',
+    questions: [],
+    similarIds: [],
+    configuration: null,
     documents: [],
     siteIds: [],
     ...values,
@@ -74,6 +76,40 @@ describe('StaticWebsiteContent', () => {
     it('finds the nearest site only for a complete postcode', async () => {
         expect((await content.nearestSite('75000'))?.id).toBe('sued');
         expect(await content.nearestSite('750')).toBeUndefined();
+    });
+
+    it('measures the way to a site and does not compare postcodes as numbers', async () => {
+        const sites = new StaticWebsiteContent({
+            ...({ products: [], categories: [], images: {} } as unknown as IWebsiteData),
+            sites: [site('hof', '95028'), site('gera', '07545')],
+        });
+        expect((await sites.nearestSite('08523'))?.id).toBe('gera');
+        expect((await sites.nearestSite('99999'))?.id).toBe('gera');
+        expect(await sites.nearestSite('00001')).toBeUndefined();
+    });
+
+    it('finds products without technical values and never sorts them to the front', async () => {
+        const unknown = new StaticWebsiteContent({
+            ...({ categories: [], sites: [], images: {} } as unknown as IWebsiteData),
+            products: [
+                product('Unbekannt', { powerKw: null, width: null, glass: null, flue: null }),
+                product('Alva', { powerKw: 5, similarIds: ['Unbekannt'] }),
+            ],
+        });
+        const { products, options } = await unknown.searchProducts({ text: '', filters: {}, sort: 'power' });
+        expect(products.map(({ id }) => id)).toEqual(['Alva', 'Unbekannt']);
+        expect(options.power).toEqual([{ value: 'Bis 5 kW', label: 'Bis 5 kW' }]);
+        expect((await unknown.recommendProducts([1, 0], 1)).map(({ id }) => id)).toEqual(['Alva']);
+    });
+
+    it('finds all products of a series and offers only series that exist', async () => {
+        const catalog = new StaticWebsiteContent({
+            ...({ categories: [], sites: [], images: {} } as unknown as IWebsiteData),
+            products: [product('Alva 5', { series: 'Alva' }), product('Alva 7', { series: 'Alva' }), product('Kubo', { series: null })],
+        });
+        const { products, options } = await catalog.searchProducts({ text: '', filters: { series: ['Alva'] }, sort: 'name' });
+        expect(products.map(({ id }) => id)).toEqual(['Alva 5', 'Alva 7']);
+        expect(options.series).toEqual([{ value: 'Alva', label: 'Alva' }]);
     });
 
     it('ignores names that every object has', async () => {

@@ -7,32 +7,50 @@ import { paragraphs } from '../context/formatting.js';
 type Props = IBlockProps<'productQuestions'>;
 
 const { block, context } = Astro.props;
+const { product } = context;
+const questions = [...product.questions, ...block.properties.questions];
 ---
 
-<section class:list={['block block-product-questions block-questions', toneClass(block, context)]} {...blockMarkers(block, context)}>
-    <div class="container">
-        {block.properties.title && (
-            <header class="section-head">
-                <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
-            </header>
-        )}
-        <div class="questions">
-            {block.properties.questions.map(({ question, answer }, position) => (
-                <MosaikDisclosure summary={question} isExpanded={position === 0} caretPosition="after">
-                    <div class="answer">
-                        {paragraphs(answer).map((lines) => (
-                            <p>
-                                {lines.map((line, index) => (
-                                    <>
-                                        {index > 0 && <br />}
-                                        {line}
-                                    </>
-                                ))}
-                            </p>
-                        ))}
-                    </div>
-                </MosaikDisclosure>
-            ))}
+{(product.advice || questions.length > 0) && (
+    <section class:list={['block block-product-questions block-questions', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                </header>
+            )}
+            {product.advice && (
+                <div class="product-advice">
+                    {paragraphs(product.advice).map((lines) => (
+                        <p>
+                            {lines.map((line, index) => (
+                                <>
+                                    {index > 0 && <br />}
+                                    {line}
+                                </>
+                            ))}
+                        </p>
+                    ))}
+                </div>
+            )}
+            <div class="questions">
+                {questions.map(({ question, answer }, position) => (
+                    <MosaikDisclosure summary={question} isExpanded={position === 0} caretPosition="after">
+                        <div class="answer">
+                            {paragraphs(answer).map((lines) => (
+                                <p>
+                                    {lines.map((line, index) => (
+                                        <>
+                                            {index > 0 && <br />}
+                                            {line}
+                                        </>
+                                    ))}
+                                </p>
+                            ))}
+                        </div>
+                    </MosaikDisclosure>
+                ))}
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+)}

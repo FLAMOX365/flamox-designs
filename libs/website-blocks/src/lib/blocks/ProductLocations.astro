@@ -8,7 +8,8 @@ import { pick } from '../context/formatting.js';
 type Props = IBlockProps<'productLocations'>;
 
 const { block, context } = Astro.props;
-const sites = pick(context.sites, context.product.siteIds);
+const { product } = context;
+const sites = pick(context.sites, product.siteIds).map((site) => ({ ...site, exhibit: product.exhibits?.find(({ siteId }) => siteId === site.id) }));
 ---
 
 {sites.length > 0 && (
@@ -28,6 +29,8 @@ const sites = pick(context.sites, context.product.siteIds);
                                 <a href={context.href(`site:${site.id}`)}>{site.name}</a>
                             </strong>
                             <span>{site.street}</span>
+                            {site.exhibit?.version && <span>Ausgestellt: {site.exhibit.version}</span>}
+                            {site.exhibit?.checkedOn && <span>Zuletzt geprüft am {site.exhibit.checkedOn}</span>}
                         </div>
                         {context.href('booking') && (
                             <mosaik-button class="button is-text" variant="primary" appearance="plain" href={context.href('booking')}>

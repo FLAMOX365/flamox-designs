@@ -44,6 +44,16 @@ class VisitorLists {
         }
     }
 
+    /** The chosen configurations of remembered products as parts of an address. */
+    private selections(): Readonly<Record<string, string>> {
+        try {
+            const value: unknown = JSON.parse(localStorage.getItem('website-selections') ?? '{}');
+            return value && typeof value === 'object' ? (value as Record<string, string>) : {};
+        } catch {
+            return {};
+        }
+    }
+
     private has({ dataset }: HTMLElement): boolean {
         return this.entries(dataset['list'] as ListName).includes(dataset['product'] ?? '');
     }
@@ -51,11 +61,13 @@ class VisitorLists {
     /** Adds or removes a product. A full list stays unchanged. */
     private toggle({ dataset }: HTMLElement): void {
         const name = dataset['list'] as ListName;
+        const selection = dataset['selection'];
         const product = dataset['product'] ?? '';
         const entries = this.entries(name);
         const next = entries.includes(product) ? entries.filter((entry) => entry !== product) : [...entries, product].slice(0, limits[name]);
         try {
             localStorage.setItem(`website-${name}`, JSON.stringify(next));
+            if (selection !== undefined) localStorage.setItem('website-selections', JSON.stringify({ ...this.selections(), [product]: selection }));
         } catch {
             return;
         }
@@ -66,6 +78,7 @@ class VisitorLists {
         for (const button of document.querySelectorAll<HTMLElement>('mosaik-button[data-list="wishlist"]')) this.updateButton(button);
         for (const checkbox of document.querySelectorAll<CheckboxElement>('mosaik-checkbox[data-list]')) this.updateCheckbox(checkbox);
         for (const link of document.querySelectorAll<HTMLElement>('[data-list-count]')) this.updateCount(link);
+        for (const card of document.querySelectorAll<HTMLElement>('[data-remembered]')) this.updateLinks(card);
         if (document.querySelector('[data-shows-lists]')) this.updatePage();
     }
 
@@ -84,6 +97,17 @@ class VisitorLists {
         const compared = this.has(checkbox);
         checkbox.toggleAttribute('is-checked', compared);
         checkbox.toggleAttribute('disabled', !compared && this.entries('comparison').length >= limits.comparison);
+    }
+
+    /** Leads from the wish list back to the remembered configuration. */
+    private updateLinks(card: HTMLElement): void {
+        const selection = this.selections()[card.dataset['remembered'] ?? ''];
+        if (typeof selection !== 'string' || !selection) return;
+        for (const link of card.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+            const url = new URL(link.href);
+            for (const [name, value] of new URLSearchParams(selection)) url.searchParams.set(name, value);
+            link.href = url.href;
+        }
     }
 
     private updateCount(link: HTMLElement): void {

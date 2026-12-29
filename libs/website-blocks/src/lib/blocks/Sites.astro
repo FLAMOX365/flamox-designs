@@ -60,7 +60,7 @@ const cards = sites.map((site) => ({
                             <p>
                                 {site.street}
                                 <br />
-                                {site.postcode} {site.name}
+                                {site.postcode} {site.place ?? site.name}
                             </p>
                             {properties.hours &&
                                 (context.settings.design === 'classic' ? (

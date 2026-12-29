@@ -1,4 +1,7 @@
 ---
+import { VideoLink } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
@@ -6,20 +9,48 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'siteGallery'>;
 
 const { block, context } = Astro.props;
-const images = (await Promise.all(block.properties.images.map((id) => context.image(id)))).filter((image) => image !== undefined);
+const { site } = context;
+/* The first own picture already stands at the top of the page. */
+const own = site.images?.slice(1) ?? [];
+const shared = await Promise.all(block.properties.images.map((id) => context.image(id)));
+const images = own.length > 0 ? own : shared.filter((image) => image !== undefined);
+const video = VideoLink.parse(site.videoUrl ?? '');
 ---
 
-<section class:list={['block block-site-gallery block-gallery', toneClass(block, context)]} {...blockMarkers(block, context)}>
-    <div class="container">
-        <div class={`gallery count-${images.length}`}>
-            {images.map((image) => (
-                <figure>
+{(images.length > 0 || video) && (
+    <section class:list={['block block-site-gallery block-gallery', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {images.length > 0 && (
+                <div class={`gallery count-${images.length}`}>
+                    {images.map((image) => (
+                        <figure>
+                            <div class="picture">
+                                <img {...imageAttributes(image)} />
+                            </div>
+                            <figcaption>{image.alt}</figcaption>
+                        </figure>
+                    ))}
+                </div>
+            )}
+            {video && (
+                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={`Video: ${site.name}`}>
                     <div class="picture">
-                        <img {...imageAttributes(image)} />
+                        <img {...imageAttributes(site.images?.[0] ?? site.image, { alt: '' })} />
                     </div>
-                    <figcaption>{image.alt}</figcaption>
-                </figure>
-            ))}
+                    <MosaikButton class="video-start" appearance="plain">
+                        <span slot="label">
+                            <span class="play-button">
+                                <mosaik-icon class="icon" icon="play" aria-hidden="true" />
+                            </span>
+                            <span>Video laden</span>
+                            <small>Erst dann werden Daten an {video.provider} übertragen.</small>
+                        </span>
+                    </MosaikButton>
+                </div>
+            )}
         </div>
-    </div>
-</section>
+    </section>
+)}
+<script>
+    import '../browser/embeds.js';
+</script>

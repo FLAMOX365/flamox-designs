@@ -15,6 +15,7 @@ import { PageRefresher } from './PageRefresher.js';
 const accessors: Readonly<Record<string, () => Promise<FormFieldElement['accessor']>>> = {
     'mosaik-checkbox': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/check-box')).checkboxElementValueAccessor,
     'mosaik-checkbox-group': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/check-box')).checkBoxGroupElementValueAccessor,
+    'mosaik-radio-group': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/radio')).radioGroupElementValueAccessor,
     'mosaik-searchbox': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/search-box')).searchBoxElementValueAccessor,
     'mosaik-select': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/select')).selectElementValueAccessor,
     'mosaik-textbox': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/text-box')).textBoxElementValueAccessor,

@@ -16,6 +16,9 @@ export function websiteReferences(data: Omit<IWebsiteData, 'company' | 'images' 
         products: data.products.map(({ id, name, manufacturer }) => ({ value: id, label: `${name}, ${manufacturer}` })),
         categories: options(data.categories),
         manufacturers: options(data.manufacturers),
+        series: [...new Set(data.products.flatMap(({ series }) => series || []))]
+            .sort((left, right) => left.localeCompare(right, 'de'))
+            .map((name) => ({ value: name, label: name })),
         services: options(data.services),
         projects: options(data.projects),
         sites: options(data.sites),
