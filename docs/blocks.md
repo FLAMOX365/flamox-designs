@@ -11,6 +11,19 @@ A block consists of a definition in the model and one component. Both are closed
 
 The tests render every template in every design and follow every link. They also check that a block stays closed, uses registered icons and defines no custom element.
 
+## Choices without a reload
+
+What a visitor chooses lives in the address, and the server renders it. So a choice can be shared and works without scripts. With scripts the page must neither load again nor move, so `PageRefresher` fetches the address and exchanges only the marked part:
+
+| Attribute           | Put it on                                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-exchange`     | The part that changes, with the names of its parameters separated by spaces. Its links and its form exchange only this part. Empty: the whole page. |
+| `data-steps`        | Also on this part, when the back button should return to the step before, as in the product finder.                                                 |
+| `data-shows-lists`  | A block that shows the wish list or the comparison.                                                                                                 |
+| `data-shows-choice` | A block that shows the chosen configuration of a product.                                                                                           |
+
+Every page loads `PageRefresher` with its header, so the attributes are enough. Scroll position, focus, open sections and the parameters of other blocks stay. A block that holds state of its own imports `PageRefresher`, listens to `PageRefresher.refreshed` and sets it again. Put `data-exchange` around the smallest part that changes, so that maps, videos and entered values beside it survive.
+
 ## Templates and designs
 
 A template in `libs/website-model/src/lib/templates` selects pages, blocks and first texts. A design in `libs/website-model/src/lib/theme/designs.ts` and `libs/website-blocks/src/lib/styles` decides about the look. Neither knows the other, so every combination has to work.

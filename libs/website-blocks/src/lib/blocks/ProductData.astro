@@ -28,7 +28,7 @@ const rows = block.properties.picked.flatMap((id) => (values[id]?.[1] ? [values[
 ---
 
 {rows.length > 0 && (
-    <section class:list={['block block-product-data is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <section class:list={['block block-product-data is-half', toneClass(block, context)]} {...blockMarkers(block, context)} data-shows-choice>
         <div class="container">
             {block.properties.title && (
                 <header class="section-head">

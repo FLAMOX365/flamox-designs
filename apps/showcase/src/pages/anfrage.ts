@@ -16,5 +16,5 @@ export const POST: APIRoute = async ({ request, url }) => {
         [visitParameters.form]: field('kind'),
         [visitParameters.sent]: '1',
     });
-    return new Response(null, { status: 303, headers: { location: address ?? '/' } });
+    return new Response(null, { status: 303, headers: { location: address ? `${address}#${visitParameters.form}` : '/' } });
 };

@@ -118,7 +118,7 @@ class VisitorLists {
         if (length) link.append(Object.assign(document.createElement('b'), { slot: 'overlay', textContent: String(length) }));
     }
 
-    /** The server renders the lists, so their page loads again with the current entries. */
+    /** The server renders the lists, so they load again with the current entries. */
     private updatePage(): void {
         const url = new URL(location.href);
         for (const name of ['wishlist', 'comparison'] as const) {
@@ -127,7 +127,7 @@ class VisitorLists {
             else url.searchParams.delete(visitParameters[name]);
         }
         const isCurrent = [...url.searchParams].sort().join('&') === [...new URL(location.href).searchParams].sort().join('&');
-        if (!isCurrent) void PageRefresher.shared.load(url);
+        if (!isCurrent) void PageRefresher.shared.load(url, '[data-shows-lists]');
     }
 
     // #endregion

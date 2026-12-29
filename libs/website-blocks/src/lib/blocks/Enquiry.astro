@@ -49,7 +49,13 @@ const privacyHref = context.href('privacy');
                     </div>
                 </header>
             )}
-            <form novalidate class="enquiry-form panel" method="post" action={routes.enquiryUrl}>
+            <form
+                novalidate
+                class="enquiry-form panel"
+                method="post"
+                action={routes.enquiryUrl}
+                data-exchange={`${visitParameters.form} ${visitParameters.sent}`}
+            >
                 {visit.isSent ? (
                     <div class="empty-state is-success" role="status">
                         <mosaik-icon class="icon" icon="checkmarkCircle" aria-hidden="true" />
@@ -242,6 +248,21 @@ const privacyHref = context.href('privacy');
 <script>
     import '../browser/FormFields.js';
     import type { FormFieldElement } from '@pixel-brewery/mosaik-elements-foundation/components/forms';
+    import { PageRefresher } from '../browser/PageRefresher.js';
+
+    /** What visitors filled in, by the name of the field. Every kind of enquiry shows its own fields. */
+    const entered = new Map<string, unknown>();
+    const fields = (form: Element) => [...form.querySelectorAll<FormFieldElement>('mosaik-form-field')];
+
+    /** Fills in again what the visitor already wrote in another kind of enquiry. */
+    async function restore(field: FormFieldElement): Promise<void> {
+        const control = field.firstElementChild;
+        if (!control || !entered.has(field.name ?? '')) return;
+        await customElements.whenDefined(control.localName);
+        Reflect.set(control, control.localName === 'mosaik-checkbox' ? 'isChecked' : 'value', entered.get(field.name ?? ''));
+        // The field hands the value of its control to the form with its next update.
+        field.requestUpdate();
+    }
 
     /** Shows another step. Going on is only possible with a complete step. */
     function move(form: HTMLFormElement, direction: number): void {
@@ -249,7 +270,7 @@ const privacyHref = context.href('privacy');
         const index = steps.findIndex((step) => !step.hidden);
         const [current, next] = [steps[index], steps[index + direction]];
         if (!current || !next) return;
-        const invalid = [...current.querySelectorAll<FormFieldElement>('mosaik-form-field')].filter((field) => !field.reportValidity());
+        const invalid = fields(current).filter((field) => !field.reportValidity());
         const [first] = direction > 0 ? invalid : [];
         const target = first?.firstElementChild ?? next.querySelector('mosaik-form-field')?.firstElementChild;
         if (!first) {
@@ -263,6 +284,27 @@ const privacyHref = context.href('privacy');
         const button = target instanceof Element ? target.closest<HTMLElement>('[data-step]') : null;
         const form = button?.closest('form');
         if (button && form) move(form, Number(button.dataset['step']));
+    });
+    for (const type of ['input', 'selectionChanged', 'checked', 'unchecked']) {
+        document.addEventListener(type, (event) => {
+            const { target } = event;
+            const field = target instanceof Element ? target.closest<FormFieldElement>('.enquiry-form mosaik-form-field') : null;
+            // A select also reports the value it starts with. That is no entry of the visitor.
+            const isStart = type === 'selectionChanged' && !(event as CustomEvent<{ readonly oldValue: unknown }>).detail.oldValue;
+            // The control takes over the value while the same event is on its way.
+            if (field && !isStart) queueMicrotask(() => entered.set(field.name ?? '', field.getFormValue()));
+        });
+    }
+    // With another kind of enquiry and another step the form never gets lower than it was.
+    document.addEventListener('click', ({ target }) => {
+        const form = target instanceof Element ? target.closest('.chip, [data-step]')?.closest<HTMLElement>('.enquiry-form') : null;
+        if (form) form.style.minHeight = `${form.offsetHeight}px`;
+    });
+    document.addEventListener(PageRefresher.refreshed, ({ target }) => {
+        if (!(target instanceof HTMLElement) || !target.matches('.enquiry-form')) return;
+        const shown = fields(target);
+        if (shown.length === 0) entered.clear();
+        for (const field of shown) void restore(field);
     });
     /* The enter key sends a form. Before the last step it leads to the next one. */
     document.addEventListener(

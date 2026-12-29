@@ -58,7 +58,7 @@ const address = routes.page(page.id, visit.recordId);
 const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
 ---
 
-<section class="block product-overview">
+<section class="block product-overview" data-shows-choice>
     <div class="container product-layout">
         {media && (
             <div class="product-media" {...blockMarkers(media, context)}>
@@ -200,7 +200,7 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
         for (const [name, value] of new FormData(form)) if (typeof value === 'string' && !/^[bo]-/u.test(name)) url.searchParams.append(name, value);
         for (const [name, value] of [...values].sort(([left], [right]) => Number(right === changed) - Number(left === changed)))
             url.searchParams.append(name, value);
-        void PageRefresher.shared.load(url);
+        void PageRefresher.shared.load(url, '[data-shows-choice]');
     }
 
     for (const type of ['checked', 'selectionChanged']) {

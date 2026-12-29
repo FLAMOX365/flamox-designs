@@ -49,7 +49,7 @@ const [center] = markers;
                 <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
                     <span slot="label">{t('Studio finden')}</span>
                 </MosaikButton>
-                <div class="nearest-site">
+                <div class="nearest-site" aria-live="polite" data-exchange={visitParameters.postcode}>
                     {nearest ? (
                         <>
                             <p class="meta">{t('Am nächsten liegt')}</p>

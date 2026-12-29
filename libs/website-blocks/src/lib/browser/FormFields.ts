@@ -68,14 +68,14 @@ class FormFields {
         target.closest('form')?.requestSubmit();
     }
 
-    /** Explains all problems and leads to the first one. */
+    /** Explains all problems and leads to the first one. The page moves only when that field is out of sight. */
     private check(event: SubmitEvent): void {
         if (!(event.target instanceof HTMLFormElement)) return;
         const [first] = [...event.target.querySelectorAll<FormFieldElement>('mosaik-form-field')].filter((field) => !field.reportValidity());
         if (!first) return;
         event.preventDefault();
         if (first.firstElementChild instanceof HTMLElement) first.firstElementChild.focus({ preventScroll: true });
-        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     // #endregion
