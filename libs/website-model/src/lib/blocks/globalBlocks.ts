@@ -54,8 +54,8 @@ export const globalBlocks = {
             menu: new ChoiceField({
                 label: 'Menü',
                 options: [
-                    { value: 'pages', label: 'Alle Seiten' },
-                    { value: 'groups', label: 'Mit Untermenüs' },
+                    { value: 'pages', label: 'Alle Seiten', description: 'Jede Seite steht einzeln im Menü.' },
+                    { value: 'groups', label: 'Mit Untermenüs', description: 'Du fasst Seiten unter eigenen Namen zusammen.' },
                 ],
                 value: 'pages',
             }),
@@ -65,7 +65,6 @@ export const globalBlocks = {
                 limit: 7,
                 property: 'menu',
                 equals: 'groups',
-                hint: 'Gilt, wenn du beim Menü „Mit Untermenüs“ wählst.',
             }),
         },
     }),
@@ -83,8 +82,8 @@ export const globalBlocks = {
             columns: new ChoiceField({
                 label: 'Links',
                 options: [
-                    { value: 'auto', label: 'Automatisch' },
-                    { value: 'own', label: 'Eigene Spalten' },
+                    { value: 'auto', label: 'Automatisch', description: 'Menü und Standorte kommen von allein dazu.' },
+                    { value: 'own', label: 'Eigene Spalten', description: 'Menü und Standorte legst du selbst fest.' },
                 ],
                 value: 'auto',
             }),
@@ -92,7 +91,6 @@ export const globalBlocks = {
             menu: new SwitchField({
                 label: 'Menü wiederholen',
                 value: true,
-                hint: 'Bei „Eigene Spalten“ legst du Menü und Standorte unten selbst fest.',
                 requires: { property: 'columns', equals: 'auto' },
             }),
             groups: linkGroups({
@@ -101,7 +99,6 @@ export const globalBlocks = {
                 limit: 4,
                 property: 'columns',
                 equals: 'own',
-                hint: 'Gilt, wenn du bei den Links „Eigene Spalten“ wählst.',
             }),
         },
     }),

@@ -86,7 +86,8 @@ class Preview {
 
     public start(): void {
         window.addEventListener('message', (event) => this.receive(event));
-        document.addEventListener('click', (event) => this.select(event.target), { capture: true });
+        document.addEventListener('click', (event) => this.click(event), { capture: true });
+        document.addEventListener('auxclick', (event) => this.keepInside(event), { capture: true });
         document.addEventListener('mouseover', (event) => this.hover(event.target));
         document.documentElement.addEventListener('mouseleave', () => this.hover(null));
         const place = () => this.place();
@@ -114,6 +115,23 @@ class Preview {
 
     private send(message: PreviewMessage): void {
         window.parent.postMessage(message, this._parentOrigin);
+    }
+
+    private click(event: MouseEvent): void {
+        this.keepInside(event);
+        this.select(event.target);
+    }
+
+    /**
+     * The designer shows only this website, so a link to another one, to a phone or to a mailbox does nothing here.
+     * Buttons carry their link inside, which only the path of the event shows.
+     */
+    private keepInside(event: MouseEvent): void {
+        const link = event.composedPath().find((element) => element instanceof Element && element.hasAttribute('href'));
+        if (!(link instanceof Element)) return;
+        if (new URL(link.getAttribute('href') ?? '', document.baseURI).origin === location.origin) return;
+        event.preventDefault();
+        event.stopPropagation();
     }
 
     private select(target: EventTarget | null): void {

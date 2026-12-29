@@ -77,7 +77,7 @@ export interface IProduct extends ITechnicalValues {
     /** What the organization recommends, or an empty text. */
     readonly advice: string;
     readonly questions: readonly { readonly question: string; readonly answer: string }[];
-    /** Chosen similar products. Without any the website suggests some. */
+    /** Similar products, best suggestion first. Without any the website shows no suggestions. */
     readonly similarIds: readonly string[];
     /** The lowest price in euros, or `null` for a price on request. */
     readonly price: number | null;
