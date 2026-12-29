@@ -1,4 +1,5 @@
 ---
+import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { visitParameters } from '@flamox365/website-model';
 import { WebsiteNavigation } from '../context/WebsiteNavigation.js';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
@@ -17,6 +18,8 @@ const cards = categories.map((category) => ({
     picture: context.settings.design === 'classic' ? (category.roomImage ?? category.image) : category.image,
     href: context.routes.page('products', '', { [visitParameters.category]: category.id }),
 }));
+const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
 const links = new WebsiteNavigation(context).links(properties.links);
 ---
 
@@ -54,6 +57,30 @@ const links = new WebsiteNavigation(context).links(properties.links);
                         <a href={link.href}>{link.label}</a>
                     ))}
                 </p>
+            )}
+            {(actionHref || secondHref) && (
+                <div class="buttons">
+                    {actionHref && (
+                        <mosaik-button
+                            class:list={['button', properties.actionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="solid"
+                            href={actionHref}
+                        >
+                            <span slot="label">{properties.actionLabel}</span>
+                        </mosaik-button>
+                    )}
+                    {secondHref && (
+                        <mosaik-button
+                            class:list={['button is-outlined', properties.secondActionTarget === 'phone' && 'is-phone']}
+                            variant="primary"
+                            appearance="outline"
+                            href={secondHref}
+                        >
+                            <span slot="label">{properties.secondActionLabel}</span>
+                        </mosaik-button>
+                    )}
+                </div>
             )}
         </div>
     </section>

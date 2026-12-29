@@ -15,6 +15,7 @@ const { properties } = block;
 const sites = pick(context.sites, properties.picked);
 const people = properties.person ? await context.content.people() : [];
 const hoursHref = properties.hoursLinkLabel && context.href(properties.hoursLinkTarget);
+const isClassic = context.settings.design === 'classic';
 const cards = sites.map((site) => ({
     site,
     person: people.find((person) => person.id === site.personId),
@@ -64,7 +65,7 @@ const cards = sites.map((site) => ({
                                 {site.postcode} {site.place ?? site.name}
                             </p>
                             {properties.hours &&
-                                (context.settings.design === 'classic' ? (
+                                (isClassic ? (
                                     <p class="short-hours">{site.openingHoursShort}</p>
                                 ) : (
                                     <dl class="data-list">
@@ -81,6 +82,11 @@ const cards = sites.map((site) => ({
                                     <a href={hoursHref}>{properties.hoursLinkLabel}</a>
                                 </p>
                             )}
+                            {isClassic && phone && (
+                                <a class="icon-link site-phone" href={phone}>
+                                    {site.phone}
+                                </a>
+                            )}
                             {properties.area && site.area.length > 0 && <p class="nearby-places">{site.area.join(' · ')}</p>}
                             {properties.booking && context.href('booking') && (
                                 <mosaik-button class="button booking" variant="primary" appearance="solid" href={context.href('booking')}>
@@ -88,7 +94,7 @@ const cards = sites.map((site) => ({
                                 </mosaik-button>
                             )}
                             <div class="link-list">
-                                {phone && (
+                                {!isClassic && phone && (
                                     <a class="icon-link" href={phone}>
                                         <mosaik-icon class="icon" icon="call" aria-hidden="true" />
                                         {site.phone}

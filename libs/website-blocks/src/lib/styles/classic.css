@@ -256,13 +256,26 @@ h3 {
     color: var(--text);
     margin-top: -8px;
 }
-.site-card .link-list {
-    order: 0;
-    margin-top: auto;
-    flex-direction: row;
+.site-card-body {
+    flex-flow: row wrap;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 18px;
+    align-content: flex-start;
+}
+.site-card-body > * {
+    flex: 1 0 100%;
+}
+.site-card-body > .site-phone {
+    color: var(--main-text);
+    font-weight: 700;
+}
+.site-card-body > .booking {
+    flex: none;
+    margin-top: 4px;
+}
+.site-card-body > .link-list {
+    order: 0;
+    flex: none;
+    margin: 4px 0 0 4px;
 }
 .site-card .link-list .icon {
     display: none;
@@ -270,13 +283,8 @@ h3 {
 .site-card .link-list .icon-link {
     color: var(--main-text);
     font-weight: 700;
-}
-.site-card .link-list .icon-link:last-child {
     text-decoration: underline;
     text-underline-offset: 4px;
-}
-.site-card .booking {
-    margin-top: 4px;
 }
 .reviews,
 .reviews.count-2,
