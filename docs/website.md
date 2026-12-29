@@ -48,6 +48,8 @@ if (!context) return new Response(null, { status: 404 });
 
 `content` is your implementation of `IWebsiteContent`. It is the only connection to your data, and it returns only what everybody may see. `StaticWebsiteContent` serves plain data, for example a published snapshot.
 
+A block with an empty selection shows every record of its kind, including records added later. Selected records appear in the chosen order. Pass the available records to `WebsiteFormat.emptyBlocks` to learn which sections have nothing to show yet.
+
 Load each page once: requests of several blocks for the same data are worth a small cache per request.
 
 ## Configurable products
@@ -65,6 +67,22 @@ routes.page(page, record, { [visitParameters.form]: kind, [visitParameters.sent]
 ```
 
 [`anfrage.ts`](../apps/showcase/src/pages/anfrage.ts) of the showcase contains the complete way back.
+
+## Map of the sites
+
+The blocks `siteFinder` and `siteArea` show the Mosaik map as soon as a site has a `latitude` and `longitude`. The map loads with its page and without asking the visitor. It gets its tiles and labels from `https://tiles.openfreemap.org`, so the privacy policy has to name OpenFreeMap. A website with a content security policy needs these sources:
+
+```text
+connect-src https://tiles.openfreemap.org;
+img-src blob:;
+worker-src 'self' blob:;
+```
+
+Without a position there is no map and no request.
+
+## Nearest site
+
+The block `siteFinder` compares postcodes. Without further data it estimates the position of a German postcode from its first two digits and names no distance. Hand an `IPostcodeDirectory` to `StaticWebsiteContent` to measure exactly, for example with the postcodes of [GeoNames](https://www.geonames.org) (CC BY 4.0). The block then shows the distance as the crow flies and links to the `source` of the directory, which such a licence asks for.
 
 ## Visits and advertising
 

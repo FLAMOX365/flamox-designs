@@ -8,7 +8,6 @@ import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { blockMarkers } from '../context/blockMarkers.js';
-import { formatPrice } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 import { findBlock } from './findBlock.js';
 
@@ -18,6 +17,7 @@ interface Props {
 }
 
 const { context } = Astro.props;
+const { t, formatPrice, productPrice } = context.texts;
 const { page, product, settings, routes, visit } = context;
 const media = findBlock(page, 'productMedia');
 const price = findBlock(page, 'productPrice');
@@ -44,13 +44,16 @@ const total = product.price === null ? null : ((selection && configurator?.price
 const image = (selection && configurator?.image(selection)) ?? product.image;
 const optionText = ({ label, surcharge }: { label: string; surcharge: number }) =>
     showsSurcharges && surcharge > 0 ? `${label} (+ ${formatPrice(Math.round(surcharge * vat * 100) / 100)})` : label;
-const enquiryHref = routes.page('contact', '', { [visitParameters.form]: 'offer', [visitParameters.subject]: product.id, ...(choices.length > 0 && values) });
-/* The booking page takes the product and the choice over as the message. */
+const enquiryPage = routes.page('contact', '', { [visitParameters.form]: 'offer', [visitParameters.subject]: product.id, ...(choices.length > 0 && values) });
+const enquiryHref = enquiryPage && `${enquiryPage}#${visitParameters.form}`;
+/* The booking page takes over the product and the choice when the organization allows it there. */
 const booking = context.href('booking');
 const chosen = selection && choices.length > 0 ? (configurator?.describe(selection) ?? []) : [];
-const wishText = [`${product.manufacturer} ${product.name}`, ...chosen].join(', ').slice(0, 500);
-const bookingHref =
-    booking && URL.canParse(booking) ? `${booking}${booking.includes('?') ? '&' : '?'}${new URLSearchParams({ message: wishText })}` : undefined;
+const wished = new URLSearchParams({
+    product: `${product.manufacturer} ${product.name}`.slice(0, 200),
+    ...(chosen.length > 0 && { choice: chosen.join(', ').slice(0, 500) }),
+});
+const bookingHref = booking && URL.canParse(booking) ? `${booking}${booking.includes('?') ? '&' : '?'}${wished}` : undefined;
 const address = routes.page(page.id, visit.recordId);
 const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
 ---
@@ -75,14 +78,14 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                     {product.manufacturer}, {product.categoryName}
                 </p>
                 <h1>{product.name}</h1>
-                <p class="lead">{product.description}</p>
+                <p class="lead product-description">{product.description}</p>
             </div>
             {price && (
                 <div class="product-price" {...blockMarkers(price, context)}>
                     {settings.prices && (
                         <>
                             <p class="total-price" aria-live="polite">
-                                {total === null ? 'Preis auf Anfrage' : formatPrice(total)}
+                                {total === null ? t('Preis auf Anfrage') : formatPrice(total)}
                             </p>
                             <p class="meta">{product.priceNote || price.properties.note}</p>
                         </>
@@ -106,16 +109,16 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                                 aria-pressed={false}
                             >
                                 <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
-                                <span slot="label">Merken</span>
+                                <span slot="label">{t('Merken')}</span>
                             </MosaikButton>
                         )}
                         {bookingHref && (
                             <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={bookingHref}>
-                                <span slot="label">Termin buchen</span>
+                                <span slot="label">{t('Termin buchen')}</span>
                             </mosaik-button>
                         )}
                         <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button" data-print>
-                            <span slot="label">Drucken oder als PDF sichern</span>
+                            <span slot="label">{t('Drucken oder als PDF sichern')}</span>
                         </MosaikButton>
                     </div>
                 </div>
@@ -128,7 +131,7 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                     <h2>{options.properties.title}</h2>
                     {changed.length > 0 && (
                         <p class="choice-note" role="status">
-                            Diese Kombination gibt es nicht. Wir haben für dich angepasst: {changed.map(({ label }) => label).join(', ')}.
+                            {t('Diese Kombination gibt es nicht. Wir haben für dich angepasst: {0}.', changed.map(({ label }) => label).join(', '))}
                         </p>
                     )}
                     {choices.map((choice) => (
@@ -136,8 +139,16 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                             {choice.values.length <= maximumButtons ? (
                                 <MosaikRadioGroup class="swatches" aria-label={choice.label} value={values[choice.name]}>
                                     {choice.values.map((value) => (
-                                        <MosaikRadio class:list={['swatch', !isColor(value.color) && 'is-text']} value={value.key} label={optionText(value)}>
-                                            {isColor(value.color) && <i slot="checkmark" style={`background:${value.color}`} />}
+                                        <MosaikRadio
+                                            class:list={['swatch', !value.image && !isColor(value.color) && 'is-text']}
+                                            value={value.key}
+                                            label={optionText(value)}
+                                        >
+                                            {value.image ? (
+                                                <i slot="checkmark" style={`background:url("${encodeURI(value.image.src)}") center / cover`} />
+                                            ) : (
+                                                isColor(value.color) && <i slot="checkmark" style={`background:${value.color}`} />
+                                            )}
                                         </MosaikRadio>
                                     ))}
                                 </MosaikRadioGroup>

@@ -19,8 +19,8 @@ Nx monorepo for the blocks, designs and templates of FLAMOX365 websites. Yarn 4 
 - A setting exists once, as a field in `libs/website-model/src/lib/blocks`. Form, validation and TypeScript type follow from it. Tell the user when a setting has no effect instead of ignoring it silently.
 - A design changes only the look, never the content. Every template works with every design, in light and dark, on a phone and on a desktop.
 - Pages work without scripts wherever possible: search, filters and lists live in the address. Scripts improve that and load only where a block needs them.
-- Contact other providers such as YouTube, a map or a measurement service only after the visitor agreed.
-- Every visible text is German, informal (`du`) and in everyday language.
+- Contact other providers such as YouTube or a measurement service only after the visitor agreed. The map of the sites is the only exception: it is the Mosaik map with tiles of OpenFreeMap and loads with its page.
+- Every visible text is informal (`du`) and in everyday language. Write it in German through `context.texts.t('…')`, and in scripts through `browserText('…')`. Add the text in English, Italian, Dutch and Ukrainian to `libs/website-blocks/src/lib/context/translations.ts`; the compiler and `WebsiteTexts.spec.ts` find a missing one.
 
 ## Boundaries
 

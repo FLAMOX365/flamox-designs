@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { context } = Astro.props;
+const { t } = context.texts;
 const { company, sites } = context;
 const { header, footer, consent } = context.website.globals;
 const { properties } = footer;
@@ -26,9 +27,9 @@ const columns =
     groups.length > 0
         ? groups
         : [
-              ...(properties.menu ? [{ name: 'Entdecken', links: navigation.menu }] : []),
+              ...(properties.menu ? [{ name: t('Entdecken'), links: navigation.menu }] : []),
               ...(properties.sites && siteLinks.length > 0
-                  ? [{ name: 'Standorte', links: siteLinks.map(({ site, href }) => ({ label: site.name, href, current: false })) }]
+                  ? [{ name: t('Standorte'), links: siteLinks.map(({ site, href }) => ({ label: site.name, href, current: false })) }]
                   : []),
           ];
 const social = properties.social ? company.social.filter((profile) => profile.url.startsWith('https://')) : [];
@@ -40,7 +41,11 @@ const legal = navigation.links(['imprint', 'privacy']);
 <footer class="site-footer" {...blockMarkers(footer, context)}>
     <div class="container">
         <div class="footer-company">
-            <a class:list={['logo', header.properties.logo === 'plate' && 'is-plate']} href={context.href('home')} aria-label={`${company.name}, Startseite`}>
+            <a
+                class:list={['logo', header.properties.logo === 'plate' && 'is-plate']}
+                href={context.href('home')}
+                aria-label={t('{0}, Startseite', company.name)}
+            >
                 {header.properties.logo !== 'plate' && (
                     <span class="logo-mark">
                         <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
@@ -72,9 +77,9 @@ const legal = navigation.links(['imprint', 'privacy']);
                     ))}
                 </p>
             )}
-            {groups.length > 0 && properties.hours && mainSite && (
+            {groups.length > 0 && properties.hours && mainSite && mainSite.openingHours.length > 0 && (
                 <div class="footer-hours">
-                    <h2>Geöffnet in {mainSite.name}</h2>
+                    <h2>{t('Geöffnet in {0}', mainSite.name)}</h2>
                     <dl class="data-list">
                         {mainSite.openingHours.map(({ days, time }) => (
                             <div>
@@ -100,9 +105,9 @@ const legal = navigation.links(['imprint', 'privacy']);
                 </ul>
             </div>
         ))}
-        {groups.length === 0 && properties.hours && mainSite && (
+        {groups.length === 0 && properties.hours && mainSite && mainSite.openingHours.length > 0 && (
             <div>
-                <h2>Geöffnet in {mainSite.name}</h2>
+                <h2>{t('Geöffnet in {0}', mainSite.name)}</h2>
                 <dl class="data-list">
                     {mainSite.openingHours.map(({ days, time }) => (
                         <div>
@@ -116,7 +121,7 @@ const legal = navigation.links(['imprint', 'privacy']);
     </div>
     {properties.nearby && siteLinks.some(({ site }) => site.area.length > 1) && (
         <div class="container footer-nearby">
-            <strong>Öfen in deiner Nähe</strong>
+            <strong>{t('Öfen in deiner Nähe')}</strong>
             {siteLinks.flatMap(({ site, href }) => site.area.slice(1, 3).map((place) => <a {href}>{place}</a>))}
         </div>
     )}
@@ -128,7 +133,7 @@ const legal = navigation.links(['imprint', 'privacy']);
             ))}
             {consent.properties.measure && (
                 <MosaikButton data-opens-consent class="link-button" appearance="plain">
-                    <span slot="label">Datenschutzeinstellungen</span>
+                    <span slot="label">{t('Datenschutzeinstellungen')}</span>
                 </MosaikButton>
             )}
         </p>

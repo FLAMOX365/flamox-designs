@@ -7,9 +7,10 @@ interface Props {
     readonly context: WebsiteContext;
 }
 
-const path = new WebsiteNavigation(Astro.props.context).path;
+const { context } = Astro.props;
+const { path } = new WebsiteNavigation(context);
 ---
 
-<nav class="breadcrumbs" aria-label="Weg zur Seite">
+<nav class="breadcrumbs" aria-label={context.texts.t('Weg zur Seite')}>
     <div class="container">{path.map(({ label, href }) => (href ? <a {href}>{label}</a> : <span aria-current="page">{label}</span>))}</div>
 </nav>

@@ -29,6 +29,17 @@ describe('BlockDefinition', () => {
         });
     });
 
+    it('shows every record while none is selected and asks for a choice only where one is needed', () => {
+        const { guide, products } = blockDefinitions;
+        const posts = [{ value: 'post-1', label: 'Holz lagern' }];
+        const unselected = guide.createProperties({ posts });
+        expect(unselected.picked).toEqual([]);
+        expect(guide.emptyReason(unselected, website())).toBeUndefined();
+        expect(guide.emptyReason(unselected, website(), { posts })).toBeUndefined();
+        expect(guide.emptyReason(unselected, website(), { posts: [] })).toBe('Dafür ist noch nichts angelegt.');
+        expect(products.emptyReason({ ...products.createProperties(), source: 'picked' }, website())).toBe('Wähle mindestens einen Eintrag aus.');
+    });
+
     it('turns off a setting while the setting it belongs to is off', () => {
         const field = blockDefinitions.consent.fields.advertising;
         expect(field.availability({ measure: false }, website()).available).toBe(false);

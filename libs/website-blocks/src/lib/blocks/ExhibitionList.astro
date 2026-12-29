@@ -8,9 +8,10 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'exhibitionList'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { properties } = block;
 const sites = pick(context.sites, properties.picked);
-const products = await context.content.exhibitedProducts(properties.picked);
+const products = await context.content.exhibitedProducts(sites.map(({ id }) => id));
 const bySite = properties.group === 'site';
 const groups = (
     bySite
@@ -62,7 +63,7 @@ const siteNames = (ids: readonly string[]) =>
                                         </h3>
                                         <p class="meta">{bySite ? `${product.manufacturer}, ${product.categoryName}` : siteNames(product.siteIds)}</p>
                                     </div>
-                                    {versionAt(product, siteId) && <p class="meta">Ausgestellt: {versionAt(product, siteId)}</p>}
+                                    {versionAt(product, siteId) && <p class="meta">{t('Ausgestellt: {0}', versionAt(product, siteId) ?? '')}</p>}
                                     {properties.until && product.exhibitedUntil && (
                                         <p class="exhibited-until">
                                             <mosaik-icon class="icon" icon="calendarDay" aria-hidden="true" />

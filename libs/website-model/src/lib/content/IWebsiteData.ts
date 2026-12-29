@@ -1,4 +1,4 @@
-import type { IAward, ICategory, ICompany, IImage, IPerson, IPost, IProduct, IProject, IReviews, IService, ISite, ISiteMap } from './records.js';
+import type { IAward, ICategory, ICompany, IImage, IPerson, IPost, IProduct, IProject, IReviews, IService, ISite } from './records.js';
 
 /**
  * The complete content of an organization as plain data.
@@ -19,5 +19,4 @@ export interface IWebsiteData {
     readonly posts: readonly IPost[];
     readonly reviews: IReviews;
     readonly awards: readonly IAward[];
-    readonly map?: ISiteMap;
 }

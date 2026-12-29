@@ -1,5 +1,6 @@
 // #region Imports
 
+import type { IWebsiteSettings } from '../theme/IWebsiteSettings.js';
 import type { IBlock } from '../website/IWebsite.js';
 import type { WebsiteBuilder } from './WebsiteBuilder.js';
 import { WebsiteTemplate, type GlobalAdjustments } from './WebsiteTemplate.js';
@@ -16,6 +17,19 @@ export class CraftTemplate extends WebsiteTemplate {
     // #endregion
 
     // #region Properties
+
+    public override get look(): Partial<IWebsiteSettings> {
+        return {
+            design: 'compact',
+            mainColor: '#23405c',
+            secondColor: '#e08a2b',
+            headingFont: 'archivo',
+            textFont: 'inter',
+            corners: 'square',
+            spacing: 'tight',
+            ground: 'cool',
+        };
+    }
 
     protected override get disabledPages(): readonly string[] {
         return ['finder', 'exhibition'];

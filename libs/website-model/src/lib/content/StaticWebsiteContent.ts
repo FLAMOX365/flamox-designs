@@ -1,11 +1,12 @@
 // #region Imports
 
 import type { IProductSearch, IProductSearchResult } from './IProductSearch.js';
+import type { IPosition, IPostcodeDirectory } from './IPostcodeDirectory.js';
 import type { IWebsiteContent } from './IWebsiteContent.js';
 import type { IWebsiteData } from './IWebsiteData.js';
-import { postcodeDistance } from './postcodeRegions.js';
+import { distanceBetween, postcodePosition } from './postcodeRegions.js';
 import { ProductCatalog } from './ProductCatalog.js';
-import type { IAward, ICategory, ICompany, IImage, IPerson, IPost, IProduct, IProject, IReviews, IService, ISite, ISiteMap } from './records.js';
+import type { IAward, ICategory, ICompany, IImage, INearestSite, IPerson, IPost, IProduct, IProject, IReviews, IService, ISite } from './records.js';
 
 // #endregion
 
@@ -19,14 +20,28 @@ export class StaticWebsiteContent implements IWebsiteContent {
 
     private readonly _data: IWebsiteData;
     private readonly _catalog: ProductCatalog;
+    private readonly _postcodes: IPostcodeDirectory | undefined;
 
     // #endregion
 
     // #region Ctor
 
-    constructor(data: IWebsiteData) {
+    /**
+     * @param data - The records of the organization.
+     * @param postcodes - Exact positions of postcodes. Without them the nearest site is an estimate for German postcodes.
+     */
+    constructor(data: IWebsiteData, postcodes?: IPostcodeDirectory) {
         this._data = data;
         this._catalog = new ProductCatalog(data.products, data.categories, data.sites);
+        this._postcodes = postcodes;
+    }
+
+    // #endregion
+
+    // #region Properties
+
+    public get postcodeSource(): IPostcodeDirectory['source'] | undefined {
+        return this._postcodes?.source;
     }
 
     // #endregion
@@ -81,19 +96,20 @@ export class StaticWebsiteContent implements IWebsiteContent {
         return this._data.sites;
     }
 
-    /** @remarks Estimates the distance as the crow flies from the German postcode regions. */
-    public async nearestSite(postcode: string): Promise<ISite | undefined> {
-        if (!/^\d{5}$/u.test(postcode)) return undefined;
-        return this._data.sites
+    /** @remarks Measures as the crow flies. Sites without a position count with that of their postcode. */
+    public async nearestSite(postcode: string): Promise<INearestSite | undefined> {
+        const from = this.locate(postcode);
+        const [nearest] = this._data.sites
             .flatMap((site) => {
-                const distance = postcodeDistance(postcode, /\b\d{5}\b/u.exec(site.postcode)?.[0] ?? '');
-                return distance === undefined ? [] : [{ site, distance }];
+                const { latitude, longitude } = site;
+                const own = /\b\d{4,5}\b/u.exec(site.postcode)?.[0] ?? '';
+                const to = latitude === undefined || longitude === undefined ? this.locate(own) : [{ latitude, longitude }];
+                const distance = Math.min(...from.flatMap((start) => to.map((end) => distanceBetween(start, end))));
+                return Number.isFinite(distance) ? [{ site, distance, digits: Math.abs(Number(postcode) - Number(own)) }] : [];
             })
-            .sort((left, right) => left.distance - right.distance)[0]?.site;
-    }
-
-    public async siteMap(): Promise<ISiteMap | undefined> {
-        return this._data.map;
+            // At the same distance closer numbers count as closer places.
+            .sort((left, right) => left.distance - right.distance || left.digits - right.digits);
+        return nearest && { ...nearest.site, ...(this._postcodes && { distance: Math.round(nearest.distance) }) };
     }
 
     public async people(): Promise<readonly IPerson[]> {
@@ -114,6 +130,12 @@ export class StaticWebsiteContent implements IWebsiteContent {
 
     public async awards(): Promise<readonly IAward[]> {
         return this._data.awards;
+    }
+
+    private locate(postcode: string): readonly IPosition[] {
+        if (this._postcodes) return this._postcodes.find(postcode);
+        const region = /^\d{5}$/u.test(postcode) ? postcodePosition(postcode) : undefined;
+        return region ? [region] : [];
     }
 
     // #endregion

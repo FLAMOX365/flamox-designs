@@ -5,25 +5,45 @@ import type { IBlockProps } from '../context/blockProps.js';
 type Props = IBlockProps<'siteHours'>;
 
 const { block, context } = Astro.props;
+const { t, formatDay } = context.texts;
+const closed = (context.site.closingDays ?? [])
+    .filter(({ to }) => to >= context.today)
+    .sort((left, right) => left.from.localeCompare(right.from))
+    .slice(0, 8);
 ---
 
-<section class:list={['block block-site-hours is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
-    <div class="container">
-        {block.properties.title && (
-            <header class="section-head">
-                <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
-            </header>
-        )}
-        <dl class="data-list">
-            {context.site.openingHours.map(({ days, time }) => (
-                <div>
-                    <dt>{days}</dt>
-                    <dd>{time}</dd>
-                </div>
-            ))}
-        </dl>
-    </div>
-</section>
+{(context.site.openingHours.length > 0 || closed.length > 0) && (
+    <section class:list={['block block-site-hours is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                </header>
+            )}
+            <dl class="data-list">
+                {context.site.openingHours.map(({ days, time }) => (
+                    <div>
+                        <dt>{days}</dt>
+                        <dd>{time}</dd>
+                    </div>
+                ))}
+            </dl>
+            {closed.length > 0 && (
+                <>
+                    <h3>{t('Dann haben wir geschlossen')}</h3>
+                    <dl class="data-list">
+                        {closed.map(({ name, from, to }) => (
+                            <div>
+                                <dt>{name || t('Geschlossen')}</dt>
+                                <dd>{from === to ? formatDay(from) : t('{0} bis {1}', formatDay(from), formatDay(to))}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </>
+            )}
+        </div>
+    </section>
+)}
 <script>
     import '../browser/VisitorLists.js';
 </script>

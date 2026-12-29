@@ -8,12 +8,12 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatNumber, productPrice } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'products'>;
 
 const { block, context } = Astro.props;
+const { t, productPrice, formatNumber } = context.texts;
 const { properties } = block;
 const { source } = properties;
 /* All products of a group: the list filters brands by name, not by identifier. */
@@ -53,10 +53,10 @@ const actionHref = properties.actionLabel && target;
                 </div>
                 {slides && products.length > 2 && (
                     <div class="slider-controls">
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label="Öfen zurück">
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={t('Öfen zurück')}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-left" aria-hidden="true" />
                         </MosaikButton>
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label="Öfen weiter">
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={t('Öfen weiter')}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
                         </MosaikButton>
                     </div>
@@ -67,7 +67,7 @@ const actionHref = properties.actionLabel && target;
                 drag={slides ? 'follow' : undefined}
                 pageSize={context.settings.design === 'stage' ? 0 : undefined}
                 slideAlignment={slides && context.settings.design === 'focus' ? 'center' : undefined}
-                aria-label={slides ? 'Öfen' : undefined}
+                aria-label={slides ? t('Öfen') : undefined}
             >
                 {products.map((product) => (
                     <Item aria-label={slides ? product.name : undefined}>
@@ -75,7 +75,7 @@ const actionHref = properties.actionLabel && target;
                             <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
                                 <img {...imageAttributes(product.image, { alt: '' })} />
                             </a>
-                            {product.isNew && <mosaik-badge class="new-badge" label="Neu" />}
+                            {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
                             {context.isEnabled('finder') && (
                                 <MosaikButton
                                     data-list="wishlist"
@@ -115,7 +115,7 @@ const actionHref = properties.actionLabel && target;
                                 <div class="product-card-footer">
                                     {context.settings.prices && <p class="price">{productPrice(product)}</p>}
                                     {product.energyLabel && (
-                                        <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
+                                        <span class="energy-class" title={t('Energieeffizienzklasse {0}', product.energyLabel)}>
                                             {product.energyLabel}
                                         </span>
                                     )}

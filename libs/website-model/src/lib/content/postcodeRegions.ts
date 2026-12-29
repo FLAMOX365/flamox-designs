@@ -1,3 +1,5 @@
+import type { IPosition } from './IPostcodeDirectory.js';
+
 /** Latitude and longitude of the main town of every German region, by the first two digits of its postcodes. */
 const regions: Readonly<Record<string, readonly [latitude: number, longitude: number]>> = {
     '01': [51.05, 13.74],
@@ -99,17 +101,27 @@ const regions: Readonly<Record<string, readonly [latitude: number, longitude: nu
 const kilometersPerDegree = 111.3;
 
 /**
- * Estimates the distance between two postcodes without asking any service.
+ * Estimates where a postcode lies without asking any service.
  *
- * @remarks The position of a region is that of its main town, so the result is accurate to about 40 kilometers. Inside one region closer numbers count as closer places.
- * @returns Kilometers as the crow flies, or `undefined` when a region does not exist.
+ * @remarks The position of a region is that of its main town, so the result is accurate to about 40 kilometers.
+ * @returns Nothing when the region does not exist.
  *
  * @internal
  */
-export function postcodeDistance(left: string, right: string): number | undefined {
-    const [from, to] = [regions[left.slice(0, 2)], regions[right.slice(0, 2)]];
-    if (!from || !to) return undefined;
-    const north = (from[0] - to[0]) * kilometersPerDegree;
-    const east = (from[1] - to[1]) * kilometersPerDegree * Math.cos((((from[0] + to[0]) / 2) * Math.PI) / 180);
-    return Math.hypot(north, east) + Math.abs(Number(left) - Number(right)) / 100_000;
+export function postcodePosition(postcode: string): IPosition | undefined {
+    const region = regions[postcode.slice(0, 2)];
+    return region && { latitude: region[0], longitude: region[1] };
+}
+
+/**
+ * Measures the distance between two positions.
+ *
+ * @returns Kilometers as the crow flies.
+ *
+ * @internal
+ */
+export function distanceBetween(from: IPosition, to: IPosition): number {
+    const north = (from.latitude - to.latitude) * kilometersPerDegree;
+    const middle = ((from.latitude + to.latitude) / 2) * (Math.PI / 180);
+    return Math.hypot(north, (from.longitude - to.longitude) * kilometersPerDegree * Math.cos(middle));
 }

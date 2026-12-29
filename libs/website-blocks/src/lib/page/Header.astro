@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { context } = Astro.props;
+const { t } = context.texts;
 const { page, settings, visit, routes, company } = context;
 const { header } = context.website.globals;
 const { properties } = header;
@@ -22,7 +23,7 @@ const navigation = new WebsiteNavigation(context);
 const groups = properties.menu === 'groups' ? navigation.groups(properties.groups) : [];
 const menu = navigation.menu;
 const visibleLinks = settings.design === 'article' ? 6 : settings.design === 'magazine' ? 8 : 5;
-const sections = groups.length > 0 ? groups : menu.length > visibleLinks ? [{ name: 'Mehr', links: menu.slice(visibleLinks) }] : [];
+const sections = groups.length > 0 ? groups : menu.length > visibleLinks ? [{ name: t('Mehr'), links: menu.slice(visibleLinks) }] : [];
 const mainLinks = groups.length > 0 ? [] : menu.slice(0, visibleLinks);
 const isOverImage = page.blocks.find((block) => block.enabled)?.type === 'hero';
 const productsHref = properties.search ? context.href('products') : undefined;
@@ -33,7 +34,7 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
 
 <header class:list={['site-header', properties.sticky && 'is-sticky', isOverImage && 'is-over-image']} {...blockMarkers(header, context)}>
     <div class="container site-header-inner">
-        <a class:list={['logo', properties.logo === 'plate' && 'is-plate']} href={context.href('home')} aria-label={`${company.name}, Startseite`}>
+        <a class:list={['logo', properties.logo === 'plate' && 'is-plate']} href={context.href('home')} aria-label={t('{0}, Startseite', company.name)}>
             {(properties.logo === 'both' || properties.logo === 'sign') && (
                 <span class="logo-mark">
                     <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
@@ -41,7 +42,7 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
             )}
             {properties.logo !== 'sign' && <span class="logo-name">{company.name}</span>}
         </a>
-        <nav class="site-navigation" aria-label="Hauptmenü">
+        <nav class="site-navigation" aria-label={t('Hauptmenü')}>
             {mainLinks.map((link) => (
                 <a href={link.href} aria-current={current(link)}>
                     {link.label}
@@ -69,24 +70,24 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
                     <input type="hidden" {name} {value} />
                 ))}
                 <MosaikFormField class="search-field" name={visitParameters.search}>
-                    <MosaikSearchbox value={visit.searchText} placeholder="Ofen oder Marke suchen" aria-label="Öfen suchen" />
+                    <MosaikSearchbox value={visit.searchText} placeholder={t('Ofen oder Marke suchen')} aria-label={t('Öfen suchen')} />
                 </MosaikFormField>
             </form>
         )}
         <div class="header-tools">
             {phoneHref && (
-                <a class="icon-link phone-link" href={phoneHref} aria-label={`Anrufen: ${company.phone}`}>
+                <a class="icon-link phone-link" href={phoneHref} aria-label={t('Anrufen: {0}', company.phone)}>
                     <mosaik-icon class="icon" icon="call" aria-hidden="true" />
                     <span>{company.phone}</span>
                 </a>
             )}
             {productsHref && settings.design !== 'article' && (
-                <mosaik-button class="icon-button search-link" appearance="outline" href={`${productsHref}#artikelsuche`} aria-label="Öfen suchen">
+                <mosaik-button class="icon-button search-link" appearance="outline" href={`${productsHref}#artikelsuche`} aria-label={t('Öfen suchen')}>
                     <mosaik-icon class="icon" slot="icon" icon="search" aria-hidden="true" />
                 </mosaik-button>
             )}
             {finderHref && (
-                <MosaikButton data-list-count class="icon-button" appearance="outline" href={`${finderHref}#merkliste`} aria-label="Merkliste">
+                <MosaikButton data-list-count class="icon-button" appearance="outline" href={`${finderHref}#merkliste`} aria-label={t('Merkliste')}>
                     <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
                 </MosaikButton>
             )}
@@ -101,7 +102,7 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
                 </mosaik-button>
             )}
             <details class="mobile-menu">
-                <summary class="icon-button" aria-label="Menü">
+                <summary class="icon-button" aria-label={t('Menü')}>
                     <mosaik-icon class="icon" icon="menu" aria-hidden="true" />
                 </summary>
                 <div>

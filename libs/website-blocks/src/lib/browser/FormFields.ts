@@ -7,6 +7,7 @@ import {
     requiredElementValidator,
     requiredTrueElementValidator,
 } from '@pixel-brewery/mosaik-elements-foundation/forms';
+import { browserText } from './browserText.js';
 import { PageRefresher } from './PageRefresher.js';
 
 // #endregion
@@ -49,12 +50,14 @@ class FormFields {
         field.validators = this.validators(control, field.dataset['patternMessage']);
     }
 
-    private validators(control: Element, patternMessage = 'Prüfe deine Eingabe.'): FormFieldElement['validators'] {
+    private validators(control: Element, patternMessage = browserText('Prüfe deine Eingabe.')): FormFieldElement['validators'] {
         const isCheckbox = control.localName === 'mosaik-checkbox';
         return [
-            ...(control.hasAttribute('required') && isCheckbox ? [requiredTrueElementValidator(() => 'Bitte stimme zu, damit wir dir antworten dürfen.')] : []),
-            ...(control.hasAttribute('required') && !isCheckbox ? [requiredElementValidator(() => 'Fülle dieses Feld bitte aus.')] : []),
-            ...(control.getAttribute('type') === 'email' ? [emailElementValidator(() => 'Gib eine gültige E-Mail-Adresse ein.')] : []),
+            ...(control.hasAttribute('required') && isCheckbox
+                ? [requiredTrueElementValidator(() => browserText('Bitte stimme zu, damit wir dir antworten dürfen.'))]
+                : []),
+            ...(control.hasAttribute('required') && !isCheckbox ? [requiredElementValidator(() => browserText('Fülle dieses Feld bitte aus.'))] : []),
+            ...(control.getAttribute('type') === 'email' ? [emailElementValidator(() => browserText('Gib eine gültige E-Mail-Adresse ein.'))] : []),
             ...(control.hasAttribute('pattern') ? [patternElementValidator(() => patternMessage)] : []),
         ];
     }

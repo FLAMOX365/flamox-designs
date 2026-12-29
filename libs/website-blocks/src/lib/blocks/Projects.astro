@@ -12,6 +12,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'projects'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { properties } = block;
 const projects = pick(await context.content.projects(), properties.picked);
 const slides = context.settings.design === 'stage';
@@ -36,10 +37,10 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                 </div>
                 {slides && projects.length > 1 && (
                     <div class="slider-controls">
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label="Projekte zurück">
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={t('Projekte zurück')}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-left" aria-hidden="true" />
                         </MosaikButton>
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label="Projekte weiter">
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={t('Projekte weiter')}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
                         </MosaikButton>
                     </div>
@@ -49,7 +50,7 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                 class:list={[slides ? 'slider' : 'grid', 'projects']}
                 drag={slides ? 'follow' : undefined}
                 pageSize={slides ? 0 : undefined}
-                aria-label={slides ? 'Projekte' : undefined}
+                aria-label={slides ? t('Projekte') : undefined}
             >
                 {projects.map((project) => (
                     <Item aria-label={slides ? project.name : undefined}>
@@ -62,10 +63,12 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                                     <a href={context.href(`project:${project.id}`)}>{project.name}</a>
                                 </h3>
                                 <p>{project.description}</p>
-                                <p class="meta">
-                                    <mosaik-icon class="icon" icon="location" aria-hidden="true" />
-                                    {project.place}
-                                </p>
+                                {project.place && (
+                                    <p class="meta">
+                                        <mosaik-icon class="icon" icon="location" aria-hidden="true" />
+                                        {project.place}
+                                    </p>
+                                )}
                             </div>
                         </mosaik-card>
                     </Item>

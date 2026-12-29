@@ -5,12 +5,12 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatNumber, productPrice } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'similarProducts'>;
 
 const { block, context } = Astro.props;
+const { t, productPrice, formatNumber } = context.texts;
 const products = await context.content.similarProducts(context.product.id, Number(block.properties.count));
 ---
 
@@ -28,7 +28,7 @@ const products = await context.content.similarProducts(context.product.id, Numbe
                         <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
                             <img {...imageAttributes(product.image, { alt: '' })} />
                         </a>
-                        {product.isNew && <mosaik-badge class="new-badge" label="Neu" />}
+                        {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
                         {context.isEnabled('finder') && (
                             <MosaikButton
                                 data-list="wishlist"
@@ -68,7 +68,7 @@ const products = await context.content.similarProducts(context.product.id, Numbe
                             <div class="product-card-footer">
                                 {context.settings.prices && <p class="price">{productPrice(product)}</p>}
                                 {product.energyLabel && (
-                                    <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
+                                    <span class="energy-class" title={t('Energieeffizienzklasse {0}', product.energyLabel)}>
                                         {product.energyLabel}
                                     </span>
                                 )}

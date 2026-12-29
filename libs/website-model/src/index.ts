@@ -1,5 +1,6 @@
 export * from './lib/blocks/BlockDefinition.js';
 export * from './lib/blocks/blockDefinitions.js';
+export * from './lib/content/IPostcodeDirectory.js';
 export * from './lib/content/IProductConfiguration.js';
 export * from './lib/content/IProductSearch.js';
 export * from './lib/content/IQuickFact.js';

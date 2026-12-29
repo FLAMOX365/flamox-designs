@@ -14,7 +14,7 @@ const { block, context } = Astro.props;
 /* Every component accepts exactly the block type it is listed under. */
 const components = blockComponents as unknown as Readonly<Partial<Record<string, (props: Props) => unknown>>>;
 const Component = block.enabled ? components[block.type] : undefined;
-const reason = Component && blockDefinition(block.type).emptyReason(block.properties, context.website);
+const reason = Component && blockDefinition(block.type).emptyReason(block.properties, context.website, await context.references(block));
 ---
 
 {Component &&
@@ -24,7 +24,9 @@ const reason = Component && blockDefinition(block.type).emptyReason(block.proper
         context.editing && (
             <section class="block block-empty" {...blockMarkers(block, context)}>
                 <div class="container">
-                    <p>Dieser Abschnitt ist leer und erscheint nicht auf der Webseite. {reason}</p>
+                    <p>
+                        {context.texts.t('Dieser Abschnitt ist leer und erscheint nicht auf der Webseite.')} {reason}
+                    </p>
                 </div>
             </section>
         )

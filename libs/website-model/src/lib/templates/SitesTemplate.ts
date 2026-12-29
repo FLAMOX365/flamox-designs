@@ -1,5 +1,6 @@
 // #region Imports
 
+import type { IWebsiteSettings } from '../theme/IWebsiteSettings.js';
 import type { IBlock } from '../website/IWebsite.js';
 import type { WebsiteBuilder } from './WebsiteBuilder.js';
 import { WebsiteTemplate } from './WebsiteTemplate.js';
@@ -12,6 +13,20 @@ export class SitesTemplate extends WebsiteTemplate {
     public readonly id = 'sites';
     public readonly name = 'Mehrere Standorte';
     public readonly description = 'Standorte zuerst, jeder mit eigener Seite und Ansprechperson.';
+
+    // #endregion
+
+    // #region Properties
+
+    public override get look(): Partial<IWebsiteSettings> {
+        return {
+            design: 'split',
+            mainColor: '#2f5d50',
+            secondColor: '#d9a441',
+            headingFont: 'plus-jakarta-sans',
+            textFont: 'plus-jakarta-sans',
+        };
+    }
 
     // #endregion
 

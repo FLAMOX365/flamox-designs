@@ -3,11 +3,11 @@ import { MosaikSlider } from '@pixel-brewery/mosaik-elements-astro/components/sl
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatPrice } from '../context/formatting.js';
 
 type Props = IBlockProps<'costCalculator'>;
 
 const { block, context } = Astro.props;
+const { t, formatPrice } = context.texts;
 const { properties } = block;
 const positions = properties.positions.map((position) => {
     const maximum = Math.max(position.minimum, position.maximum);
@@ -52,12 +52,12 @@ const total = positions.reduce((sum, position) => sum + position.initial, 0);
                 ))}
             </div>
             <div class="calculator-result">
-                <span>Zusammen etwa</span>
+                <span>{t('Zusammen etwa')}</span>
                 <strong aria-live="polite">{formatPrice(total)}</strong>
                 <p>{properties.footnote}</p>
                 {context.href('booking') && (
                     <mosaik-button class="button" variant="primary" appearance="solid" href={context.href('booking')}>
-                        <span slot="label">Termin vereinbaren</span>
+                        <span slot="label">{t('Termin vereinbaren')}</span>
                     </mosaik-button>
                 )}
             </div>
@@ -66,7 +66,8 @@ const total = positions.reduce((sum, position) => sum + position.initial, 0);
 </section>
 <script>
     import type { SliderElement } from '@pixel-brewery/mosaik-elements-foundation/components/slider';
-    import { formatPrice } from '../context/formatting.js';
+
+    const amounts = new Intl.NumberFormat(document.documentElement.lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
     // Adds up the positions while the visitor moves the sliders.
     document.addEventListener('input', ({ target }) => {
@@ -77,9 +78,9 @@ const total = positions.reduce((sum, position) => sum + position.initial, 0);
             const value = Number(slider.value);
             total += value;
             const output = slider.closest('.calculator-position')?.querySelector('output');
-            if (output) output.textContent = formatPrice(value);
+            if (output) output.textContent = amounts.format(value);
         }
         const result = calculator.querySelector('.calculator-result strong');
-        if (result) result.textContent = formatPrice(total);
+        if (result) result.textContent = amounts.format(total);
     });
 </script>

@@ -29,32 +29,51 @@ export interface ICompany {
 }
 
 /**
+ * What can differ between the versions of a product.
+ *
+ * @public
+ */
+export interface ITechnicalValues {
+    readonly powerKw: number | null;
+    /** The range in which the product can be heated. */
+    readonly minimumPowerKw?: number | null;
+    readonly maximumPowerKw?: number | null;
+    /** Dimensions in centimeters. */
+    readonly width: number | null;
+    readonly height: number | null;
+    readonly depth: number | null;
+    readonly weightKg?: number | null;
+    readonly flue: string | null;
+    readonly glass: string | null;
+    /** The lining of the firebox. */
+    readonly firebox?: string | null;
+}
+
+/**
  * A stove or fireplace from the catalog. Blocks leave out a technical value that is `null`.
  *
  * @public
  */
-export interface IProduct {
+export interface IProduct extends ITechnicalValues {
     readonly id: string;
     readonly name: string;
     readonly manufacturer: string;
+    /** The umbrella brand the manufacturer belongs to. */
+    readonly brand?: string;
     readonly categoryId: string;
     /** The singular name of the category. */
     readonly categoryName: string;
     readonly description: string;
     readonly image: IImage;
     readonly roomImage?: IImage;
-    readonly powerKw: number | null;
-    /** Dimensions in centimeters. */
-    readonly width: number | null;
-    readonly height: number | null;
-    readonly depth: number | null;
-    readonly flue: string | null;
     readonly efficiency: number | null;
     readonly energyLabel: string | null;
-    readonly glass: string | null;
     /** The series of the manufacturer the product belongs to. */
     readonly series?: string | null;
     readonly features: readonly string[];
+    /** Two facts the product finder needs in every language. */
+    readonly heatsWithPellets?: boolean;
+    readonly usesExteriorAir?: boolean;
     /** What the organization recommends, or an empty text. */
     readonly advice: string;
     readonly questions: readonly { readonly question: string; readonly answer: string }[];
@@ -66,7 +85,8 @@ export interface IProduct {
     readonly priceNote?: string;
     readonly isNew: boolean;
     readonly configuration: IProductConfiguration | null;
-    readonly documents: readonly { readonly name: string; readonly url: string; readonly size: string }[];
+    /** The type says what a document contains, for example an operating manual. Visitors can search for it. */
+    readonly documents: readonly { readonly name: string; readonly url: string; readonly size: string; readonly type?: string }[];
     readonly dataSheetUrl?: string;
     readonly videoUrl?: string;
     readonly siteIds: readonly string[];
@@ -129,6 +149,21 @@ export interface ISite {
     /** Own pictures of this site, the most important first. They replace the pictures for all sites. */
     readonly images?: readonly IImage[];
     readonly videoUrl?: string;
+    /** The position in degrees, for the map and for distances. */
+    readonly latitude?: number;
+    readonly longitude?: number;
+    /** Days or periods on which the site stays closed, as `YYYY-MM-DD`. */
+    readonly closingDays?: readonly { readonly name?: string; readonly from: string; readonly to: string }[];
+}
+
+/**
+ * The site next to a postcode.
+ *
+ * @public
+ */
+export interface INearestSite extends ISite {
+    /** Whole kilometers as the crow flies. It is missing when the position of the postcode is only an estimate. */
+    readonly distance?: number;
 }
 
 /**
@@ -142,6 +177,8 @@ export interface IPerson {
     readonly role: string;
     readonly description: string;
     readonly image?: IImage;
+    /** The page on which visitors book an appointment with this person. */
+    readonly bookingUrl?: string;
 }
 
 /**
@@ -179,6 +216,8 @@ export interface IProject {
     /** Further pictures. */
     readonly images?: readonly IImage[];
     readonly productId?: string;
+    /** The site that did the work. */
+    readonly siteId?: string;
 }
 
 /**
@@ -212,6 +251,8 @@ export interface IReviews {
         readonly source?: string;
         /** The address of the original review. */
         readonly url?: string;
+        /** The name of the site the review is about. */
+        readonly site?: string;
     }[];
 }
 
@@ -224,15 +265,4 @@ export interface IAward {
     readonly name: string;
     readonly description: string;
     readonly icon: 'awardCertificate' | 'handshake' | 'graduationCap';
-}
-
-/**
- * A map that loads only after the visitor agrees.
- *
- * @public
- */
-export interface ISiteMap {
-    /** The `https` address of the embedded map. */
-    readonly url: string;
-    readonly provider: string;
 }

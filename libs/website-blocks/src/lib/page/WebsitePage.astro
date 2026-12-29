@@ -19,17 +19,19 @@ interface Props {
 }
 
 const { context, origin } = Astro.props;
+const { t } = context.texts;
 const { page, settings, visit, website, routes } = context;
 const theme = new WebsiteTheme(settings);
 /* The Mosaik theme reads them after the page is complete. */
 Astro.locals.websiteSettings = settings;
 const address = routes.page(page.id, visit.recordId);
 const canonical = origin && address && !context.editing ? new URL(address, origin).href : undefined;
+const shared = canonical ? await context.shareImage() : undefined;
 const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.id !== 'home';
 ---
 
 <!doctype html>
-<html lang="de" theme-mode={settings.appearance === 'dark' ? 'dark' : 'light'} data-appearance={settings.appearance}>
+<html lang={context.texts.language} theme-mode={settings.appearance === 'dark' ? 'dark' : 'light'} data-appearance={settings.appearance}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,12 +43,16 @@ const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.i
         <meta property="og:description" content={context.description} />
         <meta property="og:site_name" content={context.company.name} />
         {canonical && <meta property="og:url" content={canonical} />}
+        {shared && <meta property="og:image" content={new URL(shared.src, origin).href} />}
+        {shared?.alt && <meta property="og:image:alt" content={shared.alt} />}
+        {shared && <meta name="twitter:card" content="summary_large_image" />}
         {context.editing && <meta name="robots" content="noindex" />}
         {styleSheets(settings.design, theme.webFonts).map((href) => (
             <link rel="stylesheet" {href} />
         ))}
         <style is:inline id="website-theme" set:html={theme.styleSheet}></style>
         <slot name="head" />
+        {context.texts.browserTexts && <script is:inline type="application/json" id="website-texts" set:html={context.texts.browserTexts} />}
         <script>
             // The Mosaik elements follow the light or dark mode of the device, when the website asks for that.
             const dark = matchMedia('(prefers-color-scheme: dark)');

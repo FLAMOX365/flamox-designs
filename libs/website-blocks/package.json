@@ -72,7 +72,8 @@
         "@pixel-brewery/mosaik-icons": "^0.1.281",
         "@pixel-brewery/mosaik-themes": "^0.1.281",
         "chroma-js": "^3.0.0",
-        "lit": "^3.0.0"
+        "lit": "^3.0.0",
+        "maplibre-gl": "6.20.0"
     },
     "peerDependencies": {
         "astro": "^7.5.0"

@@ -6,12 +6,13 @@ import type { IBlockProps } from '../context/blockProps.js';
 type Props = IBlockProps<'contactWays'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { kicker, title, lead, picked } = block.properties;
 const { phone, email } = context.company;
 const all = [
-    { id: 'phone', icon: 'call', name: 'Telefon', text: phone },
-    { id: 'email', icon: 'mail', name: 'E-Mail', text: email },
-    { id: 'booking', icon: 'calendarDay', name: 'Termin', text: 'Online vereinbaren' },
+    { id: 'phone', icon: 'call', name: t('Telefon'), text: phone },
+    { id: 'email', icon: 'mail', name: t('E-Mail'), text: email },
+    { id: 'booking', icon: 'calendarDay', name: t('Termin'), text: t('Online vereinbaren') },
 ] as const;
 const ways = picked.flatMap((id) => all.filter((way) => way.id === id)).map((way) => ({ ...way, href: context.href(way.id) }));
 ---

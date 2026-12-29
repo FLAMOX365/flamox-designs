@@ -1,5 +1,6 @@
 // #region Imports
 
+import type { IWebsiteSettings } from '../theme/IWebsiteSettings.js';
 import type { IBlock } from '../website/IWebsite.js';
 import type { WebsiteBuilder } from './WebsiteBuilder.js';
 import { WebsiteTemplate, type GlobalAdjustments } from './WebsiteTemplate.js';
@@ -16,6 +17,16 @@ export class ExhibitionTemplate extends WebsiteTemplate {
     // #endregion
 
     // #region Properties
+
+    public override get look(): Partial<IWebsiteSettings> {
+        return {
+            design: 'article',
+            mainColor: '#8c3b1f',
+            secondColor: '#3f5b56',
+            headingFont: 'outfit',
+            textFont: 'inter',
+        };
+    }
 
     protected override get disabledPages(): readonly string[] {
         return ['guide', 'post'];

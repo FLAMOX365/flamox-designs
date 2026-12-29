@@ -2,6 +2,7 @@
 
 import { maximumComparedProducts, visitParameters } from '@flamox365/website-model';
 import type { CheckboxElement } from '@pixel-brewery/mosaik-elements-foundation/components/check-box';
+import { browserText } from './browserText.js';
 import { PageRefresher } from './PageRefresher.js';
 
 // #endregion
@@ -86,10 +87,10 @@ class VisitorLists {
         const active = this.has(button);
         const text = button.querySelector('[slot="label"]');
         button.setAttribute('aria-pressed', String(active));
-        if (text) text.textContent = active ? 'Gemerkt' : 'Merken';
+        if (text) text.textContent = browserText(active ? 'Gemerkt' : 'Merken');
         else {
             button.classList.toggle('is-active', active);
-            button.setAttribute('aria-label', `${button.dataset['name'] ?? ''} ${active ? 'nicht mehr merken' : 'merken'}`);
+            button.setAttribute('aria-label', browserText(active ? '{0} nicht mehr merken' : '{0} merken', button.dataset['name'] ?? ''));
         }
     }
 
@@ -113,7 +114,7 @@ class VisitorLists {
     private updateCount(link: HTMLElement): void {
         const { length } = this.entries('wishlist');
         link.querySelector('b')?.remove();
-        link.setAttribute('aria-label', length ? `Merkliste, ${length === 1 ? '1 Eintrag' : `${length} Einträge`}` : 'Merkliste');
+        link.setAttribute('aria-label', length ? browserText('Merkliste, Einträge: {0}', length) : browserText('Merkliste'));
         if (length) link.append(Object.assign(document.createElement('b'), { slot: 'overlay', textContent: String(length) }));
     }
 

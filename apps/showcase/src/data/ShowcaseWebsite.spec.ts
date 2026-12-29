@@ -104,12 +104,29 @@ describe('WebsitePage', () => {
         expect(await withEmptyVideo('/studio/stage?vorschau=1')).toContain('block-empty');
     });
 
+    it('shows every record while none is selected and hides the section without any', async () => {
+        const { url, context } = await load('/studio/stage/ratgeber');
+        for (const block of context.page.blocks) if (block.type === 'guide') Object.assign(block.properties, { picked: [] });
+        const posts = await context.content.posts();
+        const html = await render(context, url);
+        expect(posts.length).toBeGreaterThan(1);
+        expect(posts.filter(({ id }) => !html.includes(`/ratgeber/${id}"`))).toEqual([]);
+
+        const withoutPosts = await WebsiteContext.load({
+            website: context.website,
+            content: Object.assign(Object.create(context.content) as typeof context.content, { posts: async () => [] }),
+            routes: context.routes,
+            visit: context.visit,
+        });
+        expect(await render(withoutPosts as WebsiteContext, url)).not.toContain('block-guide');
+    });
+
     it('shows prices only when the website asks for them', async () => {
         const path = '/studio/stage/oefen/alva';
         const shown = await load(`${path}?preise=an`);
         const hidden = await load(`${path}?preise=aus`);
-        expect(await render(shown.context, shown.url)).toMatch(/\d €/u);
-        expect(await render(hidden.context, hidden.url)).not.toMatch(/\d €/u);
+        expect(await render(shown.context, shown.url)).toMatch(/\d\s€/u);
+        expect(await render(hidden.context, hidden.url)).not.toMatch(/\d\s€/u);
     });
 
     it('contacts nobody else before the visitor agrees', async () => {
@@ -122,6 +139,33 @@ describe('WebsitePage', () => {
             expect(sources.filter((address) => !address.startsWith(origin))).toEqual([]);
             expect(html).not.toContain('<iframe');
         }
+    });
+
+    it('speaks the language of the website', async () => {
+        const { url, context } = await load('/studio/stage/oefen');
+        const { website, content, routes, visit } = context;
+        const english = await WebsiteContext.load({ website, content, routes, visit, language: 'en' });
+        if (!english) throw new Error('The page is missing.');
+        const html = await render(english, url);
+        expect(html).toContain('<html lang="en"');
+        for (const text of ['Newest first', 'Main menu', 'id="website-texts"']) expect(html).toContain(text);
+        for (const text of ['Neueste zuerst', 'Hauptmenü', 'Startseite"']) expect(html.replaceAll(/<script[\s\S]*?<\/script>/gu, '')).not.toContain(text);
+    });
+
+    it('leads to the calendar of a person and shares the chosen image', async () => {
+        const { url, context } = await load('/studio/stage/team');
+        const { website, content, routes, visit } = context;
+        const image = { src: '/media/team.jpg', alt: 'Unser Team' };
+        const own = Object.assign(Object.create(content) as typeof content, {
+            image: (id: string) => Promise.resolve(id === 'team' ? image : undefined),
+            people: async () =>
+                (await content.people()).map((person, index) => (index ? person : { ...person, bookingUrl: 'https://example.com/termin/eins' })),
+        });
+        const shared = await WebsiteContext.load({ website, content: own, routes, visit: Object.assign(visit, { page: { ...visit.page, image: 'team' } }) });
+        if (!shared) throw new Error('The page is missing.');
+        const html = await render(shared, url);
+        expect(html).toContain('href="https://example.com/termin/eins"');
+        expect(html).toContain('<meta property="og:image" content="https://example.com/media/team.jpg">');
     });
 
     it('answers an unknown address with nothing', async () => {
