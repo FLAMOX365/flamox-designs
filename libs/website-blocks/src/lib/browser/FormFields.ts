@@ -16,6 +16,7 @@ import { PageRefresher } from './PageRefresher.js';
 const accessors: Readonly<Record<string, () => Promise<FormFieldElement['accessor']>>> = {
     'mosaik-checkbox': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/check-box')).checkboxElementValueAccessor,
     'mosaik-checkbox-group': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/check-box')).checkBoxGroupElementValueAccessor,
+    'mosaik-geobox': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/geo-box')).geoBoxElementValueAccessor,
     'mosaik-radio-group': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/radio')).radioGroupElementValueAccessor,
     'mosaik-searchbox': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/search-box')).searchBoxElementValueAccessor,
     'mosaik-select': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/select')).selectElementValueAccessor,
@@ -64,7 +65,13 @@ class FormFields {
 
     /** Sends a form with the enter key. A browser only does that for controls outside of a shadow tree. */
     private submit({ key, target, isComposing }: KeyboardEvent): void {
-        if (key !== 'Enter' || isComposing || !(target instanceof Element) || !target.matches('mosaik-textbox:not([multiline]), mosaik-searchbox')) return;
+        if (
+            key !== 'Enter' ||
+            isComposing ||
+            !(target instanceof Element) ||
+            !target.matches('mosaik-textbox:not([multiline]), mosaik-searchbox, mosaik-geobox')
+        )
+            return;
         target.closest('form')?.requestSubmit();
     }
 

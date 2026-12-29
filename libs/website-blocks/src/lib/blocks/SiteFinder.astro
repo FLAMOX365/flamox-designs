@@ -2,6 +2,7 @@
 import { visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
+import { MosaikGeobox } from '@pixel-brewery/mosaik-elements-astro/components/geo-box';
 import { MosaikMap } from '@pixel-brewery/mosaik-elements-astro/components/map';
 import { MosaikTextbox } from '@pixel-brewery/mosaik-elements-astro/components/text-box';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
@@ -19,6 +20,8 @@ const markers = context.sites.flatMap(({ id, name, latitude, longitude }) =>
     latitude === undefined || longitude === undefined ? [] : [{ id: context.href(`site:${id}`) ?? id, latitude, longitude, label: name, caption: name }],
 );
 const [center] = markers;
+/* Without an address that knows the postcode of a position, there is no button for the location. */
+const PostcodeBox = routes.postcodeUrl ? MosaikGeobox : MosaikTextbox;
 ---
 
 <section class:list={['block block-site-finder', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -35,8 +38,8 @@ const [center] = markers;
                     name={visitParameters.postcode}
                     required
                 >
-                    <MosaikTextbox
-                        type="text"
+                    <PostcodeBox
+                        data-postcode-url={routes.postcodeUrl}
                         autocomplete
                         keyboard="numeric"
                         required
@@ -86,5 +89,6 @@ const [center] = markers;
 </section>
 <script>
     import '../browser/FormFields.js';
+    import '../browser/locations.js';
     import '../browser/maps.js';
 </script>

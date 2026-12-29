@@ -166,6 +166,33 @@ const sites = {
     'Am nächsten liegt': ['Closest to you', 'Il più vicino è', 'Het dichtst bij is', 'Найближче до тебе'],
     'Berät dich hier': ['Advises you here', 'Qui ti consiglia', 'Adviseert je hier', 'Консультує тебе тут'],
     'Dann haben wir geschlossen': ['We are closed on these days', 'In questi giorni siamo chiusi', 'Dan zijn we gesloten', 'У ці дні ми зачинені'],
+    'Eingabe löschen': ['Clear input', 'Cancella il testo', 'Invoer wissen', 'Очистити поле'],
+    'Meinen Standort verwenden': ['Use my location', 'Usa la mia posizione', 'Mijn locatie gebruiken', 'Використати моє місцеположення'],
+    'Wir suchen deinen Standort …': [
+        'Finding your location …',
+        'Stiamo cercando la tua posizione …',
+        'We zoeken je locatie …',
+        'Шукаємо твоє місцеположення …',
+    ],
+    'Deine Postleitzahl ist eingetragen': ['Your postcode is filled in', 'Il tuo CAP è inserito', 'Je postcode is ingevuld', 'Твій поштовий індекс вказано'],
+    'Dein Standort ist gerade nicht verfügbar. Tipp deine Postleitzahl einfach ein.': [
+        'Your location is not available right now. Just type your postcode in.',
+        'La tua posizione non è disponibile al momento. Scrivi il tuo CAP.',
+        'Je locatie is nu niet beschikbaar. Typ je postcode gewoon in.',
+        'Твоє місцеположення зараз недоступне. Просто введи свій поштовий індекс.',
+    ],
+    'Das hat zu lange gedauert. Versuch es noch einmal oder tipp deine Postleitzahl ein.': [
+        'That took too long. Try again or type your postcode in.',
+        'Ci è voluto troppo tempo. Riprova o scrivi il tuo CAP.',
+        'Dat duurde te lang. Probeer het nog eens of typ je postcode in.',
+        'Це тривало надто довго. Спробуй ще раз або введи свій поштовий індекс.',
+    ],
+    'Zu deinem Standort kennen wir keine Postleitzahl. Tipp sie einfach ein.': [
+        'We know no postcode for your location. Just type it in.',
+        'Non conosciamo il CAP della tua posizione. Scrivilo tu.',
+        'We kennen geen postcode voor je locatie. Typ hem gewoon in.',
+        'Ми не знаємо поштового індексу твого місцеположення. Просто введи його.',
+    ],
     'Deine Postleitzahl': ['Your postcode', 'Il tuo CAP', 'Je postcode', 'Твій поштовий індекс'],
     'Die Karte lädt': ['The map is loading', 'La mappa si sta caricando', 'De kaart wordt geladen', 'Карта завантажується'],
     'Die Karte lässt sich gerade nicht laden.': [
