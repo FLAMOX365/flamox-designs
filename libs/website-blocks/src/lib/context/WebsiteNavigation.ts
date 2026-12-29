@@ -47,7 +47,7 @@ export class WebsiteNavigation {
     public get path(): readonly { readonly label: string; readonly href?: string }[] {
         const { page, heading } = this._context;
         const parent = pageDefinitions.find((definition) => definition.id === page.id)?.parent;
-        return [{ label: 'Startseite', href: this._context.href('home') }, ...(parent ? this.links([parent]) : []), { label: heading }];
+        return [...this.links(parent ? ['home', parent] : ['home']), { label: heading }];
     }
 
     // #endregion

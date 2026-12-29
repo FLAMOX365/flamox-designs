@@ -6,6 +6,60 @@ import { PageRefresher } from './PageRefresher.js';
 // #endregion
 
 /**
+ * Frame with the name of a section. It lies above the page, because pictures and coloured areas inside a section would
+ * cover a frame that belongs to the section itself.
+ */
+class SectionFrame {
+    // #region Fields
+
+    private readonly _element = document.createElement('div');
+    private _section: HTMLElement | null = null;
+
+    // #endregion
+
+    // #region Ctor
+
+    constructor(name: 'selected' | 'hovered') {
+        this._element.className = `section-frame is-${name}`;
+        this._element.ariaHidden = 'true';
+    }
+
+    // #endregion
+
+    // #region Properties
+
+    public get section(): HTMLElement | null {
+        return this._section;
+    }
+
+    // #endregion
+
+    // #region Methods
+
+    public show(section: HTMLElement | null): void {
+        this._section = section;
+        this._element.dataset['name'] = section?.dataset['name'] ?? '';
+        this.place();
+    }
+
+    /** Follows the section after the page moved or changed its size. */
+    public place(): void {
+        const box = this._section?.isConnected ? this._section.getBoundingClientRect() : undefined;
+        if (!box?.width || !box.height) {
+            this._element.remove();
+            return;
+        }
+        if (!this._element.isConnected) document.body.append(this._element);
+        const { style } = this._element;
+        style.width = `${box.width}px`;
+        style.height = `${box.height}px`;
+        style.translate = `${box.left + window.scrollX}px ${box.top + window.scrollY}px`;
+    }
+
+    // #endregion
+}
+
+/**
  * Connects the embedded website with the designer.
  *
  * @remarks Messages count only when they come from the surrounding window and from the expected origin.
@@ -14,6 +68,8 @@ class Preview {
     // #region Fields
 
     private readonly _parentOrigin: string;
+    private readonly _selected = new SectionFrame('selected');
+    private readonly _hovered = new SectionFrame('hovered');
     private _selectedBlockId: string | null = null;
 
     // #endregion
@@ -33,6 +89,10 @@ class Preview {
         document.addEventListener('click', (event) => this.select(event.target), { capture: true });
         document.addEventListener('mouseover', (event) => this.hover(event.target));
         document.documentElement.addEventListener('mouseleave', () => this.hover(null));
+        const place = () => this.place();
+        window.addEventListener('scroll', place, { passive: true });
+        // Pictures and fonts that load later move the sections below them.
+        new ResizeObserver(place).observe(document.body);
         document.addEventListener(PageRefresher.refreshed, () => this.ready());
         this.ready();
     }
@@ -63,15 +123,21 @@ class Preview {
 
     private hover(target: EventTarget | null): void {
         const block = this.block(target);
-        for (const element of document.querySelectorAll('.is-hovered')) if (element !== block) element.classList.remove('is-hovered');
-        block?.classList.add('is-hovered');
+        const shown = block === this._selected.section ? null : block;
+        if (shown !== this._hovered.section) this._hovered.show(shown);
     }
 
     private mark(blockId: string | null, scroll: boolean): void {
         this._selectedBlockId = blockId;
-        const blocks = [...document.querySelectorAll<HTMLElement>('[data-block]')];
-        for (const block of blocks) block.classList.toggle('is-selected', block.dataset['block'] === blockId);
-        if (scroll) blocks.find((block) => block.dataset['block'] === blockId)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        const block = [...document.querySelectorAll<HTMLElement>('[data-block]')].find(({ dataset }) => dataset['block'] === blockId) ?? null;
+        this._hovered.show(null);
+        this._selected.show(block);
+        if (scroll) block?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    private place(): void {
+        this._selected.place();
+        this._hovered.place();
     }
 
     private block(target: EventTarget | null): HTMLElement | null {

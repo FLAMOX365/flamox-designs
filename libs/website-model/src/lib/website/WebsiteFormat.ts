@@ -12,6 +12,7 @@ import { pageDefinitions } from './pageDefinitions.js';
 
 const maximumPages = 80;
 const maximumBlocks = 40;
+const maximumTexts = 400;
 const identifier = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,79}$/u);
 const slug = z
     .string()
@@ -126,6 +127,10 @@ export class WebsiteFormat {
                     consent: blockSchemas.consent,
                 }),
                 pages: z.array(page).min(1).max(maximumPages),
+                texts: z
+                    .record(z.string().max(200), z.string().max(400))
+                    .refine((texts) => Object.keys(texts).length <= maximumTexts, 'There are too many own texts.')
+                    .optional(),
             })
             .superRefine((website, context) => {
                 for (const { path, message } of this.structureErrors(website as unknown as IWebsite)) context.addIssue({ code: 'custom', path, message });

@@ -84,7 +84,7 @@ export class WebsiteContext {
         this.visit = options.visit;
         this.editing = options.editing;
         this.today = options.today ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format();
-        this.texts = WebsiteTexts.of(options.language);
+        this.texts = WebsiteTexts.of(options.language, options.website.texts);
         this.company = company;
         this.categories = categories;
         this.sites = sites;
@@ -151,10 +151,11 @@ export class WebsiteContext {
     /**
      * Loads what every page shows and the record of the address.
      *
-     * @returns Nothing when the record does not exist. Answer the request with status 404 then.
+     * @returns Nothing when the record does not exist or the page is blank. Answer the request with status 404 then. The designer still sees a blank page.
      */
     public static async load(options: IWebsiteContextOptions): Promise<WebsiteContext | undefined> {
-        const { content, visit } = options;
+        const { content, editing, routes, visit } = options;
+        if (!editing && routes.isBlank(visit.page.id)) return undefined;
         const kind = WebsiteContext.recordKind(visit.page);
         const [company, categories, sites, record] = await Promise.all([
             content.company(),
@@ -172,7 +173,7 @@ export class WebsiteContext {
 
     /** Tells whether visitors can open a page. */
     public isEnabled(pageId: string): boolean {
-        return this.website.pages.some((page) => page.id === pageId && page.enabled);
+        return this.website.pages.some((page) => page.id === pageId && page.enabled) && !this.routes.isBlank(pageId);
     }
 
     /** Tells whether the heading of a block is the main heading of the page. */

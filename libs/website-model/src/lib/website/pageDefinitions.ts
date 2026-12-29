@@ -1,4 +1,5 @@
 import type { BlockType } from '../blocks/blockDefinitions.js';
+import type { ReferenceSource } from '../fields/IWebsiteReferences.js';
 import type { RecordKind } from '../routes/WebsiteTarget.js';
 import type { IPage } from './IWebsite.js';
 
@@ -19,6 +20,8 @@ export interface IPageDefinition {
     readonly record?: RecordKind;
     /** The page that lists the records. */
     readonly parent?: string;
+    /** The records the page is about. Without any it is blank. */
+    readonly lists?: ReferenceSource;
     /** The fixed structure. Pages without it accept any free block. */
     readonly blocks?: readonly BlockType[];
 }
@@ -46,6 +49,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         slug: 'oefen',
         description: 'Alle Öfen mit Leistung, Maßen und Standort.',
         inMenu: true,
+        lists: 'products',
         blocks: ['listingIntro', 'listingSearch', 'listingCategories', 'listingFilter', 'listingResults'],
     },
     {
@@ -79,6 +83,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         slug: 'finden',
         description: 'Ofenfinder, Vergleich und Merkliste.',
         inMenu: false,
+        lists: 'products',
         blocks: ['productFinder', 'productComparison', 'wishlist'],
     },
     {
@@ -89,6 +94,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         slug: 'ausstellung',
         description: 'Welche Öfen an welchem Standort stehen.',
         inMenu: true,
+        lists: 'exhibits',
         blocks: ['exhibitionIntro', 'exhibitionList'],
     },
     {
@@ -99,6 +105,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         slug: 'standorte',
         description: 'Adressen und Öffnungszeiten.',
         inMenu: true,
+        lists: 'sites',
         blocks: ['sitesIntro', 'siteFinder', 'sites'],
     },
     {
@@ -121,6 +128,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         slug: 'team',
         description: 'Die Menschen hinter den Öfen.',
         inMenu: true,
+        lists: 'people',
         blocks: ['team'],
     },
     {
@@ -131,6 +139,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         slug: 'projekte',
         description: 'Eingebaute Öfen bei Kunden.',
         inMenu: true,
+        lists: 'projects',
         blocks: ['projects'],
     },
     {
@@ -153,6 +162,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         slug: 'ratgeber',
         description: 'Tipps rund ums Heizen mit Holz.',
         inMenu: true,
+        lists: 'posts',
         blocks: ['guide'],
     },
     {

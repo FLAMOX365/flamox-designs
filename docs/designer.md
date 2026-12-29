@@ -29,4 +29,6 @@ Both sides exchange messages with `postMessage`. Read them with `parsePreviewMes
 | `website-preview:mark`   | Designer → website | Highlights a block and scrolls to it on request                       |
 | `website-preview:load`   | Designer → website | Shows an address with the current draft and keeps the scroll position |
 
+Offer `visitorTextGroups` for editing and store the own words in `IWebsite.texts`; `visitorText` names the usual words to show beside them. `isBlankPage` tells whether a page is hidden because it has nothing to show yet.
+
 The page `/designer` of the showcase is a small working example.

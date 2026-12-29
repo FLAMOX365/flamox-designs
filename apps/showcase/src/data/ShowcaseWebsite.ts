@@ -50,6 +50,7 @@ export class ShowcaseWebsite {
             bookingUrl: '/termin',
             enquiryUrl: '/anfrage',
             parameters,
+            references: sampleReferences,
         });
     }
 

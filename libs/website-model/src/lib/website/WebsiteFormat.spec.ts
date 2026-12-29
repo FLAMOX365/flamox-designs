@@ -77,6 +77,14 @@ describe('WebsiteFormat', () => {
         expect(format.schema.safeParse(changed(change)).success).toBe(false);
     });
 
+    it('keeps own words for visitor texts and refuses endless ones', () => {
+        const website = websiteTemplates[0]?.create({ companyName: 'Ofenhaus Müller' });
+        expect(new WebsiteFormat().parse(website).texts).toBeUndefined();
+        const texts = { 'Berät dich hier': 'Berät Sie hier' };
+        expect(new WebsiteFormat().parse({ ...website, texts }).texts).toEqual(texts);
+        expect(() => new WebsiteFormat().parse({ ...website, texts: { Merken: 'x'.repeat(401) } })).toThrow();
+    });
+
     it('names the enabled sections that have nothing to show', () => {
         const website = create();
         const [home, ...pages] = website.pages;

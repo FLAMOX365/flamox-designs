@@ -2123,19 +2123,25 @@ tbody th {
 .is-editing [data-block] {
     cursor: default;
 }
-.is-editing [data-block].is-hovered {
-    box-shadow: inset 0 0 0 2px color-mix(in oklab, #0b6bcb 55%, transparent);
+/* The frames of the designer lie above everything, with a light line that keeps them visible on dark sections. */
+.section-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    border: 3px solid #0b6bcb;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 70%);
+    pointer-events: none;
 }
-.is-editing [data-block].is-selected {
-    box-shadow: inset 0 0 0 3px #0b6bcb;
+.section-frame.is-hovered {
+    border: 2px dashed #0b6bcb;
 }
-.is-editing .is-hovered:not(.site-notice)::after,
-.is-editing .is-selected:not(.site-notice)::after {
+.section-frame::after {
     content: attr(data-name);
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 30;
     background: #0b6bcb;
     color: #fff;
     font:
@@ -2143,23 +2149,6 @@ tbody th {
         sans-serif;
     padding: 0 10px;
     border-radius: 0 0 8px;
-    pointer-events: none;
-}
-.is-editing .region,
-.is-editing .listing-intro,
-.is-editing .listing-search,
-.is-editing .listing-categories,
-.is-editing .listing-filter,
-.is-editing .listing-results,
-.is-editing .product-media,
-.is-editing .product-price,
-.is-editing .product-options,
-.is-editing .site-footer {
-    position: relative;
-}
-.is-editing .is-hovered::before,
-.is-editing .is-selected::before {
-    pointer-events: none;
 }
 @media (max-width: 1080px) {
     .site-navigation {
