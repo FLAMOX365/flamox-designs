@@ -5,21 +5,23 @@ import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatNumber, productPrice, productSize } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'productComparison'>;
 
 const { block, context } = Astro.props;
+const { t, productPrice, formatNumber, productPower, productSize } = context.texts;
 const products = await context.content.products(context.visit.compared);
 const rows: readonly (readonly [name: string, value: (product: IProduct) => string])[] = [
-    ['Bauart', (product) => product.categoryName],
-    ['Leistung', (product) => (product.powerKw === null ? '' : `${formatNumber(product.powerKw)} kW`)],
-    ['Wirkungsgrad', (product) => (product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`)],
-    ['Maße', (product) => productSize(product)],
-    ['Sichtscheibe', (product) => product.glass ?? ''],
-    ['Ausstattung', (product) => product.features.join(', ')],
-    ...(context.settings.prices ? [['Preis', productPrice] as const] : []),
+    [t('Bauart'), (product) => product.categoryName],
+    [t('Leistung'), (product) => productPower(product)],
+    [t('Wirkungsgrad'), (product) => (product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`)],
+    [t('Maße'), (product) => productSize(product)],
+    [t('Gewicht'), (product) => (typeof product.weightKg === 'number' ? `${formatNumber(product.weightKg)} kg` : '')],
+    [t('Rauchrohr'), (product) => product.flue ?? ''],
+    [t('Sichtscheibe'), (product) => product.glass ?? ''],
+    [t('Ausstattung'), (product) => product.features.join(', ')],
+    ...(context.settings.prices ? [[t('Preis'), productPrice] as const] : []),
 ];
 ---
 
@@ -59,9 +61,9 @@ const rows: readonly (readonly [name: string, value: (product: IProduct) => stri
                                         variant="primary"
                                         appearance="plain"
                                         type="button"
-                                        aria-label={`${product.name} aus dem Vergleich entfernen`}
+                                        aria-label={t('{0} aus dem Vergleich entfernen', product.name)}
                                     >
-                                        <span slot="label">Entfernen</span>
+                                        <span slot="label">{t('Entfernen')}</span>
                                     </MosaikButton>
                                 </th>
                             ))}
@@ -72,7 +74,7 @@ const rows: readonly (readonly [name: string, value: (product: IProduct) => stri
                             <tr>
                                 <th scope="row">{name}</th>
                                 {products.map((product) => (
-                                    <td>{value(product) || 'Keine Angabe'}</td>
+                                    <td>{value(product) || t('Keine Angabe')}</td>
                                 ))}
                             </tr>
                         ))}
@@ -82,11 +84,11 @@ const rows: readonly (readonly [name: string, value: (product: IProduct) => stri
         ) : (
             <div class="empty-state">
                 <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
-                <h3>Noch nichts zum Vergleichen</h3>
-                <p>Setz bei bis zu drei Öfen einen Haken bei „Vergleichen“.</p>
+                <h3>{t('Noch nichts zum Vergleichen')}</h3>
+                <p>{t('Setz bei bis zu drei Öfen einen Haken bei „Vergleichen“.')}</p>
                 {context.href('products') && (
                     <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href('products')}>
-                        <span slot="label">Öfen ansehen</span>
+                        <span slot="label">{t('Öfen ansehen')}</span>
                     </mosaik-button>
                 )}
             </div>

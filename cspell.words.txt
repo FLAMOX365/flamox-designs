@@ -5,6 +5,7 @@ elif
 fetchpriority
 flamox
 gsub
+maplibre
 mktemp
 mosaik
 pipefail

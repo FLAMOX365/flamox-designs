@@ -60,7 +60,7 @@ export const freeBlocks = {
             kicker: kicker(),
             title: title('Bei uns dreht sich alles ums Feuer'),
             lead: longText(
-                'Erzähl hier, wie alles angefangen hat und wer heute zu euch gehört.\n\nWas macht ihr anders als andere? Ein paar ehrliche Sätze reichen.',
+                'Erzähl hier, wie alles angefangen hat und wer heute zu deinem Team gehört.\n\nWas machst du anders als andere? Ein paar ehrliche Sätze reichen.',
             ),
             image: image('starter:building'),
             side: new ChoiceField({
@@ -150,10 +150,34 @@ export const freeBlocks = {
                 ],
                 value: 'picked',
             }),
-            picked: new ReferenceField({ label: 'Auswahl', source: 'products', initial: 6, requires: { property: 'source', equals: 'picked' } }),
-            category: new ReferenceField({ label: 'Bauart', source: 'categories', initial: 1, requires: { property: 'source', equals: 'category' } }),
-            manufacturer: new ReferenceField({ label: 'Marke', source: 'manufacturers', initial: 1, requires: { property: 'source', equals: 'manufacturer' } }),
-            series: new ReferenceField({ label: 'Baureihe', source: 'series', initial: 1, requires: { property: 'source', equals: 'series' } }),
+            picked: new ReferenceField({
+                label: 'Auswahl',
+                source: 'products',
+                initial: 6,
+                needsChoice: true,
+                requires: { property: 'source', equals: 'picked' },
+            }),
+            category: new ReferenceField({
+                label: 'Bauart',
+                source: 'categories',
+                initial: 1,
+                needsChoice: true,
+                requires: { property: 'source', equals: 'category' },
+            }),
+            manufacturer: new ReferenceField({
+                label: 'Marke',
+                source: 'manufacturers',
+                initial: 1,
+                needsChoice: true,
+                requires: { property: 'source', equals: 'manufacturer' },
+            }),
+            series: new ReferenceField({
+                label: 'Baureihe',
+                source: 'series',
+                initial: 1,
+                needsChoice: true,
+                requires: { property: 'source', equals: 'series' },
+            }),
             count: new ChoiceField({
                 label: 'Anzahl',
                 options: [

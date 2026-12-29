@@ -10,7 +10,7 @@ import type { IWebsiteData } from './IWebsiteData.js';
  *
  * @public
  */
-export function websiteReferences(data: Omit<IWebsiteData, 'company' | 'images' | 'reviews' | 'awards' | 'map'>): IWebsiteReferences {
+export function websiteReferences(data: Omit<IWebsiteData, 'company' | 'images' | 'reviews' | 'awards'>): IWebsiteReferences {
     const options = (records: readonly { readonly id: string; readonly name: string }[]) => records.map(({ id, name }) => ({ value: id, label: name }));
     return {
         products: data.products.map(({ id, name, manufacturer }) => ({ value: id, label: `${name}, ${manufacturer}` })),

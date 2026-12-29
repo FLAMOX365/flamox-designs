@@ -12,7 +12,8 @@ const visit = (parameters: string) => new WebsiteVisit(page, '', new URLSearchPa
 
 describe('WebsiteVisit', () => {
     it('reads search, filters and order', () => {
-        expect(visit('suche=+Alva+&marke=Nordglut&marke=Lohmark&marke=&sortierung=price').productSearch('new')).toEqual({
+        expect(visit('suche=+Alva+&marke=Nordglut&marke=Lohmark&marke=&sortierung=price&b-farbe=schwarz&b-farbe=grau').productSearch('new')).toEqual({
+            choices: { 'b-farbe': ['schwarz', 'grau'] },
             text: 'Alva',
             sort: 'price',
             filters: {
@@ -26,6 +27,7 @@ describe('WebsiteVisit', () => {
                 price: [],
                 flue: [],
                 glass: [],
+                energy: [],
                 feature: [],
                 site: [],
             },

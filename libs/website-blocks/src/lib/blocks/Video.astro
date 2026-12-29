@@ -9,6 +9,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'video'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { properties } = block;
 const video = VideoLink.parse(properties.videoUrl);
 const picture = await context.image(properties.image);
@@ -30,15 +31,15 @@ const picture = await context.image(properties.image);
             </header>
         )}
         {video && (
-            <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={properties.title || 'Video'}>
+            <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={properties.title || t('Video')}>
                 <div class="picture">{picture && <img {...imageAttributes(picture, { alt: '' })} />}</div>
                 <MosaikButton class="video-start" appearance="plain">
                     <span slot="label">
                         <span class="play-button">
                             <mosaik-icon class="icon" icon="play" aria-hidden="true" />
                         </span>
-                        <span>Video laden</span>
-                        <small>Erst dann werden Daten an {video.provider} übertragen.</small>
+                        <span>{t('Video laden')}</span>
+                        <small>{t('Erst dann werden Daten an {0} übertragen.', video.provider)}</small>
                     </span>
                 </MosaikButton>
             </div>

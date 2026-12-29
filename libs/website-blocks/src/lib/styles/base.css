@@ -69,6 +69,8 @@ h3 {
     letter-spacing: -0.018em;
     overflow-wrap: break-word;
     hyphens: auto;
+    /* Only long words are divided. */
+    hyphenate-limit-chars: 12 5 5;
 }
 h1,
 h2 {
@@ -476,6 +478,9 @@ a.chip:hover {
 .data-list > div:last-child {
     border: 0;
 }
+.data-list + h3 {
+    margin-top: calc(var(--unit) * 5);
+}
 .data-list dt {
     color: var(--text-muted);
 }
@@ -558,6 +563,14 @@ a.chip:hover {
 .site-header.is-sticky {
     position: sticky;
     top: 0;
+}
+/* Jumps end below the header, which stays in place. */
+.block {
+    scroll-margin-top: 90px;
+}
+/* The description of an article keeps its paragraphs and lists. */
+.product-description {
+    white-space: pre-line;
 }
 .site-header-inner {
     display: flex;
@@ -1505,50 +1518,24 @@ tbody th {
 .nearest-site .button {
     margin-top: 12px;
 }
+.postcode-source {
+    display: block;
+    margin-top: 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
 .map {
     position: relative;
     border-radius: var(--corner-large);
     overflow: hidden;
-    min-height: 380px;
+    height: 420px;
     background: var(--surface-sunken);
 }
-.map > img {
+.map > mosaik-map {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-}
-.map > svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-.map-green {
-    fill: color-mix(in oklab, #7fa66b 34%, var(--surface-sunken));
-}
-.map-water {
-    fill: color-mix(in oklab, #6c9fc4 38%, var(--surface-sunken));
-}
-.map-road {
-    fill: none;
-    stroke: var(--surface);
-}
-.map-consent {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 18px;
-    background: color-mix(in oklab, var(--background) 78%, transparent);
-}
-.map-consent .button {
-    --button-background-color: var(--surface);
 }
 .service-area .chips {
     margin-bottom: 24px;
@@ -2269,6 +2256,16 @@ tbody th {
         min-height: 64px;
         gap: 10px;
     }
+    /* A long name takes a second line instead of pushing the menu out of the picture. */
+    .site-header .logo {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+    }
+    .header-tools {
+        flex: none;
+    }
     .header-tools .phone-link span {
         display: none;
     }
@@ -2354,7 +2351,7 @@ tbody th {
         bottom: 12px;
     }
     .map {
-        min-height: 300px;
+        height: 300px;
     }
     .footer-bottom {
         flex-direction: column;

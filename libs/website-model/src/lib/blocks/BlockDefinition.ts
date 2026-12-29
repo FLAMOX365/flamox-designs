@@ -94,13 +94,16 @@ export class BlockDefinition<TFields extends BlockFields = BlockFields> {
     /**
      * Explains why the block has nothing to show.
      *
+     * @param properties - All values of the block.
+     * @param website - The website that contains the block.
+     * @param references - The records the organization offers, as far as they are known.
      * @returns Nothing when the block appears on the website.
      */
-    public emptyReason(properties: Readonly<Record<string, unknown>>, website: IFieldContext): string | undefined {
+    public emptyReason(properties: Readonly<Record<string, unknown>>, website: IFieldContext, references?: IWebsiteReferences): string | undefined {
         if (this._requiresText.length && !this._requiresText.some((name) => properties[name])) return 'Schreib einen Text.';
         return Object.entries(this.fields)
             .filter(([, field]) => field.availability(properties, website).available)
-            .map(([name, field]) => field.missing(properties[name]))
+            .map(([name, field]) => field.missing(properties[name], references))
             .find((reason) => reason !== undefined);
     }
 

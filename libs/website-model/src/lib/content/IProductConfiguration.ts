@@ -1,4 +1,4 @@
-import type { IImage } from './records.js';
+import type { IImage, ITechnicalValues } from './records.js';
 
 /**
  * Something a visitor chooses, for example the color.
@@ -15,6 +15,8 @@ export interface IProductChoice {
         readonly surcharge: number;
         /** The color in the form `#rrggbb`. */
         readonly color?: string;
+        /** A picture of the material. It replaces the color. */
+        readonly image?: IImage;
     }[];
 }
 
@@ -47,8 +49,12 @@ export interface IProductConfiguration {
     readonly vatRatePercent: number;
     readonly base: readonly IProductChoice[];
     readonly options: readonly IProductChoice[];
-    /** Prices by basic choices. The most precise match counts. */
-    readonly basePrices: readonly { readonly matches: Readonly<Record<string, string>>; readonly price: number }[];
+    /** Prices by basic choices, with the technical values that differ from the product. The most precise match counts. */
+    readonly basePrices: readonly {
+        readonly matches: Readonly<Record<string, string>>;
+        readonly price: number;
+        readonly technical?: Partial<ITechnicalValues>;
+    }[];
     readonly rules: readonly {
         readonly base: Readonly<Record<string, readonly string[]>>;
         readonly options: Readonly<Record<string, readonly string[]>>;

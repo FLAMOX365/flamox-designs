@@ -2,6 +2,7 @@
 import { visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
+import { MosaikMap } from '@pixel-brewery/mosaik-elements-astro/components/map';
 import { MosaikTextbox } from '@pixel-brewery/mosaik-elements-astro/components/text-box';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
@@ -10,10 +11,14 @@ import type { IBlockProps } from '../context/blockProps.js';
 type Props = IBlockProps<'siteFinder'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { routes, visit, page } = context;
 const nearest = visit.postcode ? await context.content.nearestSite(visit.postcode) : undefined;
-const map = block.properties.map ? await context.content.siteMap(context.sites.map((site) => site.id)) : undefined;
-const mapUrl = map?.url.startsWith('https://') ? map.url : undefined;
+/* A click on a marker opens the page of the site, so its address names the marker. */
+const markers = context.sites.flatMap(({ id, name, latitude, longitude }) =>
+    latitude === undefined || longitude === undefined ? [] : [{ id: context.href(`site:${id}`) ?? id, latitude, longitude, label: name, caption: name }],
+);
+const [center] = markers;
 ---
 
 <section class:list={['block block-site-finder', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -25,8 +30,8 @@ const mapUrl = map?.url.startsWith('https://') ? map.url : undefined;
                 ))}
                 <MosaikFormField
                     class="field"
-                    data-pattern-message="Gib die fünf Ziffern deiner Postleitzahl ein."
-                    label="Deine Postleitzahl"
+                    data-pattern-message={t('Gib deine Postleitzahl vollständig ein.')}
+                    label={t('Deine Postleitzahl')}
                     name={visitParameters.postcode}
                     required
                 >
@@ -38,47 +43,42 @@ const mapUrl = map?.url.startsWith('https://') ? map.url : undefined;
                         value={visit.postcode}
                         placeholder="12345"
                         maxlength={5}
-                        pattern="[0-9]{5}"
+                        pattern="[0-9]{4,5}"
                     />
                 </MosaikFormField>
                 <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
-                    <span slot="label">Studio finden</span>
+                    <span slot="label">{t('Studio finden')}</span>
                 </MosaikButton>
                 <div class="nearest-site">
                     {nearest ? (
                         <>
-                            <p class="meta">Am nächsten liegt</p>
+                            <p class="meta">{t('Am nächsten liegt')}</p>
                             <h3>{nearest.name}</h3>
                             <p>
                                 {nearest.street}, {nearest.postcode} {nearest.place ?? nearest.name}
                             </p>
+                            {nearest.distance !== undefined && <p class="meta">{t('Luftlinie etwa {0} km', Math.max(1, nearest.distance))}</p>}
                             {context.href(`site:${nearest.id}`) && (
                                 <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href(`site:${nearest.id}`)}>
-                                    <span slot="label">Zum Standort</span>
+                                    <span slot="label">{t('Zum Standort')}</span>
                                 </mosaik-button>
                             )}
                         </>
                     ) : visit.postcode ? (
-                        <p class="meta">Zu dieser Postleitzahl haben wir nichts gefunden. Prüf sie bitte noch einmal.</p>
+                        <p class="meta">{t('Zu dieser Postleitzahl haben wir nichts gefunden. Prüf sie bitte noch einmal.')}</p>
                     ) : (
-                        <p class="meta">Hier erscheint gleich dein nächstes Studio.</p>
+                        <p class="meta">{t('Hier erscheint gleich dein nächstes Studio.')}</p>
+                    )}
+                    {context.content.postcodeSource && (
+                        <a class="postcode-source" href={context.content.postcodeSource.url} rel="noreferrer">
+                            {t('Postleitzahlen von {0}', context.content.postcodeSource.name)}
+                        </a>
                     )}
                 </div>
             </form>
-            {block.properties.map && map && mapUrl && (
-                <div class="map" data-embed={mapUrl} data-name="Karte mit Standorten">
-                    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                        <path class="map-green" d="M980 60h380v250l-190 80l-190 -90ZM90 120h270v210H90Z" />
-                        <path class="map-water" d="M0 700C300 620 420 860 760 800S1300 600 1600 720V1000H0Z" />
-                        <path class="map-road" stroke-width="26" d="M0 460C400 400 700 520 1600 380M700 0C680 360 860 560 800 1000" />
-                        <path class="map-road" stroke-width="12" d="M0 220H1600M260 0V700M480 0V640M1120 0V680M1380 0V700M0 580C500 560 900 640 1600 540" />
-                    </svg>
-                    <div class="map-consent">
-                        <p>Die Karte kommt von {map.provider}. Beim Laden werden Daten dorthin übertragen.</p>
-                        <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button">
-                            <span slot="label">Karte laden</span>
-                        </MosaikButton>
-                    </div>
+            {block.properties.map && center && (
+                <div class="map">
+                    <MosaikMap label={t('Karte mit Standorten')} latitude={center.latitude} longitude={center.longitude} zoom={10} {markers} />
                 </div>
             )}
         </div>
@@ -86,5 +86,5 @@ const mapUrl = map?.url.startsWith('https://') ? map.url : undefined;
 </section>
 <script>
     import '../browser/FormFields.js';
-    import '../browser/embeds.js';
+    import '../browser/maps.js';
 </script>

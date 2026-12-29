@@ -35,6 +35,8 @@ export interface IPage {
     /** Title and description for search engines. */
     readonly title: string;
     readonly description: string;
+    /** The image others see when they share the page. Without one the website picks a fitting image. */
+    readonly image?: string;
     readonly blocks: readonly IBlock[];
 }
 

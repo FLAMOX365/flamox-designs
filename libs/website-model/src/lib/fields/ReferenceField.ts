@@ -15,12 +15,16 @@ const maximumReferences = 200;
  */
 export interface IReferenceFieldOptions extends IFieldOptions {
     readonly source: ReferenceSource;
-    /** How many records a new block selects. */
+    /** How many records a new block selects. Without it the block starts with every record, including later ones. */
     readonly initial?: number;
+    /** Turns an empty selection into a gap instead of showing every record. */
+    readonly needsChoice?: boolean;
 }
 
 /**
  * Records of the organization in a chosen order, stored by their identifiers.
+ *
+ * @remarks An empty selection stands for every record, so a new record appears without another step. Only a setting that needs a choice treats it as missing.
  *
  * @public
  */
@@ -29,6 +33,7 @@ export class ReferenceField extends Field<string[]> {
 
     public readonly kind = 'reference';
     public readonly source: ReferenceSource;
+    public readonly needsChoice: boolean;
     private readonly _initial: number;
 
     // #endregion
@@ -38,7 +43,8 @@ export class ReferenceField extends Field<string[]> {
     constructor(options: IReferenceFieldOptions) {
         super(options);
         this.source = options.source;
-        this._initial = options.initial ?? maximumReferences;
+        this.needsChoice = options.needsChoice ?? false;
+        this._initial = options.initial ?? 0;
     }
 
     // #endregion
@@ -57,8 +63,10 @@ export class ReferenceField extends Field<string[]> {
         return (references[this.source] ?? []).slice(0, this._initial).map((reference) => reference.value);
     }
 
-    public override missing(value: unknown): string | undefined {
-        return Array.isArray(value) && value.length ? undefined : 'Wähle mindestens einen Eintrag aus.';
+    public override missing(value: unknown, references?: IWebsiteReferences): string | undefined {
+        if (Array.isArray(value) && value.length) return undefined;
+        if (this.needsChoice) return 'Wähle mindestens einen Eintrag aus.';
+        return references?.[this.source]?.length === 0 ? 'Dafür ist noch nichts angelegt.' : undefined;
     }
 
     // #endregion

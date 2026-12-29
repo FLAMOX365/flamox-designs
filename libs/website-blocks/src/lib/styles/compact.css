@@ -220,6 +220,7 @@ body {
 .block-products .cards,
 .block-wishlist .cards,
 .block-similar-products .cards,
+.block-site-exhibition .cards,
 .listing-results .cards,
 .group .cards,
 .is-three {
@@ -668,7 +669,7 @@ td {
     border: 0;
 }
 .map {
-    min-height: 300px;
+    height: 320px;
     border-radius: var(--corner);
 }
 .group + .group {
@@ -732,6 +733,7 @@ td {
     .group .cards,
     .block-wishlist .cards,
     .block-similar-products .cards,
+    .block-site-exhibition .cards,
     .is-three {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
@@ -787,6 +789,7 @@ td {
     .group .cards,
     .block-wishlist .cards,
     .block-similar-products .cards,
+    .block-site-exhibition .cards,
     .is-three {
         grid-template-columns: minmax(0, 1fr) !important;
     }

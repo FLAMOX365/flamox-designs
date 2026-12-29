@@ -10,6 +10,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'sites'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { properties } = block;
 const sites = pick(context.sites, properties.picked);
 const people = properties.person ? await context.content.people() : [];
@@ -52,7 +53,7 @@ const cards = sites.map((site) => ({
                                 <div class="advisor">
                                     <div class="picture">{person.image && <img {...imageAttributes(person.image, { alt: '' })} />}</div>
                                     <p>
-                                        <span>Berät dich hier</span>
+                                        <span>{t('Berät dich hier')}</span>
                                         <strong>{person.name}</strong>
                                     </p>
                                 </div>
@@ -83,7 +84,7 @@ const cards = sites.map((site) => ({
                             {properties.area && site.area.length > 0 && <p class="nearby-places">{site.area.join(' · ')}</p>}
                             {properties.booking && context.href('booking') && (
                                 <mosaik-button class="button booking" variant="primary" appearance="solid" href={context.href('booking')}>
-                                    <span slot="label">Termin buchen</span>
+                                    <span slot="label">{t('Termin buchen')}</span>
                                 </mosaik-button>
                             )}
                             <div class="link-list">
@@ -96,7 +97,7 @@ const cards = sites.map((site) => ({
                                 {href && (
                                     <a class="icon-link" {href}>
                                         <mosaik-icon class="icon" icon="arrow-right" aria-hidden="true" />
-                                        Zum Standort
+                                        {t('Zum Standort')}
                                     </a>
                                 )}
                             </div>

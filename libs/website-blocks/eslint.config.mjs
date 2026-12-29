@@ -10,7 +10,7 @@ export default [
                 {
                     ignoredFiles: ['{projectRoot}/eslint.config.mjs', '{projectRoot}/vitest.config.mjs', '{projectRoot}/**/*.spec.ts'],
                     // The Mosaik elements expect these packages next to them.
-                    ignoredDependencies: ['@floating-ui/dom', '@lit/context', '@lit/task', 'chroma-js', 'lit'],
+                    ignoredDependencies: ['@floating-ui/dom', '@lit/context', '@lit/task', 'chroma-js', 'lit', 'maplibre-gl'],
                 },
             ],
         },

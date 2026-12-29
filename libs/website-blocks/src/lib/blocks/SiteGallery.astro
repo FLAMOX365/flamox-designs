@@ -9,6 +9,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'siteGallery'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { site } = context;
 /* The first own picture already stands at the top of the page. */
 const own = site.images?.slice(1) ?? [];
@@ -33,7 +34,7 @@ const video = VideoLink.parse(site.videoUrl ?? '');
                 </div>
             )}
             {video && (
-                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={`Video: ${site.name}`}>
+                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={`${t('Video')}: ${site.name}`}>
                     <div class="picture">
                         <img {...imageAttributes(site.images?.[0] ?? site.image, { alt: '' })} />
                     </div>
@@ -42,8 +43,8 @@ const video = VideoLink.parse(site.videoUrl ?? '');
                             <span class="play-button">
                                 <mosaik-icon class="icon" icon="play" aria-hidden="true" />
                             </span>
-                            <span>Video laden</span>
-                            <small>Erst dann werden Daten an {video.provider} übertragen.</small>
+                            <span>{t('Video laden')}</span>
+                            <small>{t('Erst dann werden Daten an {0} übertragen.', video.provider)}</small>
                         </span>
                     </MosaikButton>
                 </div>

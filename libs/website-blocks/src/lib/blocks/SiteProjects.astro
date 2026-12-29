@@ -1,0 +1,47 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'siteProjects'>;
+
+const { block, context } = Astro.props;
+const projects = (await context.content.projects()).filter(({ siteId }) => siteId === context.site.id).slice(0, Number(block.properties.count));
+---
+
+{projects.length > 0 && (
+    <section class:list={['block block-site-projects', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>
+                        <h2>{block.properties.title}</h2>
+                    </div>
+                </header>
+            )}
+            <div class="grid projects">
+                {projects.map((project) => (
+                    <mosaik-card class="card project-card" appearance="outline" role="article">
+                        <a class="picture" href={context.href(`project:${project.id}`)} tabindex="-1" aria-hidden="true">
+                            <img {...imageAttributes(project.image, { alt: '' })} />
+                        </a>
+                        <div class="project-card-body">
+                            <h3>
+                                <a href={context.href(`project:${project.id}`)}>{project.name}</a>
+                            </h3>
+                            <p>{project.description}</p>
+                            {project.place && (
+                                <p class="meta">
+                                    <mosaik-icon class="icon" icon="location" aria-hidden="true" />
+                                    {project.place}
+                                </p>
+                            )}
+                        </div>
+                    </mosaik-card>
+                ))}
+            </div>
+        </div>
+    </section>
+)}

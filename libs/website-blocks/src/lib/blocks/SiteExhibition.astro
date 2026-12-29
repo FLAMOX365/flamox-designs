@@ -1,0 +1,56 @@
+---
+import '@pixel-brewery/mosaik-elements-foundation/components/card';
+import { blockMarkers, toneClass } from '../context/blockMarkers.js';
+import type { IBlockProps } from '../context/blockProps.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+type Props = IBlockProps<'siteExhibition'>;
+
+const { block, context } = Astro.props;
+const { t } = context.texts;
+const { site } = context;
+const all = await context.content.exhibitedProducts([site.id]);
+const products = all.slice(0, Number(block.properties.count));
+const versionOf = ({ exhibits }: (typeof products)[number]) => exhibits?.find((exhibit) => exhibit.siteId === site.id)?.version;
+const moreHref = all.length > products.length && context.href('exhibition');
+---
+
+{products.length > 0 && (
+    <section class:list={['block block-site-exhibition', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {(block.properties.title || site.size) && (
+                <header class="section-head">
+                    <div>
+                        {block.properties.title && <h2>{block.properties.title}</h2>}
+                        {site.size && <p class="lead">{site.size}</p>}
+                    </div>
+                </header>
+            )}
+            <div class="grid cards">
+                {products.map((product) => (
+                    <mosaik-card class="card product-card" appearance="outline" role="article">
+                        <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
+                            <img {...imageAttributes(product.image, { alt: '' })} />
+                        </a>
+                        <div class="product-card-body">
+                            <div class="product-card-title">
+                                <h3>
+                                    <a href={context.href(`product:${product.id}`)}>{product.name}</a>
+                                </h3>
+                                <p class="meta">
+                                    {product.manufacturer}, {product.categoryName}
+                                </p>
+                            </div>
+                            {versionOf(product) && <p class="meta">{t('Ausgestellt: {0}', versionOf(product) ?? '')}</p>}
+                        </div>
+                    </mosaik-card>
+                ))}
+            </div>
+            {moreHref && (
+                <p class="more">
+                    <a href={moreHref}>{t('Alle {0} Öfen in der Ausstellung', all.length)}</a>
+                </p>
+            )}
+        </div>
+    </section>
+)}

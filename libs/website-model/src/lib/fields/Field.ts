@@ -82,9 +82,11 @@ export abstract class Field<TValue = unknown> {
     /**
      * Explains what the user has to do when the value is missing.
      *
+     * @param _value - The stored value.
+     * @param _references - The records the organization offers, as far as they are known.
      * @returns Nothing for a complete or optional value.
      */
-    public missing(_value: unknown): string | undefined {
+    public missing(_value: unknown, _references?: IWebsiteReferences): string | undefined {
         return undefined;
     }
 

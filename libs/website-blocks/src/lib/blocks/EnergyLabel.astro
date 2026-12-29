@@ -7,6 +7,7 @@ type Props = IBlockProps<'energyLabel'>;
 
 const classes = ['A++', 'A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { product } = context;
 const scale = classes.slice(0, Math.max(5, classes.indexOf(product.energyLabel ?? '') + 1));
 ---
@@ -16,7 +17,7 @@ const scale = classes.slice(0, Math.max(5, classes.indexOf(product.energyLabel ?
         <div class="container">
             <header class="section-head">
                 <div>
-                    <h2>Energielabel</h2>
+                    <h2>{t('Energielabel')}</h2>
                 </div>
             </header>
             <div class="energy-scale">
@@ -31,13 +32,11 @@ const scale = classes.slice(0, Math.max(5, classes.indexOf(product.energyLabel ?
                     ))}
                 </ol>
                 <div>
-                    <p>
-                        {product.name} hat die Klasse <strong>{product.energyLabel}</strong>. Die Skala reicht von A++ bis G.
-                    </p>
+                    <p>{t('{0} hat die Klasse {1}. Die Skala reicht von A++ bis G.', product.name, product.energyLabel ?? '')}</p>
                     {product.dataSheetUrl && (
                         <a class="icon-link" href={product.dataSheetUrl}>
                             <mosaik-icon class="icon" icon="documentArrowDown" aria-hidden="true" />
-                            Produktdatenblatt laden
+                            {t('Produktdatenblatt laden')}
                         </a>
                     )}
                 </div>

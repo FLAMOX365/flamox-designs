@@ -55,8 +55,10 @@ export const pageBlocks = {
                     { value: 'price', label: 'Preis' },
                     { value: 'flue', label: 'Rauchrohr' },
                     { value: 'glass', label: 'Sichtscheibe' },
+                    { value: 'energy', label: 'Energieklasse' },
                     { value: 'feature', label: 'Ausstattung' },
                     { value: 'site', label: 'Ausgestellt in' },
+                    { value: 'choices', label: 'Alles, was man auswählen kann, zum Beispiel Farbe' },
                 ],
             }),
         },
@@ -118,11 +120,15 @@ export const pageBlocks = {
             picked: new SelectionField({
                 label: 'Sichtbare Werte',
                 options: [
+                    { value: 'manufacturer', label: 'Marke' },
+                    { value: 'series', label: 'Baureihe' },
                     { value: 'power', label: 'Leistung' },
                     { value: 'efficiency', label: 'Wirkungsgrad' },
                     { value: 'size', label: 'Maße' },
+                    { value: 'weight', label: 'Gewicht' },
                     { value: 'flue', label: 'Rauchrohr' },
                     { value: 'glass', label: 'Sichtscheibe' },
+                    { value: 'firebox', label: 'Feuerraum' },
                     { value: 'features', label: 'Ausstattung' },
                 ],
             }),
@@ -233,7 +239,7 @@ export const pageBlocks = {
         description: 'Suche per Postleitzahl und Karte.',
         icon: 'map',
         placement: 'fixed',
-        fields: { map: toggle('Karte zeigen', true, 'Die Karte lädt erst, wenn der Besucher zustimmt.') },
+        fields: { map: toggle('Karte zeigen', true, 'Die Karte kommt von OpenFreeMap. Nenn den Dienst in deiner Datenschutzerklärung.') },
     }),
     siteIntro: new BlockDefinition({
         name: 'Vorstellung',
@@ -274,12 +280,29 @@ export const pageBlocks = {
         placement: 'fixed',
         fields: { title: title('Deine Ansprechperson') },
     }),
+    siteExhibition: new BlockDefinition({
+        name: 'Ausstellung am Standort',
+        description: 'Öfen, die hier stehen.',
+        icon: 'buildingRetail',
+        placement: 'fixed',
+        fields: { title: title('Hier kannst du diese Öfen ansehen'), count: count('6', '3', '6', '12') },
+    }),
+    siteProjects: new BlockDefinition({
+        name: 'Projekte vom Standort',
+        description: 'Kundenprojekte, die dieser Standort umgesetzt hat.',
+        icon: 'image',
+        placement: 'fixed',
+        fields: { title: title('Von hier aus eingebaut'), count: count('3', '3', '6') },
+    }),
     siteArea: new BlockDefinition({
         name: 'Einzugsgebiet',
         description: 'Orte, in denen ihr einbaut.',
         icon: 'location',
         placement: 'fixed',
-        fields: { title: title('Hier bauen wir ein') },
+        fields: {
+            title: title('Hier bauen wir ein'),
+            map: toggle('Karte zeigen', true, 'Die Karte kommt von OpenFreeMap. Nenn den Dienst in deiner Datenschutzerklärung.'),
+        },
     }),
     /* Single records and legal texts */
     projectDetails: new BlockDefinition({

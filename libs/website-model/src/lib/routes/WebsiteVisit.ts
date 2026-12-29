@@ -17,6 +17,7 @@ const filterParameters: Readonly<Record<ProductFilter, string>> = {
     price: 'preis',
     flue: 'rauchrohr',
     glass: 'scheibe',
+    energy: 'energie',
     feature: 'ausstattung',
     site: 'standort',
 };
@@ -146,17 +147,17 @@ export class WebsiteVisit {
         return {
             text: this.searchText,
             sort: (chosen as ProductSort | undefined) ?? 'new',
-            filters: Object.fromEntries(
-                Object.entries(filterParameters).map(([filter, parameter]) => [
-                    filter,
-                    this._parameters
-                        .getAll(parameter)
-                        .filter(Boolean)
-                        .slice(0, 40)
-                        .map((value) => value.slice(0, 120)),
-                ]),
-            ),
+            filters: Object.fromEntries(Object.entries(filterParameters).map(([filter, parameter]) => [filter, this.values(parameter)])),
+            choices: Object.fromEntries(Object.keys(this.selection).map((name) => [name, this.values(name)])),
         };
+    }
+
+    private values(name: string): string[] {
+        return this._parameters
+            .getAll(name)
+            .filter(Boolean)
+            .slice(0, 40)
+            .map((value) => value.slice(0, 120));
     }
 
     private text(name: string, maximum: number): string {

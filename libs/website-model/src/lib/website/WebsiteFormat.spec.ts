@@ -55,6 +55,13 @@ describe('WebsiteFormat', () => {
         expect(website.globals.consent.properties.measure).toBe(false);
     });
 
+    it('adds a section that did not exist when the website was saved, but keeps it hidden', () => {
+        const website = format.parse(changed(({ pages }) => pages[1].blocks.pop()));
+        const structure = create().pages[1]?.blocks.map(({ type }) => type);
+        expect(website.pages[1]?.blocks.map(({ type }) => type)).toEqual(structure);
+        expect(website.pages[1]?.blocks.at(-1)?.enabled).toBe(false);
+    });
+
     it.each<[string, (website: IStoredWebsite) => void]>([
         ['a color that could leave the style sheet', ({ settings }) => (settings['mainColor'] = 'red;}body{display:none')],
         ['an unknown design', ({ settings }) => (settings['design'] = 'other')],

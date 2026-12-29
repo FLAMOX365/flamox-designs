@@ -9,6 +9,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'guide'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { properties } = block;
 const { page, visit, routes } = context;
 const all = pick(await context.content.posts(), properties.picked);
@@ -38,7 +39,7 @@ const posts = topic ? all.filter((post) => post.topic === topic) : all;
                                 href={routes.page(page.id, '', name ? { [visitParameters.topic]: name } : {})}
                                 aria-current={name === topic ? 'true' : undefined}
                             >
-                                {name || 'Alle'}
+                                {name || t('Alle')}
                             </a>
                         ))}
                     </div>
@@ -51,9 +52,7 @@ const posts = topic ? all.filter((post) => post.topic === topic) : all;
                             <img {...imageAttributes(post.image, { alt: '' })} />
                         </a>
                         <div class="post-card-body">
-                            <p class="meta">
-                                {post.topic}, {post.minutes} Minuten Lesezeit
-                            </p>
+                            <p class="meta">{t('{0}, {1} Minuten Lesezeit', post.topic, post.minutes)}</p>
                             <h3>
                                 <a href={context.href(`post:${post.id}`)}>{post.name}</a>
                             </h3>

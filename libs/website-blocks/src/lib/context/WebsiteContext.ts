@@ -16,8 +16,9 @@ import type {
     WebsiteRoutes,
     WebsiteVisit,
 } from '@flamox365/website-model';
-import { pageDefinitions, type RecordKind } from '@flamox365/website-model';
+import { blockDefinition, pageDefinitions, ReferenceField, type IWebsiteReferences, type RecordKind, type ReferenceSource } from '@flamox365/website-model';
 import { starterImageUrls } from '../assets/starterImageUrls.js';
+import { WebsiteTexts } from './WebsiteTexts.js';
 
 // #endregion
 
@@ -46,6 +47,8 @@ export interface IWebsiteContextOptions {
     readonly editing?: IWebsiteEditing;
     /** The current day as `YYYY-MM-DD`. The default is today in Germany. */
     readonly today?: string;
+    /** The language of the texts that belong to the blocks, for example `en`. The default is German. */
+    readonly language?: string;
 }
 
 type WebsiteRecord = IProduct | ISite | IProject | IPost;
@@ -64,6 +67,7 @@ export class WebsiteContext {
     public readonly visit: WebsiteVisit;
     public readonly editing: IWebsiteEditing | undefined;
     public readonly today: string;
+    public readonly texts: WebsiteTexts;
     public readonly company: ICompany;
     public readonly categories: readonly ICategory[];
     public readonly sites: readonly ISite[];
@@ -80,6 +84,7 @@ export class WebsiteContext {
         this.visit = options.visit;
         this.editing = options.editing;
         this.today = options.today ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format();
+        this.texts = WebsiteTexts.of(options.language);
         this.company = company;
         this.categories = categories;
         this.sites = sites;
@@ -116,7 +121,7 @@ export class WebsiteContext {
     /** The description for search engines. */
     public get description(): string {
         const own = this._record && 'description' in this._record ? this._record.description : undefined;
-        return (own || this.page.description).slice(0, 160);
+        return (own || this.page.description).replace(/\s+/gu, ' ').slice(0, 160);
     }
 
     /** The product of a product page. */
@@ -175,9 +180,37 @@ export class WebsiteContext {
         return this.page.blocks.find((candidate) => candidate.enabled)?.id === block.id;
     }
 
+    /** The records a block can show, so that a section without any can be told from one that shows them all. */
+    public async references(block: IBlock): Promise<IWebsiteReferences> {
+        const sources: Partial<Record<ReferenceSource, () => Promise<readonly { readonly id: string; readonly name: string }[]>>> = {
+            categories: async () => this.categories,
+            sites: async () => this.sites,
+            manufacturers: () => this.content.manufacturers(),
+            services: () => this.content.services(),
+            projects: () => this.content.projects(),
+            people: () => this.content.people(),
+            posts: () => this.content.posts(),
+        };
+        const fields = Object.values(blockDefinition(block.type).fields).filter((field) => field instanceof ReferenceField);
+        const entries = fields.map(async ({ source }) => [source, (await sources[source]?.())?.map(({ id, name }) => ({ value: id, label: name }))]);
+        return Object.fromEntries(await Promise.all(entries)) as IWebsiteReferences;
+    }
+
     /** Finds a starter image or an image of the organization. */
     public async image(id: string): Promise<IImage | undefined> {
         return starterImageUrls[id] ?? (await this.content.image(id));
+    }
+
+    /** The image others see when they share the page: that of the record, the chosen one or the first of the page. */
+    public async shareImage(): Promise<IImage | undefined> {
+        if (this._record?.image && isPhoto(this._record.image)) return this._record.image;
+        const enabled = this.page.blocks.filter((block) => block.enabled);
+        const candidates = [this.page.image, ...enabled.flatMap((block) => Object.values(block.properties))];
+        for (const id of candidates) {
+            const image = typeof id === 'string' && id ? await this.content.image(id) : undefined;
+            if (image && isPhoto(image)) return image;
+        }
+        return undefined;
     }
 
     private static recordKind(page: IPage): RecordKind | undefined {
@@ -206,4 +239,9 @@ export class WebsiteContext {
     }
 
     // #endregion
+}
+
+/** Other services cannot show drawings. */
+function isPhoto({ src }: IImage): boolean {
+    return /^(?:https:|\/)/u.test(src) && !/\.svg(?:$|\?)/u.test(src);
 }

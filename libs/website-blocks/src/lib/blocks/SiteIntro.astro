@@ -8,6 +8,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'siteIntro'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { site } = context;
 const { kicker, lead, image } = block.properties;
 const phone = context.routes.href('phone', { phone: site.phone, email: '' });
@@ -28,7 +29,7 @@ const picture = site.images?.[0] ?? (await context.image(image));
             <div class="buttons">
                 {context.href('booking') && (
                     <mosaik-button class="button" variant="primary" appearance="solid" href={context.href('booking')}>
-                        <span slot="label">Termin vereinbaren</span>
+                        <span slot="label">{t('Termin vereinbaren')}</span>
                     </mosaik-button>
                 )}
                 {phone && (

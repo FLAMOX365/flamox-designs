@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { blockDefinition, blockDefinitions, type BlockType } from '../blocks/blockDefinitions.js';
 import type { IFieldContext } from '../fields/IFieldContext.js';
+import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
 import { websiteSettingsSchema } from '../theme/IWebsiteSettings.js';
 import type { IBlock, IPage, IWebsite } from './IWebsite.js';
 import { pageDefinitions } from './pageDefinitions.js';
@@ -49,22 +50,24 @@ export class WebsiteFormat {
     // #region Methods
 
     /**
-     * Reads a stored website and fills settings that did not exist yet when it was saved.
+     * Reads a stored website and fills settings and sections that did not exist yet when it was saved. Such a section starts turned off.
      *
      * @throws A ZodError that names every invalid value.
      */
     public parse(value: unknown): IWebsite {
-        return this._schema.parse(value);
+        return this._schema.parse(this.withNewSections(value));
     }
 
     /**
      * Lists what keeps enabled sections from appearing.
      *
+     * @param website - The website to check.
+     * @param references - The records the organization offers. Without them, sections that show every record count as filled.
      * @returns One entry per empty section, for example to warn before publishing.
      */
-    public emptyBlocks(website: IWebsite): { readonly page?: string; readonly block: string; readonly reason: string }[] {
+    public emptyBlocks(website: IWebsite, references?: IWebsiteReferences): { readonly page?: string; readonly block: string; readonly reason: string }[] {
         const inspect = (block: IBlock, page?: string) => {
-            const reason = block.enabled ? this.emptyReason(block, website) : undefined;
+            const reason = block.enabled ? this.emptyReason(block, website, references) : undefined;
             return reason ? [{ page, block: block.id, reason }] : [];
         };
         return [
@@ -74,8 +77,21 @@ export class WebsiteFormat {
     }
 
     /** Explains why a block has nothing to show. */
-    public emptyReason(block: IBlock, website: IFieldContext): string | undefined {
-        return blockDefinition(block.type).emptyReason(block.properties, website);
+    public emptyReason(block: IBlock, website: IFieldContext, references?: IWebsiteReferences): string | undefined {
+        return blockDefinition(block.type).emptyReason(block.properties, website, references);
+    }
+
+    private withNewSections(value: unknown): unknown {
+        const pages = (value as Partial<IWebsite> | null)?.pages;
+        if (!Array.isArray(pages)) return value;
+        const complete = (page: IPage): IPage => {
+            const structure = pageDefinitions.find((definition) => definition.id === page.id)?.blocks;
+            if (!structure || !Array.isArray(page.blocks)) return page;
+            const missing = structure.filter((type) => !page.blocks.some((block) => block.type === type));
+            const added = missing.map((type) => ({ id: `${page.id}-${type}`, type, enabled: false, properties: blockDefinition(type).createProperties() }));
+            return added.length ? { ...page, blocks: [...page.blocks, ...added] } : page;
+        };
+        return { ...(value as IWebsite), pages: (pages as readonly IPage[]).map(complete) };
     }
 
     private createSchema(): z.ZodType<IWebsite> {
@@ -95,6 +111,7 @@ export class WebsiteFormat {
             inMenu: z.boolean(),
             title: z.string().max(70),
             description: z.string().max(160),
+            image: z.string().max(80).optional(),
             blocks: z.array(z.discriminatedUnion('type', [first, ...rest])).max(maximumBlocks),
         });
         return z

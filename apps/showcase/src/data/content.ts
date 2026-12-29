@@ -134,6 +134,12 @@ export const sampleData: IWebsiteData = {
             videoUrl: sampleVideoUrl,
             area: ['Musterstadt', 'Neudorf', 'Altenberg', 'Waldheim'],
             size: '420 m² mit 38 Öfen',
+            latitude: 52.52,
+            longitude: 13.4,
+            closingDays: [
+                { name: 'Betriebsausflug', from: '2030-06-14', to: '2030-06-14' },
+                { name: 'Weihnachten', from: '2030-12-24', to: '2030-12-31' },
+            ],
         },
         {
             id: 'seedorf',
@@ -151,6 +157,8 @@ export const sampleData: IWebsiteData = {
             personId: 'tom',
             area: ['Seedorf', 'Dünen', 'Hafenstadt'],
             size: '260 m² mit 21 Öfen',
+            latitude: 53.55,
+            longitude: 10,
         },
         {
             id: 'bergheim',
@@ -168,6 +176,8 @@ export const sampleData: IWebsiteData = {
             personId: 'mira',
             area: ['Bergheim', 'Tannhof', 'Oberau'],
             size: '180 m² mit 16 Öfen',
+            latitude: 51.31,
+            longitude: 9.49,
         },
     ],
     people: [
@@ -203,6 +213,7 @@ export const sampleData: IWebsiteData = {
             image: starterImage('day'),
             images: [starterImage('evening', 'Das erste Feuer'), starterImage('country-house', 'Blick aus der Küche')],
             productId: 'kubo',
+            siteId: 'musterstadt',
         },
         {
             id: 'loft',
@@ -327,7 +338,6 @@ export const sampleData: IWebsiteData = {
         { name: 'Mitglied im Fachverband', description: 'Seit 2004', icon: 'handshake' },
         { name: 'Ausbildungsbetrieb', description: 'Drei Auszubildende', icon: 'graduationCap' },
     ],
-    map: { url: 'https://www.example.com/', provider: 'einem Kartendienst' },
 };
 
 /** The records a user can choose in the designer. */

@@ -10,6 +10,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'team'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { properties } = block;
 const people = pick(await context.content.people(), properties.picked);
 ---
@@ -38,10 +39,10 @@ const people = pick(await context.content.people(), properties.picked);
                             <h3>{person.name}</h3>
                             <p class="meta">{person.role}</p>
                             <p>{person.description}</p>
-                            {properties.booking && context.href('booking') && (
-                                <mosaik-button class="button is-text" variant="primary" appearance="plain" href={context.href('booking')}>
+                            {properties.booking && (person.bookingUrl ?? context.href('booking')) && (
+                                <mosaik-button class="button is-text" variant="primary" appearance="plain" href={person.bookingUrl ?? context.href('booking')}>
                                     <mosaik-icon class="icon" slot="icon" icon="calendarDay" aria-hidden="true" />
-                                    <span slot="label">Termin vereinbaren</span>
+                                    <span slot="label">{t('Termin vereinbaren')}</span>
                                 </mosaik-button>
                             )}
                         </div>

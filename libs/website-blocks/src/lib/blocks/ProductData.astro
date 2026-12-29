@@ -1,19 +1,28 @@
 ---
+import { ProductConfigurator } from '@flamox365/website-model';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatNumber, productSize } from '../context/formatting.js';
 
 type Props = IBlockProps<'productData'>;
 
 const { block, context } = Astro.props;
-const { product } = context;
+const { t, formatNumber, productPower, productSize } = context.texts;
+const { configuration } = context.product;
+/* The chosen version can be larger or stronger than the product in general. */
+const configurator = configuration && new ProductConfigurator(configuration);
+const selection = configurator?.complete(context.visit.selection);
+const product = { ...context.product, ...(selection && configurator?.technical(selection)) };
 const values: Readonly<Record<string, readonly [name: string, value: string]>> = {
-    power: ['Leistung', product.powerKw === null ? '' : `${formatNumber(product.powerKw)} kW`],
-    efficiency: ['Wirkungsgrad', product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`],
-    size: ['Breite, Höhe, Tiefe', productSize(product)],
-    flue: ['Rauchrohr', product.flue ?? ''],
-    glass: ['Sichtscheibe', product.glass ?? ''],
-    features: ['Ausstattung', product.features.join(', ')],
+    manufacturer: [t('Marke'), [product.manufacturer, product.brand && t('gehört zu {0}', product.brand)].filter(Boolean).join(', ')],
+    series: [t('Baureihe'), product.series ?? ''],
+    power: [t('Leistung'), productPower(product)],
+    efficiency: [t('Wirkungsgrad'), product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`],
+    size: [t('Breite, Höhe, Tiefe'), productSize(product)],
+    weight: [t('Gewicht'), typeof product.weightKg === 'number' ? `${formatNumber(product.weightKg)} kg` : ''],
+    flue: [t('Rauchrohr'), product.flue ?? ''],
+    glass: [t('Sichtscheibe'), product.glass ?? ''],
+    firebox: [t('Feuerraum'), product.firebox ?? ''],
+    features: [t('Ausstattung'), product.features.join(', ')],
 };
 const rows = block.properties.picked.flatMap((id) => (values[id]?.[1] ? [values[id]] : []));
 ---

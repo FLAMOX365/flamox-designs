@@ -9,6 +9,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'categories'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { properties } = block;
 const categories = pick(context.categories, properties.picked);
 const cards = categories.map((category) => ({
@@ -42,7 +43,7 @@ const links = new WebsiteNavigation(context).links(properties.links);
                         <span>
                             <strong>{category.name}</strong>
                             <small>{category.description}</small>
-                            <b class="category-action">Modelle entdecken</b>
+                            <b class="category-action">{t('Modelle entdecken')}</b>
                         </span>
                     </a>
                 ))}

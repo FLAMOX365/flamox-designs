@@ -36,10 +36,12 @@ import Services from './Services.astro';
 import SimilarProducts from './SimilarProducts.astro';
 import SiteArea from './SiteArea.astro';
 import SiteContact from './SiteContact.astro';
+import SiteExhibition from './SiteExhibition.astro';
 import SiteFinder from './SiteFinder.astro';
 import SiteGallery from './SiteGallery.astro';
 import SiteHours from './SiteHours.astro';
 import SiteIntro from './SiteIntro.astro';
+import SiteProjects from './SiteProjects.astro';
 import Sites from './Sites.astro';
 import SitesIntro from './SitesIntro.astro';
 import Team from './Team.astro';
@@ -101,10 +103,12 @@ export const blockComponents = {
     similarProducts: SimilarProducts,
     siteArea: SiteArea,
     siteContact: SiteContact,
+    siteExhibition: SiteExhibition,
     siteFinder: SiteFinder,
     siteGallery: SiteGallery,
     siteHours: SiteHours,
     siteIntro: SiteIntro,
+    siteProjects: SiteProjects,
     sites: Sites,
     sitesIntro: SitesIntro,
     team: Team,

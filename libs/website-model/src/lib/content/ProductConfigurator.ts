@@ -1,7 +1,7 @@
 // #region Imports
 
 import type { IProductChoice, IProductConfiguration, IProductRequirement, IProductSelection } from './IProductConfiguration.js';
-import type { IImage } from './records.js';
+import type { IImage, ITechnicalValues } from './records.js';
 
 // #endregion
 
@@ -37,7 +37,7 @@ export class ProductConfigurator {
      */
     public price(selection: IProductSelection): number | undefined {
         const { base, options, rules, vatRatePercent } = this.configuration;
-        const basePrice = this.basePrice(selection.base);
+        const basePrice = this.version(selection.base)?.price;
         if (basePrice === undefined || !isComplete(base, selection.base) || !isComplete(options, selection.options) || !this.exists(selection))
             return undefined;
         const matching = rules.filter((rule) => applies(rule, selection));
@@ -89,6 +89,11 @@ export class ProductConfigurator {
                 values.filter((value) => values.length > 1 && value.key === selected[key]).map((value) => `${label}: ${value.label}`),
             );
         return [...names(base, selection.base), ...names(options, selection.options)];
+    }
+
+    /** The technical values of the selected version that differ from those of the product. */
+    public technical({ base }: IProductSelection): Partial<ITechnicalValues> {
+        return this.version(base)?.technical ?? {};
     }
 
     /** The image that fits the selection best, or nothing when no image belongs to it. */
@@ -146,13 +151,13 @@ export class ProductConfigurator {
         return undefined;
     }
 
-    private basePrice(selected: IProductSelection['base']): number | undefined {
+    private version(selected: IProductSelection['base']): IProductConfiguration['basePrices'][number] | undefined {
         const matching = this.configuration.basePrices
-            .map(({ matches, price }) => ({ price, conditions: Object.entries(matches) }))
+            .map((entry) => ({ entry, conditions: Object.entries(entry.matches) }))
             .filter(({ conditions }) => conditions.every(([key, value]) => selected[key] === value));
         const precision = Math.max(...matching.map(({ conditions }) => conditions.length));
         const [best, ...others] = matching.filter(({ conditions }) => conditions.length === precision);
-        return others.length ? undefined : best?.price;
+        return others.length ? undefined : best?.entry;
     }
 
     private exists(selection: IProductSelection): boolean {
@@ -171,7 +176,7 @@ export class ProductConfigurator {
  *
  * @internal
  */
-function nameOf(kind: keyof IProductSelection, key: string): string {
+export function nameOf(kind: keyof IProductSelection, key: string): string {
     return `${kind === 'base' ? 'b' : 'o'}-${key}`;
 }
 

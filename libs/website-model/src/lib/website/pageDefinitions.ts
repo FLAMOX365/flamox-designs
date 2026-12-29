@@ -111,7 +111,7 @@ export const pageDefinitions: readonly IPageDefinition[] = Object.freeze([
         inMenu: false,
         record: 'site',
         parent: 'sites',
-        blocks: ['siteIntro', 'siteHours', 'siteContact', 'siteGallery', 'siteArea', 'enquiry'],
+        blocks: ['siteIntro', 'siteHours', 'siteContact', 'siteGallery', 'siteExhibition', 'siteProjects', 'siteArea', 'enquiry'],
     },
     {
         id: 'team',

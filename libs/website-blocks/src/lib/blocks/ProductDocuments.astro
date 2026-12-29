@@ -23,7 +23,7 @@ const { documents } = context.product;
                         <a href={document.url}>
                             <mosaik-icon class="icon" icon="documentArrowDown" aria-hidden="true" />
                             <span>{document.name}</span>
-                            <small>{document.size}</small>
+                            <small>{[document.type, document.size].filter((entry) => entry && entry !== document.name).join(', ')}</small>
                         </a>
                     </li>
                 ))}

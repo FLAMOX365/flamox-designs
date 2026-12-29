@@ -356,13 +356,22 @@
 }
 .product-listing {
     padding-top: 0;
+    clip-path: inset(0 0 -100vh);
 }
-.product-listing::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 410px;
-    background: linear-gradient(120deg, var(--night), color-mix(in oklab, var(--main) 42%, var(--night)));
+/* The dark band ends below the search, however long the text is. Categories reach into it. */
+.listing-search,
+.listing-intro:not(:has(+ .listing-search)) {
+    --band-end: 24px;
+    margin-bottom: 28px;
+    border-image: linear-gradient(90deg, var(--night), color-mix(in oklab, var(--main) 42%, var(--night))) fill 0 / /1000px 50vw var(--band-end);
+}
+:is(.listing-search, .listing-intro):has(+ .listing-categories) {
+    --band-end: 130px;
+    margin-bottom: 0;
+}
+.listing-intro:has(+ .listing-search) {
+    position: relative;
+    z-index: 1;
 }
 .listing-layout {
     position: relative;

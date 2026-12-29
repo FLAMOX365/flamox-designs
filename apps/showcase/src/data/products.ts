@@ -37,7 +37,13 @@ const sources: readonly IProductSource[] = [
         energyLabel: 'A+',
         glass: 'Eine Seite',
         series: 'Alva',
+        brand: 'Nordfeuer-Gruppe',
+        minimumPowerKw: 2.5,
+        maximumPowerKw: 6.5,
+        weightKg: 118,
+        firebox: 'Schamotte',
         features: ['Holzfach', 'Raumluftunabhängig'],
+        usesExteriorAir: true,
         price: 3290,
         priceNote: 'Preis vom Dezember 2026, mit Lieferung bis an die Bordsteinkante',
         siteIds: ['musterstadt', 'seedorf'],
@@ -67,6 +73,7 @@ const sources: readonly IProductSource[] = [
         energyLabel: 'A+',
         glass: 'Eine Seite',
         features: ['Wärmespeicher', 'Holzfach', 'Raumluftunabhängig'],
+        usesExteriorAir: true,
         price: 6840,
         siteIds: ['musterstadt'],
         colors: [
@@ -114,6 +121,7 @@ const sources: readonly IProductSource[] = [
         energyLabel: 'A+',
         glass: 'Eine Seite',
         features: ['Drehbar', 'Wärmespeicher', 'Raumluftunabhängig'],
+        usesExteriorAir: true,
         price: 4980,
         siteIds: ['bergheim'],
         colors: [
@@ -128,6 +136,7 @@ const sources: readonly IProductSource[] = [
         manufacturer: 'Brandvik',
         categoryId: 'pelletofen',
         categoryName: 'Pelletofen',
+        heatsWithPellets: true,
         description: 'Heizt nach Zeitplan und lässt sich mit dem Handy starten.',
         powerKw: 8,
         width: 54,
@@ -138,6 +147,7 @@ const sources: readonly IProductSource[] = [
         energyLabel: 'A++',
         glass: 'Eine Seite',
         features: ['App-Steuerung', 'Raumluftunabhängig'],
+        usesExteriorAir: true,
         price: 5120,
         siteIds: ['musterstadt', 'seedorf'],
         colors: [
@@ -186,6 +196,7 @@ const sources: readonly IProductSource[] = [
         energyLabel: 'A',
         glass: 'Eine Seite',
         features: ['Raumluftunabhängig'],
+        usesExteriorAir: true,
         price: 2190,
         siteIds: ['seedorf'],
         colors: [
@@ -232,6 +243,7 @@ const sources: readonly IProductSource[] = [
         energyLabel: 'A+',
         glass: 'Eine Seite',
         features: ['Raumluftunabhängig', 'Wärmespeicher'],
+        usesExteriorAir: true,
         price: 7980,
         siteIds: ['musterstadt'],
         colors: [
@@ -311,7 +323,7 @@ export const products: readonly IProduct[] = sources.map(({ colors, ...product }
     similarIds: [],
     configuration: configuration({ ...product, colors }),
     documents: [
-        { name: 'Bedienungsanleitung', url: '#bedienungsanleitung', size: 'PDF, 2,4 MB' },
+        { name: 'Bedienungsanleitung', url: '#bedienungsanleitung', size: 'PDF, 2,4 MB', type: 'Bedienungsanleitung' },
         { name: 'Maßzeichnung', url: '#masszeichnung', size: 'PDF, 0,8 MB' },
         { name: 'Leistungserklärung', url: '#leistungserklaerung', size: 'PDF, 0,3 MB' },
     ],

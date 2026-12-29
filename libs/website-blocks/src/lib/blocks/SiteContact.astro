@@ -9,6 +9,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'siteContact'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const person = (await context.content.people()).find((candidate) => candidate.id === context.site.personId);
 ---
 
@@ -26,10 +27,10 @@ const person = (await context.content.people()).find((candidate) => candidate.id
                     <h3>{person.name}</h3>
                     <p class="meta">{person.role}</p>
                     <p>{person.description}</p>
-                    {context.href('booking') && (
-                        <mosaik-button class="button is-text" variant="primary" appearance="plain" href={context.href('booking')}>
+                    {(person.bookingUrl ?? context.href('booking')) && (
+                        <mosaik-button class="button is-text" variant="primary" appearance="plain" href={person.bookingUrl ?? context.href('booking')}>
                             <mosaik-icon class="icon" slot="icon" icon="calendarDay" aria-hidden="true" />
-                            <span slot="label">Termin vereinbaren</span>
+                            <span slot="label">{t('Termin vereinbaren')}</span>
                         </mosaik-button>
                     )}
                 </div>
