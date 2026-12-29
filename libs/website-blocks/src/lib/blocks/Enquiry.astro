@@ -1,5 +1,5 @@
 ---
-import { visitParameters } from '@flamox365/website-model';
+import { ProductConfigurator, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
@@ -22,7 +22,11 @@ const withProduct = current === 'offer' || current === 'availability';
 const products = withProduct ? (await context.content.searchProducts({ text: '', filters: {}, sort: 'name' })).products : [];
 const productOptions = products.map((product) => ({ value: product.id, label: product.name }));
 const siteOptions = context.sites.map((site) => ({ value: site.id, label: site.name }));
-const chosenProduct = products.find((product) => product.id === visit.subject)?.id;
+const chosen = products.find((product) => product.id === visit.subject);
+const chosenProduct = chosen?.id;
+const configurator = chosen?.configuration && Object.keys(visit.selection).length > 0 ? new ProductConfigurator(chosen.configuration) : undefined;
+const selection = configurator?.complete(visit.selection);
+const choice = chosen && selection ? (configurator?.describe(selection) ?? []) : [];
 const here = (parameters: Record<string, string> = {}) => routes.page(page.id, visit.recordId, parameters);
 const privacyHref = context.href('privacy');
 ---
@@ -58,6 +62,14 @@ const privacyHref = context.href('privacy');
                         {Object.entries({ ...routes.parameters, kind: current, page: page.id, record: visit.recordId }).map(([name, value]) => (
                             <input type="hidden" {name} {value} />
                         ))}
+                        {chosen && choice.length > 0 && (
+                            <>
+                                <input type="hidden" name="choice" value={`${chosen.name} – ${choice.join(', ')}`.slice(0, 1000)} />
+                                <p class="meta">
+                                    Deine Auswahl für {chosen.name}: {choice.join(', ')}
+                                </p>
+                            </>
+                        )}
                         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="decoy" />
                         {forms.length > 1 && (
                             <div class="chips" role="group" aria-label="Art der Anfrage">
@@ -72,80 +84,155 @@ const privacyHref = context.href('privacy');
                                 ))}
                             </div>
                         )}
-                        <div class="fields">
-                            {current === 'offer' && (
-                                <>
-                                    <MosaikFormField class="field" label="Welcher Ofen?" name="product">
-                                        <MosaikSelect value={chosenProduct ?? ''}>
-                                            <MosaikSelectItem value="" label="Noch offen" />
-                                            {productOptions.map(({ value, label }) => (
-                                                <MosaikSelectItem {value} {label} />
-                                            ))}
-                                        </MosaikSelect>
+                        {current === 'service' ? (
+                            <>
+                                <noscript>
+                                    <style is:inline>
+                                        .form-step[hidden] {
+                                            display: grid;
+                                        }
+                                        .step-buttons {
+                                            display: none;
+                                        }
+                                    </style>
+                                </noscript>
+                                <fieldset class="form-step">
+                                    <legend>Schritt 1 von 3: Dein Ofen</legend>
+                                    <div class="fields">
+                                        <MosaikFormField class="field" label="Worum geht es?" name="topic">
+                                            <MosaikSelect value="maintenance">
+                                                <MosaikSelectItem value="maintenance" label="Wartung" />
+                                                <MosaikSelectItem value="part" label="Ersatzteil" />
+                                                <MosaikSelectItem value="fault" label="Störung" />
+                                            </MosaikSelect>
+                                        </MosaikFormField>
+                                        <MosaikFormField class="field" label="Modell deines Ofens" name="model">
+                                            <MosaikTextbox type="text" autocomplete value="" maxlength={200} />
+                                        </MosaikFormField>
+                                    </div>
+                                    <div class="buttons step-buttons">
+                                        <MosaikButton class="button" variant="primary" appearance="solid" type="button" data-step="1">
+                                            <span slot="label">Weiter</span>
+                                        </MosaikButton>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="form-step" hidden>
+                                    <legend>Schritt 2 von 3: Dein Anliegen</legend>
+                                    <MosaikFormField class="field" label="Was ist passiert?" name="message" required>
+                                        <MosaikTextbox type="text" multiline multilineRows={4} autocomplete required value="" maxlength={5000} />
                                     </MosaikFormField>
-                                    <MosaikFormField class="field" label="Postleitzahl" name="postcode">
-                                        <MosaikTextbox type="text" autocomplete value="" maxlength={10} />
+                                    <div class="buttons step-buttons">
+                                        <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button" data-step="-1">
+                                            <span slot="label">Zurück</span>
+                                        </MosaikButton>
+                                        <MosaikButton class="button" variant="primary" appearance="solid" type="button" data-step="1">
+                                            <span slot="label">Weiter</span>
+                                        </MosaikButton>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="form-step" hidden>
+                                    <legend>Schritt 3 von 3: So erreichen wir dich</legend>
+                                    <div class="fields">
+                                        <MosaikFormField class="field" label="Dein Name" name="name" required>
+                                            <MosaikTextbox type="text" autocomplete required value="" maxlength={200} />
+                                        </MosaikFormField>
+                                        <MosaikFormField class="field" label="E-Mail" name="email" required>
+                                            <MosaikTextbox type="email" autocomplete keyboard="email" required value="" maxlength={200} />
+                                        </MosaikFormField>
+                                    </div>
+                                    <MosaikFormField class="agreement" name="agreement" required>
+                                        <MosaikCheckbox required>
+                                            <span slot="label">
+                                                Ihr dürft meine Angaben nutzen, um mir zu antworten.
+                                                {privacyHref && (
+                                                    <>
+                                                        {' '}
+                                                        Mehr dazu im <a href={privacyHref}>Datenschutz</a>.
+                                                    </>
+                                                )}
+                                            </span>
+                                        </MosaikCheckbox>
                                     </MosaikFormField>
-                                </>
-                            )}
-                            {current === 'availability' && (
-                                <>
-                                    <MosaikFormField class="field" label="Welcher Ofen?" name="product">
-                                        <MosaikSelect value={chosenProduct ?? productOptions[0]?.value ?? ''}>
-                                            {productOptions.map(({ value, label }) => (
-                                                <MosaikSelectItem {value} {label} />
-                                            ))}
-                                        </MosaikSelect>
-                                    </MosaikFormField>
-                                    <MosaikFormField class="field" label="An welchem Standort?" name="site">
-                                        <MosaikSelect value={siteOptions[0]?.value ?? ''}>
-                                            {siteOptions.map(({ value, label }) => (
-                                                <MosaikSelectItem {value} {label} />
-                                            ))}
-                                        </MosaikSelect>
-                                    </MosaikFormField>
-                                </>
-                            )}
-                            {current === 'service' && (
-                                <>
-                                    <MosaikFormField class="field" label="Worum geht es?" name="topic">
-                                        <MosaikSelect value="maintenance">
-                                            <MosaikSelectItem value="maintenance" label="Wartung" />
-                                            <MosaikSelectItem value="part" label="Ersatzteil" />
-                                            <MosaikSelectItem value="fault" label="Störung" />
-                                        </MosaikSelect>
-                                    </MosaikFormField>
-                                    <MosaikFormField class="field" label="Modell deines Ofens" name="model">
-                                        <MosaikTextbox type="text" autocomplete value="" maxlength={200} />
-                                    </MosaikFormField>
-                                </>
-                            )}
-                            <MosaikFormField class="field" label="Dein Name" name="name" required>
-                                <MosaikTextbox type="text" autocomplete required value="" maxlength={200} />
-                            </MosaikFormField>
-                            <MosaikFormField class="field" label="E-Mail" name="email" required>
-                                <MosaikTextbox type="email" autocomplete keyboard="email" required value="" maxlength={200} />
-                            </MosaikFormField>
-                        </div>
-                        <MosaikFormField class="field" label={current === 'service' ? 'Was ist passiert?' : 'Deine Nachricht'} name="message" required>
-                            <MosaikTextbox type="text" multiline multilineRows={4} autocomplete required value="" maxlength={5000} />
-                        </MosaikFormField>
-                        <MosaikFormField class="agreement" name="agreement" required>
-                            <MosaikCheckbox required>
-                                <span slot="label">
-                                    Ihr dürft meine Angaben nutzen, um mir zu antworten.
-                                    {privacyHref && (
+                                    <div class="buttons">
+                                        <MosaikButton
+                                            class="button is-outlined step-buttons"
+                                            variant="primary"
+                                            appearance="outline"
+                                            type="button"
+                                            data-step="-1"
+                                        >
+                                            <span slot="label">Zurück</span>
+                                        </MosaikButton>
+                                        <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
+                                            <span slot="label">Anfrage senden</span>
+                                        </MosaikButton>
+                                    </div>
+                                </fieldset>
+                            </>
+                        ) : (
+                            <>
+                                <div class="fields">
+                                    {current === 'offer' && (
                                         <>
-                                            {' '}
-                                            Mehr dazu im <a href={privacyHref}>Datenschutz</a>.
+                                            <MosaikFormField class="field" label="Welcher Ofen?" name="product">
+                                                <MosaikSelect value={chosenProduct ?? ''}>
+                                                    <MosaikSelectItem value="" label="Noch offen" />
+                                                    {productOptions.map(({ value, label }) => (
+                                                        <MosaikSelectItem {value} {label} />
+                                                    ))}
+                                                </MosaikSelect>
+                                            </MosaikFormField>
+                                            <MosaikFormField class="field" label="Postleitzahl" name="postcode">
+                                                <MosaikTextbox type="text" autocomplete value="" maxlength={10} />
+                                            </MosaikFormField>
                                         </>
                                     )}
-                                </span>
-                            </MosaikCheckbox>
-                        </MosaikFormField>
-                        <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
-                            <span slot="label">Anfrage senden</span>
-                        </MosaikButton>
+                                    {current === 'availability' && (
+                                        <>
+                                            <MosaikFormField class="field" label="Welcher Ofen?" name="product">
+                                                <MosaikSelect value={chosenProduct ?? productOptions[0]?.value ?? ''}>
+                                                    {productOptions.map(({ value, label }) => (
+                                                        <MosaikSelectItem {value} {label} />
+                                                    ))}
+                                                </MosaikSelect>
+                                            </MosaikFormField>
+                                            <MosaikFormField class="field" label="An welchem Standort?" name="site">
+                                                <MosaikSelect value={siteOptions[0]?.value ?? ''}>
+                                                    {siteOptions.map(({ value, label }) => (
+                                                        <MosaikSelectItem {value} {label} />
+                                                    ))}
+                                                </MosaikSelect>
+                                            </MosaikFormField>
+                                        </>
+                                    )}
+                                    <MosaikFormField class="field" label="Dein Name" name="name" required>
+                                        <MosaikTextbox type="text" autocomplete required value="" maxlength={200} />
+                                    </MosaikFormField>
+                                    <MosaikFormField class="field" label="E-Mail" name="email" required>
+                                        <MosaikTextbox type="email" autocomplete keyboard="email" required value="" maxlength={200} />
+                                    </MosaikFormField>
+                                </div>
+                                <MosaikFormField class="field" label="Deine Nachricht" name="message" required>
+                                    <MosaikTextbox type="text" multiline multilineRows={4} autocomplete required value="" maxlength={5000} />
+                                </MosaikFormField>
+                                <MosaikFormField class="agreement" name="agreement" required>
+                                    <MosaikCheckbox required>
+                                        <span slot="label">
+                                            Ihr dürft meine Angaben nutzen, um mir zu antworten.
+                                            {privacyHref && (
+                                                <>
+                                                    {' '}
+                                                    Mehr dazu im <a href={privacyHref}>Datenschutz</a>.
+                                                </>
+                                            )}
+                                        </span>
+                                    </MosaikCheckbox>
+                                </MosaikFormField>
+                                <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
+                                    <span slot="label">Anfrage senden</span>
+                                </MosaikButton>
+                            </>
+                        )}
                     </>
                 )}
             </form>
@@ -154,4 +241,40 @@ const privacyHref = context.href('privacy');
 )}
 <script>
     import '../browser/FormFields.js';
+    import type { FormFieldElement } from '@pixel-brewery/mosaik-elements-foundation/components/forms';
+
+    /** Shows another step. Going on is only possible with a complete step. */
+    function move(form: HTMLFormElement, direction: number): void {
+        const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.form-step')];
+        const index = steps.findIndex((step) => !step.hidden);
+        const [current, next] = [steps[index], steps[index + direction]];
+        if (!current || !next) return;
+        const invalid = [...current.querySelectorAll<FormFieldElement>('mosaik-form-field')].filter((field) => !field.reportValidity());
+        const [first] = direction > 0 ? invalid : [];
+        const target = first?.firstElementChild ?? next.querySelector('mosaik-form-field')?.firstElementChild;
+        if (!first) {
+            current.hidden = true;
+            next.hidden = false;
+        }
+        if (target instanceof HTMLElement) target.focus();
+    }
+
+    document.addEventListener('click', ({ target }) => {
+        const button = target instanceof Element ? target.closest<HTMLElement>('[data-step]') : null;
+        const form = button?.closest('form');
+        if (button && form) move(form, Number(button.dataset['step']));
+    });
+    /* The enter key sends a form. Before the last step it leads to the next one. */
+    document.addEventListener(
+        'submit',
+        (event) => {
+            const form = event.target;
+            const last = form instanceof HTMLFormElement ? [...form.querySelectorAll<HTMLElement>('.form-step')].at(-1) : undefined;
+            if (!(form instanceof HTMLFormElement) || !last?.hidden) return;
+            event.preventDefault();
+            event.stopPropagation();
+            move(form, 1);
+        },
+        true,
+    );
 </script>

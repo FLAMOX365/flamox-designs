@@ -36,8 +36,9 @@ export const tone = () =>
 export const count = <TValue extends string>(value: NoInfer<TValue>, ...values: TValue[]) =>
     new ChoiceField({ label: 'Anzahl', options: values.map((entry) => ({ value: entry, label: entry })), value });
 
-export const questions = (value: { question: string; answer: string }[]) =>
+export const questions = (value: { question: string; answer: string }[], optional = false) =>
     new CollectionField({
+        optional,
         label: 'Fragen',
         addLabel: 'Frage hinzufügen',
         limit: 20,

@@ -1,39 +1,42 @@
 ---
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
+import { formatNumber, productSize } from '../context/formatting.js';
 
 type Props = IBlockProps<'productData'>;
 
 const { block, context } = Astro.props;
 const { product } = context;
 const values: Readonly<Record<string, readonly [name: string, value: string]>> = {
-    power: ['Leistung', `${product.powerKw} kW`],
-    efficiency: ['Wirkungsgrad', `${product.efficiency} %`],
-    size: ['Breite, Höhe, Tiefe', `${product.width} × ${product.height} × ${product.depth} cm`],
-    flue: ['Rauchrohr', product.flue],
-    glass: ['Sichtscheibe', product.glass],
+    power: ['Leistung', product.powerKw === null ? '' : `${formatNumber(product.powerKw)} kW`],
+    efficiency: ['Wirkungsgrad', product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`],
+    size: ['Breite, Höhe, Tiefe', productSize(product)],
+    flue: ['Rauchrohr', product.flue ?? ''],
+    glass: ['Sichtscheibe', product.glass ?? ''],
     features: ['Ausstattung', product.features.join(', ')],
 };
 const rows = block.properties.picked.flatMap((id) => (values[id]?.[1] ? [values[id]] : []));
 ---
 
-<section class:list={['block block-product-data is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
-    <div class="container">
-        {block.properties.title && (
-            <header class="section-head">
-                <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
-            </header>
-        )}
-        <dl class="data-list">
-            {rows.map(([name, value]) => (
-                <div>
-                    <dt>{name}</dt>
-                    <dd>{value}</dd>
-                </div>
-            ))}
-        </dl>
-    </div>
-</section>
+{rows.length > 0 && (
+    <section class:list={['block block-product-data is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+        <div class="container">
+            {block.properties.title && (
+                <header class="section-head">
+                    <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
+                </header>
+            )}
+            <dl class="data-list">
+                {rows.map(([name, value]) => (
+                    <div>
+                        <dt>{name}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </div>
+    </section>
+)}
 <script>
     import '../browser/VisitorLists.js';
 </script>

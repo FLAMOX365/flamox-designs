@@ -3,6 +3,7 @@
 import type { IProductSearch, IProductSearchResult } from './IProductSearch.js';
 import type { IWebsiteContent } from './IWebsiteContent.js';
 import type { IWebsiteData } from './IWebsiteData.js';
+import { postcodeDistance } from './postcodeRegions.js';
 import { ProductCatalog } from './ProductCatalog.js';
 import type { IAward, ICategory, ICompany, IImage, IPerson, IPost, IProduct, IProject, IReviews, IService, ISite, ISiteMap } from './records.js';
 
@@ -80,11 +81,15 @@ export class StaticWebsiteContent implements IWebsiteContent {
         return this._data.sites;
     }
 
-    /** @remarks Compares postcodes as numbers. That is only a rough estimate; a real implementation should use distances. */
+    /** @remarks Estimates the distance as the crow flies from the German postcode regions. */
     public async nearestSite(postcode: string): Promise<ISite | undefined> {
         if (!/^\d{5}$/u.test(postcode)) return undefined;
-        const distance = (site: ISite) => Math.abs(Number(site.postcode) - Number(postcode));
-        return [...this._data.sites].sort((left, right) => distance(left) - distance(right))[0];
+        return this._data.sites
+            .flatMap((site) => {
+                const distance = postcodeDistance(postcode, /\b\d{5}\b/u.exec(site.postcode)?.[0] ?? '');
+                return distance === undefined ? [] : [{ site, distance }];
+            })
+            .sort((left, right) => left.distance - right.distance)[0]?.site;
     }
 
     public async siteMap(): Promise<ISiteMap | undefined> {

@@ -50,9 +50,15 @@ if (!context) return new Response(null, { status: 404 });
 
 Load each page once: requests of several blocks for the same data are worth a small cache per request.
 
+## Configurable products
+
+A product with a `configuration` lets visitors choose its values. The address carries the choice of the visitor and the server calculates the price, so a choice can be shared, remembered and sent with an enquiry. `ProductConfigurator` uses only the published choices, net list prices and rules. It never offers a combination that cannot be built: it changes the other values and tells the visitor about it.
+
+Technical values that you do not know are `null`. Blocks leave them out.
+
 ## Enquiries
 
-Forms send a normal `POST` request to `enquiryUrl`. The fields `kind`, `page` and `record` tell where the enquiry comes from. Check every value again, limit the number of requests, and lead the visitor back with status 303:
+Forms send a normal `POST` request to `enquiryUrl`. The fields `kind`, `page` and `record` tell where the enquiry comes from, `choice` describes the configuration of the product in words. Check every value again, limit the number of requests, and lead the visitor back with status 303:
 
 ```ts
 routes.page(page, record, { [visitParameters.form]: kind, [visitParameters.sent]: '1' });

@@ -1186,6 +1186,12 @@ summary::-webkit-details-marker {
 .questions mosaik-disclosure::part(caret) {
     color: var(--text-muted);
 }
+.product-advice {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 24px;
+    max-width: 70ch;
+}
 .questions .answer {
     padding: 0 44px 20px 0;
     max-width: 70ch;
@@ -1658,6 +1664,10 @@ tbody th {
 .product-options h2 {
     font-size: 21px;
 }
+.choice-note {
+    color: var(--text-muted);
+    font-size: 15px;
+}
 .product-options legend {
     color: var(--text-muted);
     margin-bottom: 6px;
@@ -1676,6 +1686,9 @@ tbody th {
     border: 1px solid var(--border);
     border-radius: 99px;
     cursor: pointer;
+}
+.swatch.is-text {
+    padding-left: 16px;
 }
 .swatch input {
     position: absolute;
@@ -2401,5 +2414,35 @@ body > main {
     }
     .header-tools:has(.phone-link) {
         gap: 6px;
+    }
+}
+.block-site-gallery .gallery + .video {
+    margin-top: 24px;
+}
+.form-step {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.form-step[hidden] {
+    display: none;
+}
+.form-step legend {
+    padding: 0 0 22px;
+    font-weight: 600;
+}
+@media print {
+    body > :not(main),
+    main > :not(.product-overview, .page-flow),
+    .page-flow > :not(.block-product-data),
+    .product-overview .buttons,
+    .form-step .step-buttons {
+        display: none !important;
+    }
+    .product-overview .product-layout {
+        grid-template-columns: 1fr 1fr;
     }
 }

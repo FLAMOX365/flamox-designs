@@ -115,7 +115,8 @@ export class WebsiteContext {
 
     /** The description for search engines. */
     public get description(): string {
-        return (this._record && 'description' in this._record ? this._record.description : this.page.description).slice(0, 160);
+        const own = this._record && 'description' in this._record ? this._record.description : undefined;
+        return (own || this.page.description).slice(0, 160);
     }
 
     /** The product of a product page. */

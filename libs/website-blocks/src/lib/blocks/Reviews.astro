@@ -62,7 +62,14 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                                 <span>
                                     {properties.source && review.source && (
                                         <>
-                                            <u>{review.source}</u> ·{' '}
+                                            {review.url?.startsWith('https://') ? (
+                                                <a href={review.url} target="_blank" rel="noopener nofollow">
+                                                    {review.source}
+                                                </a>
+                                            ) : (
+                                                <u>{review.source}</u>
+                                            )}{' '}
+                                            ·{' '}
                                         </>
                                     )}
                                     {review.date}

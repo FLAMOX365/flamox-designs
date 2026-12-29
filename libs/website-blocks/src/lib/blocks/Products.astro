@@ -1,4 +1,5 @@
 ---
+import { visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikCarousel, MosaikCarouselItem } from '@pixel-brewery/mosaik-elements-astro/components/carousel';
 import '@pixel-brewery/mosaik-elements-foundation/components/badge';
@@ -7,20 +8,34 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { formatPrice } from '../context/formatting.js';
+import { formatNumber, productPrice } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'products'>;
 
 const { block, context } = Astro.props;
 const { properties } = block;
-const products =
-    properties.source === 'new' ? await context.content.newestProducts(Number(properties.count)) : await context.content.products(properties.picked);
-const slides = context.settings.design === 'stage' || context.settings.design === 'focus';
+const { source } = properties;
+/* All products of a group: the list filters brands by name, not by identifier. */
+const isGroup = source === 'category' || source === 'manufacturer' || source === 'series';
+const values = isGroup ? properties[source] : [];
+const names = source === 'manufacturer' ? (await context.content.manufacturers()).filter(({ id }) => values.includes(id)).map(({ name }) => name) : values;
+const group = isGroup && names.length > 0 ? await context.content.searchProducts({ text: '', filters: { [source]: names }, sort: 'new' }) : undefined;
+const products = isGroup
+    ? (group?.products.slice(0, 24) ?? [])
+    : source === 'new'
+      ? await context.content.newestProducts(Number(properties.count))
+      : await context.content.products(properties.picked);
+const slides = !isGroup && (context.settings.design === 'stage' || context.settings.design === 'focus');
 /* Two designs show a carousel, all others a grid. */
 const List = slides ? MosaikCarousel : 'div';
 const Item = slides ? MosaikCarouselItem : Fragment;
-const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+/* The button of a group leads to the same products in the list, where visitors can search and filter. */
+const target =
+    isGroup && properties.actionTarget === 'products'
+        ? context.routes.page('products', '', { [visitParameters[source]]: names })
+        : context.href(properties.actionTarget);
+const actionHref = properties.actionLabel && target;
 ---
 
 {products.length > 0 && (
@@ -84,22 +99,26 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                                     </p>
                                 </div>
                                 <ul class="facts">
-                                    <li>
-                                        <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
-                                        {product.powerKw} kW
-                                    </li>
-                                    <li>
-                                        <mosaik-icon class="icon" icon="rulerPen" aria-hidden="true" />
-                                        {product.width} × {product.height} cm
-                                    </li>
+                                    {product.powerKw !== null && (
+                                        <li>
+                                            <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
+                                            {formatNumber(product.powerKw)} kW
+                                        </li>
+                                    )}
+                                    {product.width !== null && product.height !== null && (
+                                        <li>
+                                            <mosaik-icon class="icon" icon="rulerPen" aria-hidden="true" />
+                                            {formatNumber(product.width)} × {formatNumber(product.height)} cm
+                                        </li>
+                                    )}
                                 </ul>
                                 <div class="product-card-footer">
-                                    {context.settings.prices && (
-                                        <p class="price">{product.price === null ? 'Preis auf Anfrage' : formatPrice(product.price)}</p>
+                                    {context.settings.prices && <p class="price">{productPrice(product)}</p>}
+                                    {product.energyLabel && (
+                                        <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
+                                            {product.energyLabel}
+                                        </span>
                                     )}
-                                    <span class="energy-class" title={`Energieeffizienzklasse ${product.energyLabel}`}>
-                                        {product.energyLabel}
-                                    </span>
                                 </div>
                             </div>
                         </mosaik-card>

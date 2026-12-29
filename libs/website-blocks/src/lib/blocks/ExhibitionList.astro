@@ -14,13 +14,21 @@ const products = await context.content.exhibitedProducts(properties.picked);
 const bySite = properties.group === 'site';
 const groups = (
     bySite
-        ? sites.map((site) => ({ title: site.name, lead: site.size, items: products.filter((product) => product.siteIds.includes(site.id)) }))
+        ? sites.map((site) => ({
+              siteId: site.id,
+              title: site.name,
+              lead: site.size,
+              items: products.filter((product) => product.siteIds.includes(site.id)),
+          }))
         : context.categories.map((category) => ({
+              siteId: undefined,
               title: category.name,
               lead: category.description,
               items: products.filter((product) => product.categoryId === category.id),
           }))
 ).filter((group) => group.items.length > 0);
+/* Sorted by type, a product can stand at several sites in different versions. */
+const versionAt = ({ exhibits }: (typeof products)[number], siteId?: string) => exhibits?.find((exhibit) => exhibit.siteId === siteId)?.version;
 const siteNames = (ids: readonly string[]) =>
     sites
         .filter((site) => ids.includes(site.id))
@@ -31,7 +39,7 @@ const siteNames = (ids: readonly string[]) =>
 {groups.length > 0 && (
     <section class:list={['block block-exhibition-list', toneClass(block, context)]} {...blockMarkers(block, context)}>
         <div class="container">
-            {groups.map(({ title, lead, items }) => (
+            {groups.map(({ siteId, title, lead, items }) => (
                 <div class="group">
                     {(title || lead) && (
                         <header class="section-head">
@@ -54,6 +62,7 @@ const siteNames = (ids: readonly string[]) =>
                                         </h3>
                                         <p class="meta">{bySite ? `${product.manufacturer}, ${product.categoryName}` : siteNames(product.siteIds)}</p>
                                     </div>
+                                    {versionAt(product, siteId) && <p class="meta">Ausgestellt: {versionAt(product, siteId)}</p>}
                                     {properties.until && product.exhibitedUntil && (
                                         <p class="exhibited-until">
                                             <mosaik-icon class="icon" icon="calendarDay" aria-hidden="true" />

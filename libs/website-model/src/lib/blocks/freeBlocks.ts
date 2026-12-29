@@ -132,7 +132,7 @@ export const freeBlocks = {
     }),
     products: new BlockDefinition({
         name: 'Öfen',
-        description: 'Ausgewählte oder neue Artikel aus deinem Katalog.',
+        description: 'Artikel aus deinem Katalog: ausgewählte, neue oder alle einer Bauart, Marke oder Baureihe.',
         icon: 'flame',
         placement: 'free',
         fields: {
@@ -144,10 +144,16 @@ export const freeBlocks = {
                 options: [
                     { value: 'picked', label: 'Selbst auswählen' },
                     { value: 'new', label: 'Die neuesten' },
+                    { value: 'category', label: 'Alle einer Bauart' },
+                    { value: 'manufacturer', label: 'Alle einer Marke' },
+                    { value: 'series', label: 'Alle einer Baureihe' },
                 ],
                 value: 'picked',
             }),
             picked: new ReferenceField({ label: 'Auswahl', source: 'products', initial: 6, requires: { property: 'source', equals: 'picked' } }),
+            category: new ReferenceField({ label: 'Bauart', source: 'categories', initial: 1, requires: { property: 'source', equals: 'category' } }),
+            manufacturer: new ReferenceField({ label: 'Marke', source: 'manufacturers', initial: 1, requires: { property: 'source', equals: 'manufacturer' } }),
+            series: new ReferenceField({ label: 'Baureihe', source: 'series', initial: 1, requires: { property: 'source', equals: 'series' } }),
             count: new ChoiceField({
                 label: 'Anzahl',
                 options: [

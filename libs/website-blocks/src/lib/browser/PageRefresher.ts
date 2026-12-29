@@ -127,7 +127,7 @@ export class PageRefresher {
         if (element.id) return `#${CSS.escape(element.id)}`;
         const name = element.closest('mosaik-form-field')?.getAttribute('name');
         if (!name) return undefined;
-        const value = element.localName === 'mosaik-checkbox' ? `[value="${CSS.escape(element.getAttribute('value') ?? '')}"]` : '';
+        const value = ['mosaik-checkbox', 'mosaik-radio'].includes(element.localName) ? `[value="${CSS.escape(element.getAttribute('value') ?? '')}"]` : '';
         return `mosaik-form-field[name="${CSS.escape(name)}"] ${element.localName}${value}`;
     }
 

@@ -1,8 +1,9 @@
 ---
-import { visitParameters } from '@flamox365/website-model';
+import { ProductConfigurator, selectionValues, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
-import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
+import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
 import { MosaikRadio, MosaikRadioGroup } from '@pixel-brewery/mosaik-elements-astro/components/radio';
+import { MosaikSelect, MosaikSelectItem } from '@pixel-brewery/mosaik-elements-astro/components/select';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
@@ -11,28 +12,55 @@ import { formatPrice } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 import { findBlock } from './findBlock.js';
 
-/** Images, price and configuration of a product. The sum updates in the browser. */
+/** Images, price and configuration of a product. The address carries the choice, so the server calculates every price and a choice can be shared. */
 interface Props {
     readonly context: WebsiteContext;
 }
 
 const { context } = Astro.props;
-const { page, product, settings, routes } = context;
+const { page, product, settings, routes, visit } = context;
 const media = findBlock(page, 'productMedia');
 const price = findBlock(page, 'productPrice');
 const options = findBlock(page, 'productOptions');
-const showsPrice = settings.prices && product.price !== null;
-const hasOptions = product.colors.length > 0 || product.extras.length > 0;
-const enquiryHref = routes.page('contact', '', { [visitParameters.form]: 'offer', [visitParameters.subject]: product.id });
-const isColor = (value: string) => /^#[0-9a-f]{6}$/iu.test(value);
+const configuration = product.configuration;
+const configurator = configuration && new ProductConfigurator(configuration);
+const wish = visit.selection;
+const selection = configurator?.complete(wish);
+const values = selection ? selectionValues(selection) : {};
+const maximumButtons = 6;
+const vat = 1 + (configuration?.vatRatePercent ?? 0) / 100;
+/* A rule can replace all surcharges. A single surcharge would then be misleading. */
+const showsSurcharges = settings.prices && product.price !== null && !configuration?.rules.some(({ surcharge }) => surcharge !== null);
+const choices = selection
+    ? (['base', 'options'] as const).flatMap((kind) =>
+          (configuration?.[kind] ?? []).flatMap((choice) => {
+              const [name] = Object.keys(selectionValues({ base: {}, options: {}, [kind]: { [choice.key]: '' } }));
+              return name && choice.values.length > 1 ? [{ ...choice, name }] : [];
+          }),
+      )
+    : [];
+const changed = choices.filter(({ name, values: known }) => known.some(({ key }) => key === wish[name]) && wish[name] !== values[name]);
+const total = product.price === null ? null : ((selection && configurator?.price(selection)) ?? product.price);
+const image = (selection && configurator?.image(selection)) ?? product.image;
+const optionText = ({ label, surcharge }: { label: string; surcharge: number }) =>
+    showsSurcharges && surcharge > 0 ? `${label} (+ ${formatPrice(Math.round(surcharge * vat * 100) / 100)})` : label;
+const enquiryHref = routes.page('contact', '', { [visitParameters.form]: 'offer', [visitParameters.subject]: product.id, ...(choices.length > 0 && values) });
+/* The booking page takes the product and the choice over as the message. */
+const booking = context.href('booking');
+const chosen = selection && choices.length > 0 ? (configurator?.describe(selection) ?? []) : [];
+const wishText = [`${product.manufacturer} ${product.name}`, ...chosen].join(', ').slice(0, 500);
+const bookingHref =
+    booking && URL.canParse(booking) ? `${booking}${booking.includes('?') ? '&' : '?'}${new URLSearchParams({ message: wishText })}` : undefined;
+const address = routes.page(page.id, visit.recordId);
+const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
 ---
 
 <section class="block product-overview">
-    <div class="container product-layout" data-price={showsPrice ? product.price : undefined}>
+    <div class="container product-layout">
         {media && (
             <div class="product-media" {...blockMarkers(media, context)}>
                 <div class="picture product-image">
-                    <img {...imageAttributes(product.image, { eager: true })} />
+                    <img {...imageAttributes(image, { eager: true })} />
                 </div>
                 {media.properties.room && product.roomImage && (
                     <div class="picture product-room">
@@ -54,9 +82,9 @@ const isColor = (value: string) => /^#[0-9a-f]{6}$/iu.test(value);
                     {settings.prices && (
                         <>
                             <p class="total-price" aria-live="polite">
-                                {product.price === null ? 'Preis auf Anfrage' : formatPrice(product.price)}
+                                {total === null ? 'Preis auf Anfrage' : formatPrice(total)}
                             </p>
-                            <p class="meta">{price.properties.note}</p>
+                            <p class="meta">{product.priceNote || price.properties.note}</p>
                         </>
                     )}
                     <div class="buttons">
@@ -70,6 +98,7 @@ const isColor = (value: string) => /^#[0-9a-f]{6}$/iu.test(value);
                                 data-list="wishlist"
                                 data-product={product.id}
                                 data-name={product.name}
+                                data-selection={choices.length > 0 ? new URLSearchParams(values).toString() : undefined}
                                 class="button is-outlined"
                                 variant="primary"
                                 appearance="outline"
@@ -80,73 +109,100 @@ const isColor = (value: string) => /^#[0-9a-f]{6}$/iu.test(value);
                                 <span slot="label">Merken</span>
                             </MosaikButton>
                         )}
+                        {bookingHref && (
+                            <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={bookingHref}>
+                                <span slot="label">Termin buchen</span>
+                            </mosaik-button>
+                        )}
+                        <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button" data-print>
+                            <span slot="label">Drucken oder als PDF sichern</span>
+                        </MosaikButton>
                     </div>
                 </div>
             )}
-            {options && hasOptions && (
-                <div class="product-options" {...blockMarkers(options, context)}>
+            {options && choices.length > 0 && (
+                <form class="product-options" method="get" action={address?.split('?')[0]} {...blockMarkers(options, context)}>
+                    {Object.entries(routes.parameters).map(([name, value]) => (
+                        <input type="hidden" {name} {value} />
+                    ))}
                     <h2>{options.properties.title}</h2>
-                    {product.colors.length > 0 && (
-                        <fieldset>
-                            <legend>Farbe</legend>
-                            <MosaikRadioGroup class="swatches" aria-label="Farbe" value={product.colors[0]?.name}>
-                                {product.colors.map((color) => (
-                                    <MosaikRadio class="swatch" value={color.name} label={color.name} data-image={color.image.src} data-alt={color.image.alt}>
-                                        <i slot="checkmark" style={isColor(color.value) ? `background:${color.value}` : undefined} />
-                                    </MosaikRadio>
-                                ))}
-                            </MosaikRadioGroup>
-                        </fieldset>
+                    {changed.length > 0 && (
+                        <p class="choice-note" role="status">
+                            Diese Kombination gibt es nicht. Wir haben für dich angepasst: {changed.map(({ label }) => label).join(', ')}.
+                        </p>
                     )}
-                    {product.extras.length > 0 && (
-                        <fieldset>
-                            <legend>Ausstattung</legend>
-                            {product.extras.map((extra) => (
-                                <div class="extra">
-                                    <MosaikCheckbox
-                                        class="check"
-                                        value={extra.name}
-                                        label={extra.name}
-                                        data-price={settings.prices ? extra.price : undefined}
-                                    />
-                                    {settings.prices && <small>{formatPrice(extra.price)}</small>}
-                                </div>
-                            ))}
-                        </fieldset>
-                    )}
-                </div>
+                    {choices.map((choice) => (
+                        <MosaikFormField class="field" label={choice.label} name={choice.name}>
+                            {choice.values.length <= maximumButtons ? (
+                                <MosaikRadioGroup class="swatches" aria-label={choice.label} value={values[choice.name]}>
+                                    {choice.values.map((value) => (
+                                        <MosaikRadio class:list={['swatch', !isColor(value.color) && 'is-text']} value={value.key} label={optionText(value)}>
+                                            {isColor(value.color) && <i slot="checkmark" style={`background:${value.color}`} />}
+                                        </MosaikRadio>
+                                    ))}
+                                </MosaikRadioGroup>
+                            ) : (
+                                <MosaikSelect value={values[choice.name]}>
+                                    {choice.values.map((value) => (
+                                        <MosaikSelectItem value={value.key} label={optionText(value)} />
+                                    ))}
+                                </MosaikSelect>
+                            )}
+                        </MosaikFormField>
+                    ))}
+                </form>
             )}
         </div>
     </div>
 </section>
 <script>
+    import '../browser/FormFields.js';
     import '../browser/VisitorLists.js';
-    import type { CheckboxElement } from '@pixel-brewery/mosaik-elements-foundation/components/check-box';
-    import { formatPrice } from '../context/formatting.js';
+    import type { FormFieldElement } from '@pixel-brewery/mosaik-elements-foundation/components/forms';
+    import { PageRefresher } from '../browser/PageRefresher.js';
 
-    function showColor(layout: HTMLElement, { dataset }: HTMLElement): void {
-        const image = layout.querySelector<HTMLImageElement>('.product-image img');
-        if (!image || !dataset['image']) return;
-        image.removeAttribute('srcset');
-        image.src = dataset['image'];
-        image.alt = dataset['alt'] ?? '';
+    /** The values that the shown price belongs to. It is empty until the fields are ready. */
+    let applied = '';
+    const find = () => document.querySelector<HTMLFormElement>('form.product-options');
+    const read = (form: HTMLFormElement) =>
+        [...form.querySelectorAll<FormFieldElement>('mosaik-form-field')].map(
+            (field) => [field.name ?? '', String((field.getFormValue() as unknown) ?? '')] as const,
+        );
+
+    async function start(): Promise<void> {
+        const form = find();
+        applied = '';
+        if (!form) return;
+        await customElements.whenDefined('mosaik-form-field');
+        await Promise.all([...form.querySelectorAll<FormFieldElement>('mosaik-form-field')].map((field) => field.updateComplete));
+        applied = JSON.stringify(read(form));
     }
 
-    function showPrice(layout: HTMLElement): void {
-        const output = layout.querySelector('.total-price');
-        const price = layout.dataset['price'];
-        if (!output || price === undefined) return;
-        const extras = [...layout.querySelectorAll<CheckboxElement>('mosaik-checkbox[data-price]')].filter((extra) => extra.isChecked);
-        output.textContent = formatPrice(extras.reduce((sum, extra) => sum + Number(extra.dataset['price']), Number(price)));
+    /** Asks for the price of the new choice. The changed value comes first, so the server adapts the others to it. */
+    function apply(changed: string): void {
+        const form = find();
+        if (!form || !applied) return;
+        const values = read(form);
+        if (values.some(([, value]) => !value) || JSON.stringify(values) === applied) return;
+        applied = JSON.stringify(values);
+        const url = new URL(form.action);
+        for (const [name, value] of new FormData(form)) if (typeof value === 'string' && !/^[bo]-/u.test(name)) url.searchParams.append(name, value);
+        for (const [name, value] of [...values].sort(([left], [right]) => Number(right === changed) - Number(left === changed)))
+            url.searchParams.append(name, value);
+        void PageRefresher.shared.load(url);
     }
 
-    for (const type of ['checked', 'unchecked']) {
+    for (const type of ['checked', 'selectionChanged']) {
         document.addEventListener(type, ({ target }) => {
-            const layout = target instanceof HTMLElement ? target.closest<HTMLElement>('.product-layout') : null;
-            if (!layout || !(target instanceof HTMLElement)) return;
-            if (target.localName === 'mosaik-radio') {
-                if (type === 'checked') showColor(layout, target);
-            } else showPrice(layout);
+            const field = target instanceof Element ? target.closest<FormFieldElement>('.product-options mosaik-form-field') : null;
+            // The field takes over the value while the same event is on its way.
+            if (field) queueMicrotask(() => apply(field.name ?? ''));
         });
     }
+    /** The browser offers a printer or a file. The address of the page, with the choice, stands on the printed page. */
+    document.addEventListener('click', ({ target }) => {
+        if (target instanceof Element && target.closest('[data-print]')) globalThis.print();
+    });
+    document.addEventListener(PageRefresher.refreshed, () => void start());
+    void start();
 </script>

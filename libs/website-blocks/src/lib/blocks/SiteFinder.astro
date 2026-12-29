@@ -50,7 +50,7 @@ const mapUrl = map?.url.startsWith('https://') ? map.url : undefined;
                             <p class="meta">Am nächsten liegt</p>
                             <h3>{nearest.name}</h3>
                             <p>
-                                {nearest.street}, {nearest.postcode} {nearest.name}
+                                {nearest.street}, {nearest.postcode} {nearest.place ?? nearest.name}
                             </p>
                             {context.href(`site:${nearest.id}`) && (
                                 <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href(`site:${nearest.id}`)}>

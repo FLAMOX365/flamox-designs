@@ -1,3 +1,4 @@
+import type { IProductConfiguration } from './IProductConfiguration.js';
 import type { IQuickFact } from './IQuickFact.js';
 
 /**
@@ -28,19 +29,7 @@ export interface ICompany {
 }
 
 /**
- * A color of a product.
- *
- * @public
- */
-export interface IProductColor {
-    readonly name: string;
-    /** The color in the form `#rrggbb`. */
-    readonly value: string;
-    readonly image: IImage;
-}
-
-/**
- * A stove or fireplace from the catalog.
+ * A stove or fireplace from the catalog. Blocks leave out a technical value that is `null`.
  *
  * @public
  */
@@ -54,27 +43,50 @@ export interface IProduct {
     readonly description: string;
     readonly image: IImage;
     readonly roomImage?: IImage;
-    readonly powerKw: number;
+    readonly powerKw: number | null;
     /** Dimensions in centimeters. */
-    readonly width: number;
-    readonly height: number;
-    readonly depth: number;
-    readonly flue: string;
-    readonly efficiency: number;
-    readonly energyLabel: string;
-    readonly glass: string;
+    readonly width: number | null;
+    readonly height: number | null;
+    readonly depth: number | null;
+    readonly flue: string | null;
+    readonly efficiency: number | null;
+    readonly energyLabel: string | null;
+    readonly glass: string | null;
+    /** The series of the manufacturer the product belongs to. */
+    readonly series?: string | null;
     readonly features: readonly string[];
-    /** The price in euros, or `null` for a price on request. */
+    /** What the organization recommends, or an empty text. */
+    readonly advice: string;
+    readonly questions: readonly { readonly question: string; readonly answer: string }[];
+    /** Chosen similar products. Without any the website suggests some. */
+    readonly similarIds: readonly string[];
+    /** The lowest price in euros, or `null` for a price on request. */
     readonly price: number | null;
+    /** What the price of this product includes and since when it applies. It replaces the note for all products. */
+    readonly priceNote?: string;
     readonly isNew: boolean;
-    readonly colors: readonly IProductColor[];
-    readonly extras: readonly { readonly name: string; readonly price: number }[];
+    readonly configuration: IProductConfiguration | null;
     readonly documents: readonly { readonly name: string; readonly url: string; readonly size: string }[];
     readonly dataSheetUrl?: string;
     readonly videoUrl?: string;
     readonly siteIds: readonly string[];
+    /** What is known about the exhibits at the sites of `siteIds`. */
+    readonly exhibits?: readonly IExhibit[];
     /** The day until which the product is on display, ready to read. */
     readonly exhibitedUntil?: string;
+}
+
+/**
+ * A product on display at a site.
+ *
+ * @public
+ */
+export interface IExhibit {
+    readonly siteId: string;
+    /** The version on display, for example its color. */
+    readonly version?: string;
+    /** The day somebody last checked that the product is there, ready to read. */
+    readonly checkedOn?: string;
 }
 
 /**
@@ -101,6 +113,8 @@ export interface ISite {
     readonly name: string;
     readonly street: string;
     readonly postcode: string;
+    /** The place of the address. Without it the name of the site stands behind the postcode. */
+    readonly place?: string;
     readonly phone: string;
     readonly image: IImage;
     readonly openingHours: readonly { readonly days: string; readonly time: string }[];
@@ -110,6 +124,11 @@ export interface ISite {
     readonly area: readonly string[];
     /** Describes the size of the exhibition. */
     readonly size?: string;
+    /** Own words about this site. They replace the text for all sites. */
+    readonly description?: string;
+    /** Own pictures of this site, the most important first. They replace the pictures for all sites. */
+    readonly images?: readonly IImage[];
+    readonly videoUrl?: string;
 }
 
 /**
@@ -157,6 +176,8 @@ export interface IProject {
     readonly description: string;
     readonly story?: string;
     readonly image: IImage;
+    /** Further pictures. */
+    readonly images?: readonly IImage[];
     readonly productId?: string;
 }
 
@@ -184,7 +205,14 @@ export interface IPost {
  */
 export interface IReviews {
     readonly average?: { readonly value: number; readonly count: number };
-    readonly items: readonly { readonly text: string; readonly author: string; readonly date: string; readonly source?: string }[];
+    readonly items: readonly {
+        readonly text: string;
+        readonly author: string;
+        readonly date: string;
+        readonly source?: string;
+        /** The address of the original review. */
+        readonly url?: string;
+    }[];
 }
 
 /**
