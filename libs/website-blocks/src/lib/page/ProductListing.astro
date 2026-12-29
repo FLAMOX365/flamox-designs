@@ -93,7 +93,7 @@ const cards = pick(context.categories, categories?.properties.picked ?? []).map(
 const address = routes.page(page.id);
 ---
 
-<section class="block product-listing">
+<section class="block product-listing" data-exchange>
     <form class="container listing-layout" method="get" action={address?.split('?')[0]} role="search">
         {Object.entries(routes.parameters).map(([name, value]) => (
             <input type="hidden" {name} {value} />
@@ -124,7 +124,7 @@ const address = routes.page(page.id);
             <div class="listing-categories" {...blockMarkers(categories, context)}>
                 <div class:list={['categories', `count-${cards.length}`, !categories.properties.image && 'is-flat']}>
                     {cards.map(({ category, active, picture, href }) => (
-                        <a class:list={['category-card', active && 'is-active']} {href} aria-current={active ? 'true' : undefined}>
+                        <a id={`bauart-${category.id}`} class:list={['category-card', active && 'is-active']} {href} aria-current={active ? 'true' : undefined}>
                             {categories.properties.image && <img {...imageAttributes(picture, { alt: '' })} />}
                             <span>
                                 <strong>{category.name}</strong>
@@ -263,8 +263,10 @@ const address = routes.page(page.id);
     import type { FormFieldElement } from '@pixel-brewery/mosaik-elements-foundation/components/forms';
     import { PageRefresher } from '../browser/PageRefresher.js';
 
-    /** The address that the shown products belong to. It is empty until the fields are ready. */
+    /** The address that the shown products belong to. */
     let applied = '';
+    /** The fields report the values they start with, so their changes count only after that. */
+    let ready: HTMLFormElement | undefined;
     const find = () => document.querySelector<HTMLFormElement>('.product-listing form');
     const fields = (form: HTMLFormElement) => [...form.querySelectorAll<FormFieldElement>('mosaik-form-field')];
 
@@ -285,12 +287,13 @@ const address = routes.page(page.id);
         await customElements.whenDefined('mosaik-form-field');
         await Promise.all(fields(form).map((field) => field.updateComplete));
         applied = address(form).href;
+        ready = form;
     }
 
     /** Applies search, filters and order right away. */
     function apply(): void {
         const form = find();
-        if (!form || !applied) return;
+        if (!form || form !== ready) return;
         const url = address(form);
         if (url.href === applied) return;
         applied = url.href;

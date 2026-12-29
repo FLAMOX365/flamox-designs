@@ -34,6 +34,16 @@ function problems(html: string): string[] {
     ];
 }
 
+/** Finds links that only change what the same page shows, but would load the whole page for that. */
+function reloads(html: string, path: string): string[] {
+    const exchanged = [...html.matchAll(/ data-exchange(?:="([^"]*)")?/gu)].flatMap(([, names = '']) => names.split(' '));
+    return [...html.matchAll(/ href="([^"]+)"/gu)]
+        .map(([, href = '']) => new URL(href.replaceAll('&#38;', '&').replaceAll('&amp;', '&'), `${origin}${path}`))
+        .filter(({ pathname, search }) => pathname === path && search !== '')
+        .filter(({ searchParams }) => !exchanged.includes('') && !exchanged.some((name) => searchParams.has(name)))
+        .map(({ search }) => `${search} loads the page again`);
+}
+
 /** Opens every page that is reachable from the home page. */
 async function visitAll(home: string): Promise<{ readonly pages: number; readonly problems: readonly string[] }> {
     const paths = [home];
@@ -46,7 +56,7 @@ async function visitAll(home: string): Promise<{ readonly pages: number; readonl
             continue;
         }
         const html = await render(context, url);
-        found.push(...problems(html).map((problem) => `${path}: ${problem}`));
+        found.push(...[...problems(html), ...reloads(html, path)].map((problem) => `${path}: ${problem}`));
         for (const [, href = ''] of html.matchAll(/ href="([^"#?]+)/gu)) if (href.startsWith(`${home}/`) && !paths.includes(href)) paths.push(href);
     }
     return { pages: paths.length, problems: found };

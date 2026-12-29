@@ -36,7 +36,7 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                 </div>
             </header>
         )}
-        <div class="panel" id="ofenfinder">
+        <div class="panel" id="ofenfinder" data-exchange={visitParameters.answer} data-steps>
             {question ? (
                 <div class="finder">
                     <div

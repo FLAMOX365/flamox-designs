@@ -105,8 +105,8 @@ const isSelected = context.editing?.selectedBlockId === consent.id;
             void show().then(() => element?.querySelector<HTMLElement>('mosaik-button[data-consent="all"]')?.focus());
         else if (button && element) decide(element, button.dataset['consent']);
     });
-    document.addEventListener(PageRefresher.refreshed, () => {
-        if (!read()) void show();
+    document.addEventListener(PageRefresher.refreshed, ({ target }) => {
+        if (target === document && !read()) void show();
     });
     const stored = read();
     if (stored) announce(stored);

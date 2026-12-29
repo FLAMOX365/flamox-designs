@@ -69,8 +69,10 @@ Technical values that you do not know are `null`. Blocks leave them out.
 Forms send a normal `POST` request to `enquiryUrl`. The fields `kind`, `page` and `record` tell where the enquiry comes from, `choice` describes the configuration of the product in words. Check every value again, limit the number of requests, and lead the visitor back with status 303:
 
 ```ts
-routes.page(page, record, { [visitParameters.form]: kind, [visitParameters.sent]: '1' });
+`${routes.page(page, record, { [visitParameters.form]: kind, [visitParameters.sent]: '1' })}#${visitParameters.form}`;
 ```
+
+With scripts the form is sent in the background, and only the form changes. The part behind `#` leads visitors without scripts back to the form.
 
 [`anfrage.ts`](../apps/showcase/src/pages/anfrage.ts) of the showcase contains the complete way back.
 
