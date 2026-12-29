@@ -17,7 +17,7 @@
                     "libs/website-blocks/*.md",
                     {
                         "input": "libs/website-blocks/src",
-                        "glob": "**/*.{astro,css,svg}",
+                        "glob": "**/*.{astro,css,webp}",
                         "output": "src"
                     },
                     {

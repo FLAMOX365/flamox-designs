@@ -14,7 +14,7 @@ const secondHref = properties.secondActionLabel && context.href(properties.secon
 ---
 
 <section class="block block-call-to-action" {...blockMarkers(block, context)}>
-    <div class="picture">{picture && <img {...imageAttributes(picture)} />}</div>
+    <div class="picture">{picture && <img {...imageAttributes(picture, { wide: true })} />}</div>
     <div class="container">
         <div class="call-to-action">
             <h2>{properties.title}</h2>

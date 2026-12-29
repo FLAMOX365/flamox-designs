@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 
 const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceExtensions = new Set(['.ts', '.mts']);
-const runtimeExtensions = ['.js', '.mjs', '.json', '.astro', '.css', '.svg'];
+const runtimeExtensions = ['.js', '.mjs', '.json', '.astro', '.css', '.webp'];
 
 /**
  * Checks source ESM contracts, built entry points and package metadata.

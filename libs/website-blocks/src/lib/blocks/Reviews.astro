@@ -27,7 +27,7 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
 {reviews.length > 0 && (
     <section class:list={['block block-reviews', toneClass(block, context)]} {...blockMarkers(block, context)}>
         <div class="container">
-            {design === 'stage' && <div class="picture backdrop">{picture && <img {...imageAttributes(picture, { alt: '' })} />}</div>}
+            {design === 'stage' && <div class="picture backdrop">{picture && <img {...imageAttributes(picture, { alt: '', wide: true })} />}</div>}
             <header class="section-head">
                 <div>
                     {properties.kicker && <p class="kicker">{properties.kicker}</p>}

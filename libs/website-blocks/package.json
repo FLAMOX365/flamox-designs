@@ -46,7 +46,7 @@
         "src/**/*.d.ts",
         "src/**/*.astro",
         "src/**/*.css",
-        "src/**/*.svg",
+        "src/**/*.webp",
         "README.md",
         "LICENSE"
     ],
