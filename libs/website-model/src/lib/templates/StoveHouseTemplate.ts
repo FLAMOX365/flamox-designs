@@ -81,7 +81,9 @@ export class StoveHouseTemplate extends WebsiteTemplate {
                 title: 'Öfen und Kamine im Überblick',
                 lead: 'Holz, Pellets oder Strom: Such dir aus, womit du heizen möchtest.',
                 picked: builder.first('categories', 6),
-                links: ['products', 'exhibition', 'finder', 'contact'],
+                links: ['exhibition', 'contact'],
+                actionLabel: 'Alle Öfen ansehen',
+                secondActionLabel: 'Ofenfinder starten',
             }),
             builder.block('questions', {
                 kicker: 'Gut zu wissen',
