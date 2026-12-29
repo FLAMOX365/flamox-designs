@@ -6,14 +6,16 @@ export interface IImageDisplay {
     readonly alt?: string;
     /** Loads the image right away because it is visible at first sight. */
     readonly eager?: boolean;
+    /** Some designs show the image across the whole page. Images at first sight always count as wide. */
+    readonly wide?: boolean;
 }
 
 /** Collects the attributes of an `img` element. */
-export function imageAttributes(image: IImage, { alt = image.alt, eager = false }: IImageDisplay = {}) {
+export function imageAttributes(image: IImage, { alt = image.alt, eager = false, wide = eager }: IImageDisplay = {}) {
     return {
         src: image.src,
         srcset: image.srcset,
-        sizes: image.srcset ? '(max-width: 800px) 100vw, 50vw' : undefined,
+        sizes: image.srcset ? (wide ? '100vw' : '(max-width: 800px) 100vw, 50vw') : undefined,
         alt,
         width: image.width,
         height: image.height,
