@@ -1,0 +1,158 @@
+// Compact: a low head and everything else on tiles above a set-off ground, in small type.
+
+@use './ground';
+@use './heading' as look;
+
+@mixin page {
+    [part='page'][data-design='compact'] {
+        --booking-ground: var(--booking-sunken);
+
+        [part='column'] {
+            max-width: 1008px;
+            padding: look.space(14px) 24px 0;
+        }
+
+        [part='panel'] {
+            --card-padding-top: #{look.space(20px)};
+            --card-padding-right: 24px;
+            --card-padding-left: 24px;
+        }
+
+        [part='head'] {
+            padding-bottom: look.space(14px);
+        }
+
+        [part='title'] {
+            --text-font-size: 20px;
+        }
+
+        [part='step'] {
+            gap: look.space(16px);
+        }
+
+        [part='tile'] {
+            min-height: 64px;
+        }
+
+        [part='tile-name'] {
+            --text-font-size: 14px;
+        }
+
+        [part='tile-meta'] {
+            --text-font-size: 12px;
+        }
+
+        [part='legal'] {
+            border-top: 0;
+        }
+
+        @container (max-width: 900px) {
+            [part='column'] {
+                padding: 12px 12px 0;
+            }
+
+            [part='panel'] {
+                --card-padding-top: 16px;
+                --card-padding-right: 14px;
+                --card-padding-left: 14px;
+            }
+        }
+    }
+}
+
+@mixin hero {
+    // The head is a tile like all others: text on the left, picture on the right and a strong line in the main color below.
+    :host([data-design='compact']) {
+        --booking-ground: var(--mosaik-scheme-surface);
+
+        box-sizing: border-box;
+        padding: look.space(14px) 24px 0;
+
+        @include ground.page-ground;
+
+        [part='illustration'] {
+            display: block;
+            box-sizing: border-box;
+            max-width: 960px;
+            margin-inline: auto;
+            overflow: hidden;
+            border: 1px solid var(--mosaik-scheme-highlight);
+            border-bottom: 4px solid var(--mosaik-color-primary-500);
+            border-radius: var(--mosaik-layout-radius);
+
+            --illustration-border-radius: var(--mosaik-layout-radius);
+        }
+
+        [part='content'] {
+            position: relative;
+            min-height: 200px;
+            justify-content: center;
+            padding: look.space(20px) 328px look.space(20px) 28px;
+            gap: look.space(14px);
+        }
+
+        [part='content']::after,
+        [part='picture'] {
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: auto;
+            width: 300px;
+        }
+
+        [part='headline'] {
+            gap: 6px;
+        }
+
+        [part='title'] {
+            --text-font-size: clamp(27px, 2.7cqw, 34px);
+            --text-font-line-height: 1.12;
+        }
+
+        [part='subtitle'] {
+            --text-font-size: 15px;
+        }
+
+        @container (max-width: 900px) {
+            padding: 12px 12px 0;
+
+            [part='content'] {
+                min-height: 0;
+                padding: 16px 18px calc(33cqw + 16px);
+            }
+
+            [part='content']::after,
+            [part='picture'] {
+                top: auto;
+                width: 100%;
+                height: 33cqw;
+            }
+
+            [part='title'] {
+                --text-font-size: 26px;
+            }
+        }
+    }
+}
+
+@mixin extras {
+    // Every chapter is a tile of its own, so no divider is needed.
+    :host([data-design='compact']) {
+        --booking-chapter-size: 20px;
+
+        padding-block: look.space(14px);
+        gap: look.space(14px);
+
+        [part='block'] {
+            box-sizing: border-box;
+            padding: look.space(20px) 24px;
+            border-radius: var(--mosaik-layout-radius);
+            background: var(--mosaik-scheme-surface);
+            gap: 14px;
+        }
+
+        [part='divider'] {
+            display: none;
+        }
+    }
+}

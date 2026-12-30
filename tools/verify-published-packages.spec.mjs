@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { releaseRepository } from '../.github/scripts/releaseRepository.mjs';
+import { releasePackageRoots, releaseRepository } from '../.github/scripts/releaseRepository.mjs';
 import { collectReleasePackages, verifyPublishedPackages } from './verify-published-packages.mjs';
 
 // #endregion
@@ -19,10 +19,7 @@ vi.mock('node:child_process', () => {
 const registry = 'https://npm.pkg.github.com';
 const repositoryUrl = `https://github.com/${releaseRepository.fullName}.git`;
 const version = '1.2.3';
-const identities = [
-    { name: '@flamox365/website-blocks', sourceRoot: 'libs/website-blocks' },
-    { name: '@flamox365/website-model', sourceRoot: 'libs/website-model' },
-];
+const identities = releasePackageRoots.map((sourceRoot) => ({ name: sourceRoot.replace('libs/', '@flamox365/'), sourceRoot }));
 let root;
 let metadata;
 let visibility;
@@ -156,7 +153,7 @@ describe('canonical release inventory without Nx dependencies', () => {
         { private: true },
         { name: '@foreign-owner/replacement' },
         { publishConfig: { registry: 'https://foreign.invalid', access: 'public' } },
-        { repository: { url: 'https://github.com/former-owner/flamox-website-blocks', directory: 'libs/website-blocks' } },
+        { repository: { url: 'https://github.com/former-owner/flamox-designs', directory: 'libs/website-blocks' } },
         { repository: { url: repositoryUrl, directory: 'another/directory' } },
     ])('rejects inconsistent local publication metadata before credential access: %j', async (change) => {
         // Arrange
@@ -177,8 +174,8 @@ describe('exact public registry publication', () => {
         // Act
         await verifyPublishedPackages(selected);
         // Assert
-        expect(printed()).toContain('Verified 2 public website packages');
-        expect(fetchMock).toHaveBeenCalledTimes(6);
+        expect(printed()).toContain(`Verified ${identities.length} public website packages`);
+        expect(fetchMock).toHaveBeenCalledTimes(identities.length * 3);
         expect(cli).not.toHaveBeenCalled();
         for (const [url, request] of fetchMock.mock.calls)
             expect(request).toMatchObject({
@@ -203,13 +200,13 @@ describe('exact public registry publication', () => {
             if (failure === 'missing-version') delete metadata.get(name).versions[version];
             if (failure === 'different-latest') metadata.get(name)['dist-tags'].latest = '1.2.4';
             if (failure === 'foreign-repository-id') visibility.get(name).repository.id += 1;
-            if (failure === 'foreign-repository-name') visibility.get(name).repository.full_name = 'foreign-owner/flamox-website-blocks';
+            if (failure === 'foreign-repository-name') visibility.get(name).repository.full_name = 'foreign-owner/flamox-designs';
             if (failure === 'private-repository') visibility.get(name).repository.private = true;
             // Act
             const result = verifyPublishedPackages(options());
             // Assert
             await expect(result).rejects.toThrow('Published package verification failed');
-            expect(printed()).not.toContain('Verified 3');
+            expect(printed()).not.toContain('Verified ');
         },
     );
 
@@ -251,7 +248,7 @@ describe('exact public registry publication', () => {
 
     it('never prints credentialed or foreign source URLs from registry metadata', async () => {
         // Arrange
-        metadata.get(identities[0].name).versions[version].repository.url = 'https://synthetic-private-value@github.com/foreign-owner/flamox-website-blocks';
+        metadata.get(identities[0].name).versions[version].repository.url = 'https://synthetic-private-value@github.com/foreign-owner/flamox-designs';
         // Act
         const result = verifyPublishedPackages(options());
         // Assert
@@ -362,7 +359,7 @@ describe('bounded GitHub archive redirects', () => {
         expect(registryCall[1].headers.Authorization).toBe('Bearer synthetic-node-token');
         expect(cdnCall[1].headers).not.toHaveProperty('Authorization');
         expect(cdnCall[1].redirect).toBe('manual');
-        expect(printed()).toContain('Verified 2 public website packages');
+        expect(printed()).toContain(`Verified ${identities.length} public website packages`);
         expect(printed()).not.toContain('synthetic-private-location');
     });
 

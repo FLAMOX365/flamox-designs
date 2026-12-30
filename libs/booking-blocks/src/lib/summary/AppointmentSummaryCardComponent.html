@@ -1,0 +1,38 @@
+@let t = text();
+@let current = appointment();
+<mosaik-card role="complementary" [attr.aria-label]="t('appointment.summary')">
+    <mosaik-card-content part="content">
+        <div part="head">
+            <div part="photo"><flamox-advisor-photo [name]="current.advisor.name" [avatarUrl]="current.advisor.avatarUrl" /></div>
+            <div part="person">
+                <mosaik-text
+                    [attr.test-id]="'appointment-summary-advisor'"
+                    [mosaikTypography]="'headline6'"
+                    [changeEffect]="'roll'"
+                    [text]="current.advisor.name"
+                    [wrap]="true"
+                />
+                <mosaik-text part="role" [mosaikTypography]="'body2'" [text]="current.advisor.role ?? t('advisor.role')" [readonly]="true" [wrap]="true" />
+            </div>
+        </div>
+        <div part="notice">
+            <mosaik-dot [variant]="isOpen() ? 'success' : 'neutral'" [fill]="'full'" [size]="'small'" [pulse]="isOpen()" />
+            <mosaik-text [mosaikTypography]="'body2'" [changeEffect]="'roll'" [text]="status()" [wrap]="true" />
+        </div>
+        <mosaik-divider />
+        <div part="lines">
+            <div part="line">
+                <mosaik-icon [icon]="'chat'" [variant]="'primary'" />
+                <mosaik-text [mosaikTypography]="'body1'" [text]="current.topic" [wrap]="true" />
+            </div>
+            <div part="line">
+                <mosaik-icon [icon]="'calendar'" [variant]="'primary'" />
+                <mosaik-text [attr.test-id]="'appointment-summary-time'" [mosaikTypography]="'body1'" [text]="time()" [wrap]="true" />
+            </div>
+            <div part="line">
+                <mosaik-icon [icon]="'map'" [variant]="'primary'" />
+                <mosaik-text [mosaikTypography]="'body1'" [text]="current.address ?? t('place.customer')" [wrap]="true" />
+            </div>
+        </div>
+    </mosaik-card-content>
+</mosaik-card>

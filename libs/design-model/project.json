@@ -1,0 +1,65 @@
+{
+    "name": "design-model",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/design-model/src",
+    "projectType": "library",
+    "tags": ["scope:design"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/design-model",
+                "tsConfig": "libs/design-model/tsconfig.lib.json",
+                "packageJson": "libs/design-model/package.json",
+                "main": "libs/design-model/src/index.ts",
+                "assets": [
+                    "libs/design-model/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    },
+                    {
+                        "input": "libs/design-model/fonts",
+                        "glob": "fonts.css",
+                        "output": "fonts"
+                    },
+                    {
+                        "input": "node_modules/@fontsource-variable",
+                        "glob": "*/files/*-{latin,latin-ext,cyrillic}-wght-{normal,italic}.woff2",
+                        "output": "fonts",
+                        "includeIgnoredFiles": true
+                    },
+                    {
+                        "input": "node_modules/@fontsource-variable",
+                        "glob": "*/LICENSE",
+                        "output": "fonts",
+                        "includeIgnoredFiles": true
+                    }
+                ]
+            }
+        },
+        "released-ids": {
+            "executor": "@workspace/designs:released-ids",
+            "options": {
+                "file": "libs/design-model/released-ids.json"
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/design-model/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/design-model"
+            }
+        }
+    }
+}

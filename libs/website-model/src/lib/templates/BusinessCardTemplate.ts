@@ -1,6 +1,5 @@
 // #region Imports
 
-import type { IWebsiteSettings } from '../theme/IWebsiteSettings.js';
 import type { IBlock } from '../website/IWebsite.js';
 import type { WebsiteBuilder } from './WebsiteBuilder.js';
 import { WebsiteTemplate, type GlobalAdjustments } from './WebsiteTemplate.js';
@@ -17,17 +16,6 @@ export class BusinessCardTemplate extends WebsiteTemplate {
     // #endregion
 
     // #region Properties
-
-    public override get look(): Partial<IWebsiteSettings> {
-        return {
-            design: 'focus',
-            mainColor: '#1f4e5f',
-            secondColor: '#d98e4a',
-            headingFont: 'dm-sans',
-            textFont: 'dm-sans',
-            corners: 'round',
-        };
-    }
 
     protected override get disabledPages(): readonly string[] {
         return ['products', 'product', 'finder', 'exhibition', 'projects', 'project', 'guide', 'post', 'service'];

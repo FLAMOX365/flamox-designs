@@ -1,0 +1,74 @@
+// Stage: the booking lies on a card that reaches up into the picture.
+
+@use './heading' as look;
+
+@mixin page {
+    [part='page'][data-design='stage'] {
+        [part='column'] {
+            position: relative;
+            max-width: 840px;
+            padding: 0 24px;
+            margin-top: -120px;
+        }
+
+        [part='panel'] {
+            --card-padding-top: #{look.space(28px)};
+            --card-padding-right: 32px;
+            --card-padding-left: 32px;
+        }
+
+        [part='legal'] {
+            border-top: 0;
+        }
+
+        @container (max-width: 900px) {
+            [part='column'] {
+                padding: 20px 16px 0;
+                margin-top: 0;
+            }
+
+            [part='panel'] {
+                --card-padding-top: 20px;
+                --card-padding-right: 16px;
+                --card-padding-left: 16px;
+            }
+        }
+    }
+}
+
+@mixin hero {
+    // As on the website the text stands at the lower edge of the picture, above a shade that gets stronger towards it.
+    // The card reaches 120 pixels up into the stage, so the text ends above it.
+    :host([data-design='stage']) {
+        [part='content'] {
+            min-height: 640px;
+            justify-content: space-between;
+            padding-top: look.space(24px);
+            padding-bottom: calc(120px + #{look.space(44px)});
+        }
+
+        [part='headline'] {
+            max-width: 760px;
+        }
+
+        [part='title'] {
+            --text-font-size: clamp(40px, 5.6cqw, 72px);
+            --text-font-line-height: 1.06;
+        }
+
+        [part='picture']::after {
+            background: linear-gradient(to top, #120b08f2, #120b08a6 40%, #120b0833 80%), linear-gradient(to right, #120b0899, #120b0800 60%);
+        }
+
+        @container (max-width: 900px) {
+            [part='content'] {
+                min-height: 460px;
+                padding-bottom: look.space(40px);
+            }
+
+            [part='title'] {
+                --text-font-size: 36px;
+            }
+        }
+    }
+}

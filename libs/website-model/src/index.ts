@@ -1,3 +1,23 @@
+export {
+    appearanceOptions,
+    Color,
+    cornerOptions,
+    defaultDesign,
+    designs,
+    findDesignOption,
+    fonts,
+    groundOptions,
+    headingColorOptions,
+    selectableDesigns,
+    spacingOptions,
+    starterImages,
+    type DesignId,
+    type FontId,
+    type IDesign,
+    type IDesignOption,
+    type IFont,
+    type StarterImageId,
+} from '@flamox365/design-model';
 export * from './lib/blocks/BlockDefinition.js';
 export * from './lib/blocks/blockDefinitions.js';
 export * from './lib/content/IPostcodeDirectory.js';
@@ -11,7 +31,6 @@ export * from './lib/content/StaticWebsiteContent.js';
 export * from './lib/content/VideoLink.js';
 export * from './lib/content/finderQuestions.js';
 export * from './lib/content/records.js';
-export * from './lib/content/starterImages.js';
 export * from './lib/content/websiteReferences.js';
 export * from './lib/fields/ChoiceField.js';
 export * from './lib/fields/CollectionField.js';
@@ -42,11 +61,8 @@ export * from './lib/templates/WebsiteBuilder.js';
 export * from './lib/templates/WebsiteTemplate.js';
 export * from './lib/templates/websiteTemplates.js';
 export * from './lib/texts/visitorTexts.js';
-export * from './lib/theme/Color.js';
 export * from './lib/theme/IWebsiteSettings.js';
 export * from './lib/theme/WebsiteTheme.js';
-export * from './lib/theme/designs.js';
-export * from './lib/theme/fonts.js';
 export * from './lib/website/IWebsite.js';
 export * from './lib/website/WebsiteFormat.js';
 export * from './lib/website/isBlankPage.js';

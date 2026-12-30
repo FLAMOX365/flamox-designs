@@ -1,0 +1,521 @@
+@use '../designs';
+@use '../designs/heading' as look;
+
+// One flat column: progress and title, the step, a bar with the choice so far and the actions, the legal links below.
+// The designs only arrange the head and this column; the column itself works the same in every design.
+:host {
+    display: block;
+}
+
+// The frame is the container the narrow arrangement measures; the page cannot measure itself.
+[part='frame'] {
+    container-type: inline-size;
+}
+
+[part='page'] {
+    position: relative;
+    min-height: var(--booking-page-min-height, 100dvh);
+    background: var(--booking-ground, var(--mosaik-scheme-background));
+}
+
+[part='column'] {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 776px;
+    min-width: 0;
+    flex-direction: column;
+    padding: look.space(28px) 48px 0;
+    margin: 0 auto;
+}
+
+// The booking surface: a card on the stage, without a surface in the other layouts. It fills the column, so the bar
+// stays at the bottom of a layout that has the height of the screen.
+[part='panel'] {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    scroll-margin-top: 12px;
+
+    --card-padding-top: 0px;
+    --card-padding-right: 0px;
+    --card-padding-bottom: 0px;
+    --card-padding-left: 0px;
+    --card-gap: 0px;
+}
+
+// Without a surface the rounded corners of the card would cut into the first letter.
+[part='panel'][data-surface='plain'] {
+    --card-border-radius: 0px;
+}
+
+[part='panel']::part(content) {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+[part='sheet'] {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+// Progress, then the title of the step.
+[part='head'] {
+    display: flex;
+    min-width: 0;
+    flex: none;
+    flex-direction: column;
+    padding-bottom: look.space(20px);
+    gap: 10px;
+}
+
+[part='progress'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+
+    mosaik-progress-bar {
+        width: 100%;
+    }
+}
+
+[part='title'] {
+    @include look.heading;
+
+    --text-font-size: 24px;
+    --text-font-line-height: 1.25;
+}
+
+[part='body'] {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding-bottom: look.space(20px);
+}
+
+// Only locks the step in a preview, while the body around it can still be scrolled.
+[part='state'] {
+    display: contents;
+}
+
+[part='step'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: look.space(20px);
+}
+
+[part='subhead'] {
+    @include look.heading;
+
+    --text-font-size: 16px;
+}
+
+// The choice so far on the left, the actions on the right; the bar keeps its height in every step. The bar is a
+// container of its own, because its room depends on the column of the layout and not on the width of the screen.
+[part='bar'] {
+    container: booking-bar / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    min-height: 76px;
+    padding-block: 10px;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--mosaik-scheme-highlight);
+    gap: 16px;
+}
+
+// The choice so far, one line each for topic, person and time; long values wrap instead of being cut off.
+[part='recap'] {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+
+    // Room for topic, person and time, so the bar keeps its height while the choice grows.
+    min-height: calc(3 * var(--mosaik-typography-body2-line-height) + 4px);
+}
+
+[part='recap-line']:first-child {
+    --text-foreground-color: var(--mosaik-scheme-foreground);
+}
+
+[part='recap-line']:not(:first-child) {
+    --text-foreground-color: var(--mosaik-scheme-lowlight);
+}
+
+[part='actions'] {
+    display: flex;
+    flex: none;
+    gap: 8px;
+}
+
+[part='action'] {
+    height: 44px;
+
+    --button-height: 44px;
+    --button-border-radius: var(--mosaik-layout-radius);
+    --button-padding-left: 18px;
+    --button-padding-right: 18px;
+}
+
+// Without room beside the actions the choice stands above them, and the actions share the full width. If even they
+// do not fit side by side, the main action comes first and the way back below it.
+@container booking-bar (max-width: 560px) {
+    [part='recap'],
+    [part='actions'] {
+        flex: 1 1 100%;
+    }
+
+    [part='actions'] {
+        flex-wrap: wrap-reverse;
+    }
+
+    [part='action'] {
+        flex: 1 1 auto;
+    }
+}
+
+// What the bring list after a booking asks the customer to have with them.
+[part='preparation'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    ul {
+        padding: 0 0 0 18px;
+        margin: 0;
+    }
+}
+
+// Website and legal links close the booking column instead of a footer below the whole page.
+// Copyright and legal links, always centred below the booking.
+[part='legal'] {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 40px;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 14px;
+    border-top: 1px solid var(--mosaik-scheme-highlight);
+    gap: 4px;
+    text-align: center;
+}
+
+[part='copyright'] {
+    --text-foreground-color: var(--mosaik-scheme-lowlight);
+}
+
+// The hover shade of a filled button. The theme uses the next shade for text, which can be lighter than the surface.
+mosaik-button[appearance='solid'][variant='primary']:hover {
+    --button-background-color: color-mix(in oklab, var(--mosaik-color-primary-500) 88%, black);
+}
+
+// Round arrows of the advisors and of the days.
+[part='round'] {
+    --button-height: 44px;
+    --button-min-width: 44px;
+    --button-border-radius: 22px;
+    --button-padding-left: 0px;
+    --button-padding-right: 0px;
+
+    width: 44px;
+    height: 44px;
+}
+
+[part='action']::part(button),
+[part='round']::part(button) {
+    box-sizing: border-box;
+    height: 100%;
+}
+
+// Topics as tiles side by side; the chosen one gets a strong frame instead of a tick.
+[part='topics']::part(root) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 10px;
+}
+
+[part='tile'] {
+    --choice-border-radius: calc(var(--mosaik-layout-radius) * 1.25);
+    --choice-padding-top: 12px;
+    --choice-padding-bottom: 12px;
+    --choice-padding-left: 14px;
+    --choice-padding-right: 14px;
+    --choice-background-color: var(--mosaik-scheme-surface);
+
+    min-height: 76px;
+}
+
+[part='tile-content'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    text-align: start;
+}
+
+[part='tile-name'] {
+    --text-font-size: 15px;
+    --text-font-weight: 600;
+}
+
+[part='tile-meta'] {
+    --text-font-size: 13px;
+}
+
+[part='tile'][is-checked],
+[part='face'][is-checked] {
+    --choice-border-width: 2px;
+    --choice-border-color: var(--mosaik-color-primary-500);
+}
+
+// The thicker border takes its pixel from the padding, so choosing a tile never changes the height of the row.
+[part='tile'][is-checked] {
+    --choice-padding-top: 11px;
+    --choice-padding-bottom: 11px;
+    --choice-padding-left: 13px;
+    --choice-padding-right: 13px;
+}
+
+[part='face'][is-checked] {
+    --choice-padding-top: 7px;
+    --choice-padding-right: 7px;
+    --choice-padding-bottom: 7px;
+    --choice-padding-left: 7px;
+}
+
+[part='advisors'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 12px;
+}
+
+[part='person'] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 14px;
+}
+
+[part='person-photo'] {
+    width: 56px;
+    flex: none;
+    aspect-ratio: 1;
+}
+
+[part='fields'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+[part='faces-head'] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+// The advisors never wrap into a second row: every tile keeps its size and the row scrolls sideways inside a
+// `mosaik-scroll`, whose edges fade out where more tiles follow. No scroll bar is shown; the arrows above page.
+[part='faces'] {
+    display: block;
+    min-width: 0;
+
+    --scroll-gradient-size: 48px;
+}
+
+[part='faces']::part(scroller) {
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+}
+
+[part='faces-row']::part(root) {
+    width: max-content;
+    flex-wrap: nowrap;
+    gap: 12px;
+}
+
+// A tile of 152 by 176 pixels: picture, name and a second line. The chosen one gets a strong frame instead of a tick.
+[part='face'] {
+    box-sizing: border-box;
+    width: 152px;
+    height: 176px;
+    flex: none;
+    scroll-snap-align: start;
+
+    --choice-border-radius: 12px;
+    --choice-padding-top: 8px;
+    --choice-padding-right: 8px;
+    --choice-padding-bottom: 8px;
+    --choice-padding-left: 8px;
+    --choice-background-color: var(--mosaik-scheme-surface);
+}
+
+[part='face'][is-checked] {
+    --choice-border-width: 2px;
+    --choice-border-color: var(--mosaik-color-primary-500);
+}
+
+// The inner width of the tile; a long name or role is cut off instead of widening the tile.
+[part='face-content'] {
+    display: flex;
+    width: 136px;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 8px;
+    text-align: start;
+}
+
+[part~='face-name'] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    --text-font-size: 14px;
+    --text-font-weight: 600;
+}
+
+[part~='face-note'] {
+    --text-font-size: 12px;
+    --text-font-weight: 400;
+}
+
+[part~='square'] {
+    height: 104px;
+    flex: none;
+    overflow: hidden;
+    border-radius: 8px;
+
+    --advisor-photo-radius: 8px;
+}
+
+// Everybody: the first faces of the team as overlapping circles on a quiet surface.
+[part~='group'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mosaik-scheme-highlight);
+
+    flamox-advisor-photo {
+        width: 40px;
+        height: 40px;
+        box-sizing: border-box;
+        border: 2px solid var(--mosaik-scheme-highlight);
+        border-radius: 20px;
+
+        --advisor-photo-radius: 20px;
+    }
+
+    flamox-advisor-photo + flamox-advisor-photo {
+        margin-left: -12px;
+    }
+}
+
+[part~='center'] {
+    display: flex;
+    min-height: 460px;
+    align-items: center;
+    justify-content: center;
+}
+
+[part~='low'] {
+    min-height: 330px;
+}
+
+[part='topic-field'],
+[part='topics'] {
+    width: 100%;
+}
+
+[part='topic-item'] {
+    height: auto;
+}
+
+[part='lines'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+[part='faces-title'] {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 12px;
+}
+
+[part='arrows'] {
+    display: flex;
+    flex: none;
+    gap: 9px;
+}
+
+[part='products'],
+[part='product-list'],
+[part='product'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+[part='message'] {
+    min-height: 24px;
+}
+
+[part='result'] {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 24px;
+}
+
+[part='result-actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+@container (max-width: 900px) {
+    [part='column'] {
+        padding: look.space(20px) 16px 0;
+    }
+
+    [part='fields'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container (max-width: 640px) {
+    [part='gap'] {
+        display: none;
+    }
+}
+
+@include designs.page;

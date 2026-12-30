@@ -1,0 +1,658 @@
+@let t = text();
+@let current = page();
+@let fields = form();
+<!-- An own theme scope keeps the font and corners of the page from replacing the theme of the portal around it. -->
+<mosaik-theme2 [name]="scope" [theme]="theme()" [themeMode]="themeMode()">
+    <div part="frame" [style]="styles()">
+        <div part="page" [attr.test-id]="'booking-page'" [attr.data-design]="settings().design" [attr.data-background]="settings().background">
+            <flamox-booking-hero
+                part="hero"
+                [inert]="isPreview()"
+                [organization]="current.brand?.name ?? ''"
+                [logoUrl]="current.brand?.logoUrl ?? null"
+                [color]="color()"
+                [headline]="headline()"
+                [text]="subline()"
+                [place]="current.address"
+                [design]="settings().design"
+                [background]="settings().background"
+                [imageUrl]="current.design.imageUrl"
+                [showLogo]="settings().showLogo"
+            />
+
+            <ng-template #topicSelect>
+                <mosaik-form-field part="topic-field" [fieldState]="fields.topicId()" [hint]="topicHint()">
+                    <mosaik-select
+                        [attr.test-id]="'booking-topic'"
+                        [formField]="fields.topicId"
+                        [label]="t('topic.label')"
+                        [required]="true"
+                        [dropDownMaxHeight]="'320px'"
+                        [variant]="'primary'"
+                    >
+                        @for (topic of topics(); track topic.id) {
+                            <mosaik-select-item part="topic-item" [value]="topic.id" [label]="topic.name">
+                                <div slot="label" part="lines">
+                                    <mosaik-text [mosaikTypography]="'body1'" [text]="topic.name" [wrap]="true" />
+                                    <mosaik-text [mosaikTypography]="'body2'" [text]="topic.summary" [readonly]="true" [wrap]="true" />
+                                </div>
+                            </mosaik-select-item>
+                        }
+                    </mosaik-select>
+                </mosaik-form-field>
+            </ng-template>
+
+            <div part="column">
+                @if (current.state === 'loading') {
+                    <mosaik-skeleton part="panel" [height]="'560px'" [width]="'100%'" [shimmer]="true" />
+                } @else {
+                    <mosaik-card
+                        part="panel"
+                        [attr.data-surface]="hasCard() ? 'card' : 'plain'"
+                        [appearance]="hasCard() ? 'default' : 'plain'"
+                        [flamoxStepScroll]="current.state + current.step"
+                    >
+                        <div slot="content" part="sheet">
+                            @if (current.state === 'form') {
+                                <div part="head" [inert]="isPreview()">
+                                    <div part="progress">
+                                        <mosaik-text [attr.test-id]="'booking-progress'" [mosaikTypography]="'body2'" [text]="progress()" [readonly]="true" />
+                                        <mosaik-progress-bar
+                                            aria-hidden="true"
+                                            [min]="0"
+                                            [max]="steps().length"
+                                            [value]="stepNumber()"
+                                            [segments]="steps().length"
+                                            [thickness]="'4px'"
+                                            [variant]="'primary'"
+                                        />
+                                    </div>
+                                    <mosaik-text
+                                        part="title"
+                                        role="heading"
+                                        aria-level="2"
+                                        [attr.test-id]="'booking-step-title'"
+                                        [text]="stepTitle()"
+                                        [wrap]="true"
+                                    />
+                                </div>
+                            }
+                            <div part="body">
+                                <div part="state" [inert]="isPreview()">
+                                    @switch (current.state) {
+                                        @case ('unavailable') {
+                                            <div part="center" [attr.test-id]="'booking-unavailable'">
+                                                <mosaik-error-state [icon]="'errorState'" [header]="t('unavailable.title')" [content]="t('unavailable.text')">
+                                                    <mosaik-button
+                                                        slot="actions"
+                                                        [label]="t('actions.retry')"
+                                                        [appearance]="'plain'"
+                                                        [variant]="'primary'"
+                                                        (click)="retry.emit()"
+                                                    />
+                                                </mosaik-error-state>
+                                            </div>
+                                        }
+                                        @case ('booked') {
+                                            @if (current.booked; as booked) {
+                                                <div part="center">
+                                                    <div part="result">
+                                                        <flamox-appointment-confirmation [appointment]="booked" [locale]="current.locale" [celebrate]="true" />
+                                                        @if (settings().thanksText; as thanks) {
+                                                            <mosaik-text
+                                                                [attr.test-id]="'booking-thanks'"
+                                                                [text]="thanks"
+                                                                [wrap]="true"
+                                                                [alignment]="'center'"
+                                                            />
+                                                        }
+                                                        @if (booked.preparation.length > 0) {
+                                                            <div part="preparation" [attr.test-id]="'booking-preparation'">
+                                                                <mosaik-text [text]="t('confirmation.preparation')" [mosaikTypography]="'subtitle2'" />
+                                                                <ul>
+                                                                    @for (item of booked.preparation; track $index) {
+                                                                        <li><mosaik-text [text]="item" [wrap]="true" /></li>
+                                                                    }
+                                                                </ul>
+                                                            </div>
+                                                        }
+                                                        <mosaik-text
+                                                            [mosaikTypography]="'body2'"
+                                                            [text]="t('confirmation.changeHint')"
+                                                            [readonly]="true"
+                                                            [wrap]="true"
+                                                            [alignment]="'center'"
+                                                        />
+                                                        <div part="result-actions">
+                                                            <mosaik-button
+                                                                [attr.test-id]="'booking-add-to-calendar'"
+                                                                [iconName]="'calendar'"
+                                                                [label]="t('actions.addToCalendar')"
+                                                                [appearance]="'outline'"
+                                                                (click)="addToCalendar.emit()"
+                                                            />
+                                                            @if (booked.hasRoute) {
+                                                                <mosaik-button
+                                                                    [attr.test-id]="'booking-plan-route'"
+                                                                    [iconName]="'map'"
+                                                                    [label]="t('actions.planRoute')"
+                                                                    [appearance]="'outline'"
+                                                                    (click)="planRoute.emit()"
+                                                                />
+                                                            }
+                                                            @if (booked.canReschedule) {
+                                                                <mosaik-button
+                                                                    [attr.test-id]="'booking-reschedule'"
+                                                                    [iconName]="'edit'"
+                                                                    [label]="t('actions.reschedule')"
+                                                                    [appearance]="'outline'"
+                                                                    (click)="reschedule.emit()"
+                                                                />
+                                                            }
+                                                            <mosaik-button
+                                                                [attr.test-id]="'booking-restart'"
+                                                                [label]="t('actions.restart')"
+                                                                [appearance]="'plain'"
+                                                                (click)="restart.emit()"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                        @default {
+                                            @switch (current.step) {
+                                                @case ('topic') {
+                                                    <div part="step">
+                                                        @if (isTopicList()) {
+                                                            <ng-container [ngTemplateOutlet]="topicSelect" />
+                                                        } @else {
+                                                            <mosaik-choice-group
+                                                                part="topics"
+                                                                [attr.test-id]="'booking-topics'"
+                                                                [attr.aria-label]="t('topic.label')"
+                                                                [formField]="fields.topicId"
+                                                                [name]="'booking-topic'"
+                                                                [orientation]="'vertical'"
+                                                                [appearance]="'outline'"
+                                                                [variant]="'primary'"
+                                                            >
+                                                                @for (topic of topics(); track topic.id) {
+                                                                    <mosaik-choice
+                                                                        part="tile"
+                                                                        [attr.test-id]="'booking-topic-' + topic.id"
+                                                                        [attr.aria-label]="topic.name"
+                                                                        [value]="topic.id"
+                                                                        [appearance]="'outline'"
+                                                                        [variant]="'primary'"
+                                                                    >
+                                                                        <span slot="checkmark" hidden></span>
+                                                                        <div slot="label" part="tile-content">
+                                                                            <mosaik-text part="tile-name" [text]="topic.name" [wrap]="true" />
+                                                                            <mosaik-text
+                                                                                part="tile-meta"
+                                                                                [text]="topic.summary"
+                                                                                [readonly]="true"
+                                                                                [wrap]="true"
+                                                                            />
+                                                                        </div>
+                                                                    </mosaik-choice>
+                                                                }
+                                                            </mosaik-choice-group>
+                                                        }
+                                                        <div part="advisors">
+                                                            <div part="faces-head">
+                                                                <div part="faces-title">
+                                                                    <mosaik-text
+                                                                        part="subhead"
+                                                                        role="heading"
+                                                                        aria-level="3"
+                                                                        [text]="t('advisor.label')"
+                                                                        [wrap]="true"
+                                                                    />
+                                                                    <mosaik-text
+                                                                        aria-live="polite"
+                                                                        [attr.test-id]="'booking-advisors-range'"
+                                                                        [mosaikTypography]="'body2'"
+                                                                        [text]="
+                                                                            faces.hasPrevious || faces.hasNext
+                                                                                ? t(
+                                                                                      'advisor.range',
+                                                                                      faces.range().first,
+                                                                                      faces.range().last,
+                                                                                      faces.range().count
+                                                                                  )
+                                                                                : ''
+                                                                        "
+                                                                        [readonly]="true"
+                                                                    />
+                                                                </div>
+                                                                <div part="arrows">
+                                                                    <mosaik-button
+                                                                        part="round"
+                                                                        [attr.test-id]="'booking-advisors-previous'"
+                                                                        [attr.aria-label]="t('advisor.previous')"
+                                                                        [iconName]="'chevronLeft'"
+                                                                        [appearance]="'outline'"
+                                                                        [disabled]="!faces.hasPrevious"
+                                                                        (click)="faces.previous()"
+                                                                    />
+                                                                    <mosaik-button
+                                                                        part="round"
+                                                                        [attr.test-id]="'booking-advisors-next'"
+                                                                        [attr.aria-label]="t('advisor.next')"
+                                                                        [iconName]="'chevronRight'"
+                                                                        [appearance]="'outline'"
+                                                                        [disabled]="!faces.hasNext"
+                                                                        (click)="faces.next()"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                            <mosaik-scroll
+                                                                part="faces"
+                                                                role="presentation"
+                                                                flamoxChoiceScroll
+                                                                #faces="choiceScroll"
+                                                                [orientation]="'horizontal'"
+                                                            >
+                                                                <mosaik-choice-group
+                                                                    part="faces-row"
+                                                                    [attr.test-id]="'booking-advisors'"
+                                                                    [attr.aria-label]="t('advisor.label')"
+                                                                    [formField]="fields.advisorId"
+                                                                    [name]="'booking-advisor'"
+                                                                    [orientation]="'horizontal'"
+                                                                    [appearance]="'outline'"
+                                                                    [variant]="'primary'"
+                                                                >
+                                                                    @if (current.advisors.length > 1) {
+                                                                        <mosaik-choice
+                                                                            part="face"
+                                                                            [attr.test-id]="'booking-advisor-any'"
+                                                                            [attr.aria-label]="t('anybody.label')"
+                                                                            [value]="anybody"
+                                                                            [appearance]="'outline'"
+                                                                            [variant]="'primary'"
+                                                                        >
+                                                                            <span slot="checkmark" hidden></span>
+                                                                            <div slot="label" part="face-content">
+                                                                                @if (settings().showAdvisorPhoto) {
+                                                                                    <div part="square group">
+                                                                                        @for (advisor of current.advisors.slice(0, 3); track advisor.id) {
+                                                                                            <flamox-advisor-photo
+                                                                                                [name]="advisor.name"
+                                                                                                [avatarUrl]="advisor.avatarUrl"
+                                                                                            />
+                                                                                        }
+                                                                                    </div>
+                                                                                }
+                                                                                <mosaik-text part="face-name" [text]="t('anybody.label')" />
+                                                                                <mosaik-text
+                                                                                    part="face-name face-note"
+                                                                                    [text]="t('anybody.hint')"
+                                                                                    [readonly]="true"
+                                                                                />
+                                                                            </div>
+                                                                        </mosaik-choice>
+                                                                    }
+                                                                    @for (advisor of current.advisors; track advisor.id) {
+                                                                        <mosaik-choice
+                                                                            part="face"
+                                                                            [attr.test-id]="'booking-advisor-' + advisor.id"
+                                                                            [attr.aria-label]="advisor.name"
+                                                                            [value]="advisor.id.toString()"
+                                                                            [appearance]="'outline'"
+                                                                            [variant]="'primary'"
+                                                                        >
+                                                                            <span slot="checkmark" hidden></span>
+                                                                            <div slot="label" part="face-content">
+                                                                                @if (settings().showAdvisorPhoto) {
+                                                                                    <flamox-advisor-photo
+                                                                                        part="square"
+                                                                                        [name]="advisor.name"
+                                                                                        [avatarUrl]="advisor.avatarUrl"
+                                                                                    />
+                                                                                }
+                                                                                <mosaik-text part="face-name" [text]="advisor.name" />
+                                                                                <mosaik-text
+                                                                                    part="face-name face-note"
+                                                                                    [text]="advisor.role ?? t('advisor.role')"
+                                                                                    [readonly]="true"
+                                                                                />
+                                                                            </div>
+                                                                        </mosaik-choice>
+                                                                    }
+                                                                </mosaik-choice-group>
+                                                            </mosaik-scroll>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                @case ('time') {
+                                                    <div part="step">
+                                                        @if (current.person; as person) {
+                                                            <div part="person" [attr.test-id]="'booking-person'">
+                                                                @if (settings().showAdvisorPhoto) {
+                                                                    <flamox-advisor-photo
+                                                                        part="person-photo"
+                                                                        [name]="person.name"
+                                                                        [avatarUrl]="person.avatarUrl"
+                                                                    />
+                                                                }
+                                                                <div part="lines">
+                                                                    <mosaik-text [mosaikTypography]="'subtitle1'" [text]="person.name" [wrap]="true" />
+                                                                    <mosaik-text
+                                                                        [mosaikTypography]="'body2'"
+                                                                        [text]="person.role ?? t('advisor.role')"
+                                                                        [readonly]="true"
+                                                                        [wrap]="true"
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        @if (isPersonal()) {
+                                                            <ng-container [ngTemplateOutlet]="topicSelect" />
+                                                        }
+                                                        @if (current.isTimeTaken) {
+                                                            <mosaik-message
+                                                                role="alert"
+                                                                [attr.test-id]="'booking-time-taken'"
+                                                                [variant]="'warning'"
+                                                                [appearance]="'soft'"
+                                                                [icon]="'info'"
+                                                                [fit]="'width'"
+                                                                [header]="t('taken.title')"
+                                                                [content]="t('taken.text')"
+                                                            />
+                                                        }
+                                                        @if (current.slots === 'loading') {
+                                                            <mosaik-skeleton [height]="'330px'" [width]="'100%'" [shimmer]="true" aria-busy="true" />
+                                                        } @else if (current.slots === 'failed') {
+                                                            <div part="center low">
+                                                                <mosaik-error-state
+                                                                    [icon]="'errorState'"
+                                                                    [header]="t('slots.failed.title')"
+                                                                    [content]="t('slots.failed.text')"
+                                                                >
+                                                                    <mosaik-button
+                                                                        slot="actions"
+                                                                        [label]="t('actions.retry')"
+                                                                        [appearance]="'plain'"
+                                                                        [variant]="'primary'"
+                                                                        (click)="retrySlots.emit()"
+                                                                    />
+                                                                </mosaik-error-state>
+                                                            </div>
+                                                        } @else if (!hasFreeTimes()) {
+                                                            <div part="center low" [attr.test-id]="'booking-nothing-free'">
+                                                                <mosaik-empty-state
+                                                                    [icon]="'emptyState'"
+                                                                    [header]="advisor() ? t('slots.empty.advisor', advisor()!.name) : t('slots.empty.anybody')"
+                                                                    [content]="t(advisor() && !isPersonal() ? 'slots.empty.advisorText' : 'slots.empty.text')"
+                                                                />
+                                                            </div>
+                                                        } @else {
+                                                            <flamox-slot-picker
+                                                                [layout]="'week'"
+                                                                [days]="current.days"
+                                                                [timeZone]="current.timeZone"
+                                                                [locale]="current.locale"
+                                                                [startsAt]="fields.startsAt().value()"
+                                                                (startsAtChange)="fields.startsAt().value.set($event)"
+                                                            />
+                                                        }
+                                                    </div>
+                                                }
+                                                @case ('contact') {
+                                                    <form part="step" [attr.aria-label]="t('steps.contact.name')">
+                                                        <div part="fields">
+                                                            <mosaik-form-field [fieldState]="fields.salutation()">
+                                                                <mosaik-select
+                                                                    [attr.test-id]="'booking-salutation'"
+                                                                    [formField]="fields.salutation"
+                                                                    [label]="t('fields.salutation')"
+                                                                    [required]="true"
+                                                                    [variant]="'primary'"
+                                                                >
+                                                                    @for (salutation of salutations; track salutation.id) {
+                                                                        <mosaik-select-item [value]="salutation.id" [label]="t(salutation.name)" />
+                                                                    }
+                                                                </mosaik-select>
+                                                            </mosaik-form-field>
+                                                            <span part="gap" aria-hidden="true"></span>
+                                                            <mosaik-form-field [fieldState]="fields.firstName()">
+                                                                <mosaik-textbox
+                                                                    [attr.test-id]="'booking-first-name'"
+                                                                    [formField]="fields.firstName"
+                                                                    [name]="'given-name'"
+                                                                    [autocomplete]="true"
+                                                                    [label]="t('fields.firstName')"
+                                                                    [required]="true"
+                                                                    [maxlength]="limits.name"
+                                                                    [variant]="'primary'"
+                                                                />
+                                                            </mosaik-form-field>
+                                                            <mosaik-form-field [fieldState]="fields.lastName()">
+                                                                <mosaik-textbox
+                                                                    [attr.test-id]="'booking-last-name'"
+                                                                    [formField]="fields.lastName"
+                                                                    [name]="'family-name'"
+                                                                    [autocomplete]="true"
+                                                                    [label]="t('fields.lastName')"
+                                                                    [required]="true"
+                                                                    [maxlength]="limits.name"
+                                                                    [variant]="'primary'"
+                                                                />
+                                                            </mosaik-form-field>
+                                                            <mosaik-form-field [fieldState]="fields.email()">
+                                                                <mosaik-textbox
+                                                                    [attr.test-id]="'booking-email'"
+                                                                    [formField]="fields.email"
+                                                                    [name]="'email'"
+                                                                    [type]="'email'"
+                                                                    [autocomplete]="true"
+                                                                    [label]="t('fields.email')"
+                                                                    [required]="true"
+                                                                    [maxlength]="limits.email"
+                                                                    [variant]="'primary'"
+                                                                />
+                                                            </mosaik-form-field>
+                                                            <mosaik-form-field [fieldState]="fields.phone()">
+                                                                <mosaik-textbox
+                                                                    [attr.test-id]="'booking-phone'"
+                                                                    [formField]="fields.phone"
+                                                                    [name]="'tel'"
+                                                                    [type]="'tel'"
+                                                                    [autocomplete]="true"
+                                                                    [label]="t('fields.phone')"
+                                                                    [required]="true"
+                                                                    [maxlength]="limits.phone"
+                                                                    [variant]="'primary'"
+                                                                />
+                                                            </mosaik-form-field>
+                                                            @if (topic()?.atCustomer) {
+                                                                <mosaik-form-field [fieldState]="fields.street()">
+                                                                    <mosaik-textbox
+                                                                        [attr.test-id]="'booking-street'"
+                                                                        [formField]="fields.street"
+                                                                        [name]="'street'"
+                                                                        [label]="t('fields.street')"
+                                                                        [required]="true"
+                                                                        [maxlength]="limits.street"
+                                                                        [variant]="'primary'"
+                                                                    />
+                                                                </mosaik-form-field>
+                                                                <mosaik-form-field [fieldState]="fields.streetNumber()">
+                                                                    <mosaik-textbox
+                                                                        [attr.test-id]="'booking-street-number'"
+                                                                        [formField]="fields.streetNumber"
+                                                                        [name]="'street-number'"
+                                                                        [label]="t('fields.streetNumber')"
+                                                                        [required]="true"
+                                                                        [maxlength]="limits.streetNumber"
+                                                                        [variant]="'primary'"
+                                                                    />
+                                                                </mosaik-form-field>
+                                                                <mosaik-form-field [fieldState]="fields.postalCode()">
+                                                                    <mosaik-textbox
+                                                                        [attr.test-id]="'booking-postal-code'"
+                                                                        [formField]="fields.postalCode"
+                                                                        [name]="'postal-code'"
+                                                                        [label]="t('fields.postalCode')"
+                                                                        [required]="true"
+                                                                        [maxlength]="limits.postalCode"
+                                                                        [variant]="'primary'"
+                                                                    />
+                                                                </mosaik-form-field>
+                                                                <mosaik-form-field [fieldState]="fields.city()">
+                                                                    <mosaik-textbox
+                                                                        [attr.test-id]="'booking-city'"
+                                                                        [formField]="fields.city"
+                                                                        [name]="'city'"
+                                                                        [label]="t('fields.city')"
+                                                                        [required]="true"
+                                                                        [maxlength]="limits.city"
+                                                                        [variant]="'primary'"
+                                                                    />
+                                                                </mosaik-form-field>
+                                                            }
+                                                        </div>
+                                                        @if (current.products.length > 0) {
+                                                            <div part="products" [attr.test-id]="'booking-products'">
+                                                                <mosaik-text [mosaikTypography]="'body2Strong'" [text]="t('products')" />
+                                                                <div part="product-list">
+                                                                    @for (product of current.products; track $index) {
+                                                                        <div part="product">
+                                                                            <mosaik-text [text]="product.name" [wrap]="true" />
+                                                                            @if (product.choice) {
+                                                                                <mosaik-text
+                                                                                    [mosaikTypography]="'body2'"
+                                                                                    [text]="product.choice"
+                                                                                    [readonly]="true"
+                                                                                    [wrap]="true"
+                                                                                />
+                                                                            }
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        } @else if (current.asksForProduct) {
+                                                            <mosaik-form-field [fieldState]="fields.product()">
+                                                                <mosaik-textbox
+                                                                    [attr.test-id]="'booking-product'"
+                                                                    [formField]="fields.product"
+                                                                    [label]="t('product')"
+                                                                    [maxlength]="limits.product"
+                                                                    [variant]="'primary'"
+                                                                />
+                                                            </mosaik-form-field>
+                                                        }
+                                                        <mosaik-form-field [fieldState]="fields.message()">
+                                                            <mosaik-textbox
+                                                                [attr.test-id]="'booking-message'"
+                                                                [formField]="fields.message"
+                                                                [label]="t('fields.message')"
+                                                                [multiline]="true"
+                                                                [multilineRows]="3"
+                                                                [maxlength]="limits.message"
+                                                                [variant]="'primary'"
+                                                            />
+                                                        </mosaik-form-field>
+                                                        <mosaik-text [mosaikTypography]="'body2'" [text]="t('privacy')" [readonly]="true" [wrap]="true" />
+                                                        <mosaik-text
+                                                            part="message"
+                                                            aria-live="polite"
+                                                            [attr.test-id]="'booking-error'"
+                                                            [mosaikTypography]="'body2'"
+                                                            [variant]="'danger'"
+                                                            [text]="current.error"
+                                                            [wrap]="true"
+                                                        />
+                                                    </form>
+                                                }
+                                            }
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            @if (current.state === 'form') {
+                                <div part="bar" [inert]="isPreview()">
+                                    <div part="recap" aria-live="polite" [attr.test-id]="'booking-recap'">
+                                        @for (line of recap(); track $index) {
+                                            <mosaik-text
+                                                part="recap-line"
+                                                [mosaikTypography]="'body2'"
+                                                [changeEffect]="'roll'"
+                                                [text]="line"
+                                                [wrap]="true"
+                                                [readonly]="true"
+                                            />
+                                        }
+                                    </div>
+                                    <div part="actions">
+                                        <mosaik-button
+                                            part="action"
+                                            [attr.test-id]="'booking-back'"
+                                            [label]="t('actions.back')"
+                                            [appearance]="'outline'"
+                                            [disabled]="stepNumber() === 1 || current.isSubmitting"
+                                            (click)="back.emit()"
+                                        />
+                                        @switch (current.step) {
+                                            @case ('topic') {
+                                                <mosaik-button
+                                                    part="action"
+                                                    [attr.test-id]="'booking-next'"
+                                                    [label]="t('actions.toTime')"
+                                                    [appearance]="'solid'"
+                                                    [variant]="'primary'"
+                                                    (click)="next.emit()"
+                                                />
+                                            }
+                                            @case ('time') {
+                                                @if (current.slots === 'ready' && !hasFreeTimes() && !isPersonal()) {
+                                                    <mosaik-button
+                                                        part="action"
+                                                        [attr.test-id]="'booking-other-advisor'"
+                                                        [label]="t('actions.otherAdvisor')"
+                                                        [appearance]="'solid'"
+                                                        [variant]="'primary'"
+                                                        (click)="back.emit()"
+                                                    />
+                                                } @else {
+                                                    <mosaik-button
+                                                        part="action"
+                                                        [attr.test-id]="'booking-take-time'"
+                                                        [label]="t('actions.toContact')"
+                                                        [appearance]="'solid'"
+                                                        [variant]="'primary'"
+                                                        [disabled]="fields.startsAt().value() === ''"
+                                                        (click)="next.emit()"
+                                                    />
+                                                }
+                                            }
+                                            @case ('contact') {
+                                                <mosaik-button
+                                                    part="action"
+                                                    [attr.test-id]="'booking-submit'"
+                                                    [label]="t(topic()?.requiresConfirmation ? 'actions.request' : 'actions.book')"
+                                                    [appearance]="'solid'"
+                                                    [variant]="'primary'"
+                                                    [isBusy]="current.isSubmitting"
+                                                    (click)="book.emit()"
+                                                />
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </mosaik-card>
+                    <flamox-booking-extras part="extras" [inert]="isPreview()" [settings]="settings()" [trust]="current.trust" [locale]="current.locale" />
+                }
+                <footer part="legal" [inert]="isPreview()">
+                    <ng-content />
+                </footer>
+            </div>
+        </div>
+    </div>
+</mosaik-theme2>

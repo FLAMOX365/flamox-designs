@@ -54,11 +54,15 @@ export default [
                 {
                     enforceBuildableLibDependency: true,
                     allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?js$'],
+                    // The media share the directory of designs and never know each other.
                     depConstraints: [
-                        {
-                            sourceTag: '*',
-                            onlyDependOnLibsWithTags: ['*'],
-                        },
+                        { sourceTag: 'scope:design', onlyDependOnLibsWithTags: ['scope:design'] },
+                        ...['website', 'booking', 'email', 'document'].map((medium) => ({
+                            sourceTag: `scope:${medium}`,
+                            onlyDependOnLibsWithTags: ['scope:design', `scope:${medium}`],
+                        })),
+                        { sourceTag: 'scope:showcase', onlyDependOnLibsWithTags: ['*'] },
+                        { sourceTag: 'scope:tooling', onlyDependOnLibsWithTags: ['scope:tooling'] },
                     ],
                 },
             ],

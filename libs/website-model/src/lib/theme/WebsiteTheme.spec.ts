@@ -1,7 +1,7 @@
 // #region Imports
 
+import { Color } from '@flamox365/design-model';
 import { describe, expect, it } from 'vitest';
-import { Color } from './Color.js';
 import { defaultWebsiteSettings } from './IWebsiteSettings.js';
 import { WebsiteTheme } from './WebsiteTheme.js';
 

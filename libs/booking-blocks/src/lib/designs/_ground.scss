@@ -1,0 +1,53 @@
+@use './heading' as look;
+
+// The text stands on the ground of the page and the picture beside or behind it. Without a picture its place shows the color of the organization.
+@mixin page-ground {
+    // The element makes the rule stronger than the text color of the main color in the head.
+    mosaik-text[part='title'] {
+        @include look.heading;
+    }
+
+    [part='illustration'] {
+        background: var(--booking-ground, var(--mosaik-scheme-background));
+
+        --hero-text-color: var(--mosaik-scheme-foreground);
+        --illustration-mesh-start-color: var(--booking-ground, var(--mosaik-scheme-background));
+        --illustration-mesh-middle-color: var(--booking-ground, var(--mosaik-scheme-background));
+        --illustration-mesh-end-color: var(--booking-ground, var(--mosaik-scheme-background));
+        --illustration-mesh-ripple-color: var(--booking-ground, var(--mosaik-scheme-background));
+    }
+
+    [part='content']::after {
+        position: absolute;
+        background: var(--hero-color, var(--company, var(--mosaik-color-primary-300)));
+        content: '';
+    }
+
+    [part='illustration'][data-surface='gradient']:not([data-unknown]) [part='content']::after {
+        background: linear-gradient(130deg, color-mix(in oklab, var(--company) 62%, black), var(--company) 48%, var(--booking-second, var(--company)));
+    }
+
+    [part='illustration'][data-surface='picture'] [part='content']::after,
+    [part='picture']::after {
+        display: none;
+    }
+
+    [part='header'],
+    [part='headline'] {
+        position: relative;
+        z-index: 1;
+    }
+
+    [part='logo'] mosaik-image {
+        filter: none;
+    }
+
+    // A dark ground swallows a dark logo, so it stands on a white plate there, as in the emails. The plate takes no space of its own.
+    [part='logo']:not([data-look='original']) {
+        $plate: light-dark(transparent, white);
+
+        background: $plate;
+        border-radius: 4px;
+        box-shadow: 0 0 0 8px $plate;
+    }
+}

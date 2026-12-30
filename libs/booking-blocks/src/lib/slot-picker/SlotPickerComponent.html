@@ -1,0 +1,138 @@
+@let t = text();
+@if (layout() === 'week') {
+    <div part="week">
+        <div part="week-head">
+            <mosaik-text
+                part="week-title"
+                role="heading"
+                aria-level="3"
+                [attr.test-id]="'appointment-slot-month'"
+                [changeEffect]="'roll'"
+                [text]="monthLabel()"
+            />
+            <div part="arrows">
+                <mosaik-button
+                    part="round"
+                    [attr.test-id]="'appointment-slot-previous-week'"
+                    [attr.aria-label]="t('slots.previousWeek')"
+                    [iconName]="'chevronLeft'"
+                    [appearance]="'outline'"
+                    [disabled]="disabled() || week() === 0"
+                    (click)="showWeek(-1)"
+                />
+                <mosaik-button
+                    part="round"
+                    [attr.test-id]="'appointment-slot-next-week'"
+                    [attr.aria-label]="t('slots.nextWeek')"
+                    [iconName]="'chevronRight'"
+                    [appearance]="'outline'"
+                    [disabled]="disabled() || week() >= weekCount() - 1"
+                    (click)="showWeek(1)"
+                />
+            </div>
+        </div>
+        <div part="days" role="group" [attr.aria-label]="t('slots.day')">
+            @for (day of weekDays(); track $index) {
+                <mosaik-button
+                    part="day"
+                    [attr.test-id]="'appointment-slot-day-' + day.day"
+                    [attr.aria-pressed]="day.day === selectedDay()"
+                    [attr.aria-label]="day.label"
+                    [attr.data-chosen]="day.day === selectedDay() ? '' : null"
+                    [attr.data-closed]="day.isOpen ? null : ''"
+                    [fit]="'width'"
+                    [disabled]="disabled() || !day.isOpen"
+                    [appearance]="'outline'"
+                    [variant]="'neutral'"
+                    (click)="chooseDay(day.day)"
+                >
+                    <span slot="label" part="day-label">
+                        <mosaik-text part="day-weekday" [changeEffect]="'roll'" [text]="day.weekday" />
+                        <mosaik-text part="day-number" [changeEffect]="'roll'" [text]="day.number" />
+                    </span>
+                </mosaik-button>
+            }
+        </div>
+        <mosaik-text
+            part="week-title"
+            role="heading"
+            aria-level="3"
+            aria-live="polite"
+            [attr.test-id]="'appointment-slot-day'"
+            [changeEffect]="'roll'"
+            [text]="dayLabel() ? t('slots.freeOn', dayLabel()) : ''"
+        />
+        <div part="cells" role="group" [attr.aria-label]="dayLabel()">
+            @for (cell of slotCells(); track cell.key) {
+                @if (cell.startsAt) {
+                    <mosaik-button
+                        part="cell"
+                        [attr.test-id]="'appointment-slot-' + cell.label"
+                        [attr.aria-pressed]="cell.startsAt === startsAt()"
+                        [label]="cell.label"
+                        [fit]="'width'"
+                        [disabled]="disabled()"
+                        [appearance]="cell.startsAt === startsAt() ? 'solid' : 'outline'"
+                        [variant]="cell.startsAt === startsAt() ? 'primary' : 'neutral'"
+                        (click)="startsAt.set(cell.startsAt)"
+                    />
+                } @else {
+                    <span part="vacant" aria-hidden="true"></span>
+                }
+            }
+        </div>
+    </div>
+} @else {
+    <div part="root">
+        <mosaik-calendar
+            part="calendar"
+            [attr.test-id]="'appointment-slot-calendar'"
+            [attr.aria-label]="t('slots.day')"
+            [value]="calendarValue()"
+            [displayDate]="calendarValue()"
+            [minDate]="firstDay()"
+            [maxDate]="lastDay()"
+            [blackoutDates]="closedDays()"
+            [selectionMode]="'single'"
+            [firstDayOfWeek]="1"
+            [locale]="locale()"
+            [showAdjacent]="false"
+            [isTodayHighlighted]="false"
+            [variant]="'primary'"
+            [appearance]="'plain'"
+            [disabled]="disabled()"
+            (dateChanged)="selectDay($event)"
+        />
+        <div part="day-view">
+            <mosaik-text
+                part="day-name"
+                aria-live="polite"
+                [attr.test-id]="'appointment-slot-day'"
+                [mosaikTypography]="'subtitle1'"
+                [text]="dayLabel()"
+                [wrap]="true"
+            />
+            <div part="slots">
+                @for (group of groups(); track group.labelKey) {
+                    <div part="group">
+                        <mosaik-text [mosaikTypography]="'body2'" [text]="t(group.labelKey)" [readonly]="true" />
+                        <div part="times" role="group" [attr.aria-label]="t(group.labelKey)">
+                            @for (slot of group.slots; track slot.startsAt) {
+                                <mosaik-button
+                                    [attr.test-id]="'appointment-slot-' + slot.label"
+                                    [attr.aria-pressed]="slot.startsAt === startsAt()"
+                                    [label]="slot.label"
+                                    [fit]="'width'"
+                                    [disabled]="disabled()"
+                                    [appearance]="slot.startsAt === startsAt() ? 'solid' : 'outline'"
+                                    [variant]="slot.startsAt === startsAt() ? 'primary' : 'neutral'"
+                                    (click)="startsAt.set(slot.startsAt)"
+                                />
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

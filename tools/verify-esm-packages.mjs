@@ -32,7 +32,6 @@ export async function verifyEsmPackages({ root = workspaceRoot, pack = false } =
         const relativeRoot = path.relative(root, packageRoot).replaceAll('\\', '/');
         const manifest = readJson(path.join(packageRoot, 'package.json'));
         if (manifest.type !== 'module') errors.push(`${relativeRoot}/package.json must declare "type": "module".`);
-        if (!manifest.exports) errors.push(`${relativeRoot}/package.json must define an ESM exports map.`);
         checkExports(manifest.exports, `${relativeRoot}/package.json#exports`, errors);
         for (const sourceFile of walkFiles(packageRoot, sourceExtensions)) {
             const text = fs.readFileSync(sourceFile, 'utf8');
@@ -65,6 +64,7 @@ export async function verifyEsmPackages({ root = workspaceRoot, pack = false } =
         const built = readJson(builtManifest);
         if (built.name !== manifest.name || built.version !== manifest.version)
             errors.push(`dist/${relativeRoot}/package.json has stale package identity or version. Rebuild before publishing.`);
+        if (!built.exports) errors.push(`dist/${relativeRoot}/package.json must define an ESM exports map.`);
         checkExports(built.exports, `dist/${relativeRoot}/package.json#exports`, errors);
         try {
             const targets = requiredFiles(built);
@@ -174,7 +174,11 @@ function requiredFiles(manifest) {
         Object.values(value).forEach(visit);
     };
     visit(manifest.exports);
-    for (const field of ['main', 'module', 'types', 'typings']) if (manifest[field] !== undefined) add(manifest[field]);
+    // Unlike exports, these fields may omit the leading "./"; Angular's packager writes them that way.
+    for (const field of ['main', 'module', 'types', 'typings']) {
+        const value = manifest[field];
+        if (value !== undefined) add(typeof value === 'string' && !value.startsWith('.') ? `./${value}` : value);
+    }
     if (typeof manifest.bin === 'string') add(manifest.bin);
     else if (manifest.bin && typeof manifest.bin === 'object' && !Array.isArray(manifest.bin)) Object.values(manifest.bin).forEach(add);
     else if (manifest.bin !== undefined) throw new Error('Package bin entries must name concrete executable files.');

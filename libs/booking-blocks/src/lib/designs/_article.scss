@@ -1,0 +1,97 @@
+// Article: a low head, then topics and products as framed cards in several columns.
+
+@use './ground';
+
+@mixin page {
+    [part='page'][data-design='article'] {
+        [part='column'] {
+            max-width: 1160px;
+        }
+
+        [part='topics']::part(root),
+        [part='product-list'] {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+            gap: 14px;
+        }
+
+        [part='tile'],
+        [part='product'] {
+            min-height: 96px;
+        }
+
+        [part='product'] {
+            box-sizing: border-box;
+            padding: 14px;
+            border: 1px solid var(--mosaik-scheme-highlight);
+            border-radius: calc(var(--mosaik-layout-radius) * 1.25);
+            background: var(--mosaik-scheme-surface);
+        }
+    }
+}
+
+@mixin hero {
+    :host([data-design='article']) {
+        --booking-ground: var(--booking-sunken);
+
+        @include ground.page-ground;
+
+        // Text and picture share the head in equal halves.
+        [part='content'] {
+            position: relative;
+            min-height: 396px;
+            padding: 32px calc(min(100%, 1160px) / 2 + 30px) 32px 48px;
+            gap: 24px;
+        }
+
+        [part='content']::after,
+        [part='picture'] {
+            top: 32px;
+            right: max(48px, calc(50% - 532px));
+            bottom: 32px;
+            left: auto;
+            width: min(50% - 48px, 532px);
+            overflow: hidden;
+            border-radius: calc(var(--mosaik-layout-radius) * 1.75);
+        }
+
+        [part='content']::after {
+            right: 48px;
+        }
+
+        [part='headline'] {
+            margin-block: auto;
+        }
+
+        [part='title'] {
+            --text-font-size: clamp(32px, 3.7cqw, 50px);
+        }
+
+        @container (max-width: 900px) {
+            [part='content'] {
+                min-height: 0;
+                padding: 18px 18px 236px;
+            }
+
+            [part='content']::after,
+            [part='picture'] {
+                top: auto;
+                right: 18px;
+                bottom: 12px;
+                left: 18px;
+                width: auto;
+                height: 200px;
+            }
+
+            [part='title'] {
+                --text-font-size: 28px;
+            }
+        }
+    }
+}
+
+@mixin extras {
+    :host([data-design='article']) {
+        --booking-chapter-size: 22px;
+    }
+}

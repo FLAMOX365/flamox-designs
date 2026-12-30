@@ -18,7 +18,7 @@ describe('GitHub request boundary', () => {
     it('sends JSON through stdin with the existing job token and bounded direct CLI execution', async () => {
         // arrange
         const input = vi.fn();
-        const endpoint = 'repos/FLAMOX365/flamox-website-blocks/issues/7/comments';
+        const endpoint = 'repos/FLAMOX365/flamox-designs/issues/7/comments';
 
         vi.stubEnv('GH_TOKEN', 'synthetic-workflow-token');
         system.execFile.mockImplementation((_command, _arguments, _options, callback) => ({
@@ -64,7 +64,7 @@ describe('GitHub request boundary', () => {
             }));
 
             // act
-            const result = await requestGitHub('POST', `repos/FLAMOX365/flamox-website-blocks/${path}`, {
+            const result = await requestGitHub('POST', `repos/FLAMOX365/flamox-designs/${path}`, {
                 ref: 'dependabot/npm_and_yarn/frameworks',
             });
 

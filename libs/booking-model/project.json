@@ -1,0 +1,42 @@
+{
+    "name": "booking-model",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/booking-model/src",
+    "projectType": "library",
+    "tags": ["scope:booking"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/booking-model",
+                "tsConfig": "libs/booking-model/tsconfig.lib.json",
+                "packageJson": "libs/booking-model/package.json",
+                "main": "libs/booking-model/src/index.ts",
+                "assets": [
+                    "libs/booking-model/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/booking-model/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/booking-model"
+            }
+        }
+    }
+}

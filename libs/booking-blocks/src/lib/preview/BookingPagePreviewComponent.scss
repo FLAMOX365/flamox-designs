@@ -1,0 +1,22 @@
+// The preview has the height of a 1280 × 800 screen, so that a design whose head fills the screen looks as it does for customers.
+:host {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--mosaik-scheme-highlight);
+    border-radius: var(--mosaik-layout-radius);
+    width: 100%;
+    flex: none;
+    margin-inline: auto;
+
+    --booking-page-min-height: 800px;
+}
+
+:host([data-device='mobile']) {
+    max-width: 390px;
+}
+
+// A desktop page is laid out at the width of a screen and scaled down, so that it shows the desktop arrangement. With more space it grows like on a wider screen.
+:host([data-device='desktop']) [part='screen'] {
+    width: max(1280px, 100%);
+    zoom: var(--preview-zoom, 1);
+}

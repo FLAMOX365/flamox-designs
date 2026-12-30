@@ -1,0 +1,51 @@
+{
+    "name": "@flamox365/booking-blocks",
+    "version": "0.0.0",
+    "description": "The look of FLAMOX365 booking pages: designs, steps and appointment page as Angular components built with Mosaik.",
+    "keywords": [
+        "angular",
+        "booking",
+        "appointment",
+        "design",
+        "components"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-designs#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-designs/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-designs.git",
+        "directory": "libs/booking-blocks"
+    },
+    "license": "MIT",
+    "type": "module",
+    "files": [
+        "fesm2022/**/*.mjs",
+        "types/**/*.d.ts",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "@flamox365/booking-model": "workspace:^",
+        "@flamox365/design-model": "workspace:^",
+        "tslib": "^2.9.1"
+    },
+    "peerDependencies": {
+        "@angular/common": "^22.3.0",
+        "@angular/core": "^22.3.0",
+        "@angular/forms": "^22.3.0",
+        "@pixel-brewery/mosaik-elements-angular": "^0.1.288",
+        "@pixel-brewery/mosaik-elements-foundation": "^0.1.288",
+        "@pixel-brewery/mosaik-themes": "^0.1.288",
+        "rxjs": "^7.8.2"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

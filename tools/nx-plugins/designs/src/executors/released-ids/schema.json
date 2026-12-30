@@ -1,0 +1,14 @@
+{
+    "$schema": "https://json-schema.org/draft-07/schema",
+    "title": "Prove that no released identifier vanished",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["file"],
+    "properties": {
+        "file": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The checked-in list of identifiers; the path starts at the workspace root."
+        }
+    }
+}

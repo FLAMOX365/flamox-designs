@@ -1,0 +1,58 @@
+:host {
+    display: block;
+    width: 100%;
+}
+
+[part='seal'] {
+    height: auto;
+    flex: none;
+
+    --success-state-header-font-size: var(--mosaik-typography-headline5-font-size);
+    --success-state-header-font-line-height: var(--mosaik-typography-headline5-line-height);
+    --success-state-font-size: var(--mosaik-typography-body1-font-size);
+}
+
+[part='tiles'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 18px;
+}
+
+[part='tile-icon'],
+[part='clock'] {
+    width: 44px;
+    height: 44px;
+    flex: none;
+}
+
+[part='tile-icon'] {
+    display: grid;
+    place-items: center;
+
+    --icon-size: 32px;
+}
+
+[part='root'] {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+[part='tile'] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+[part='tile-text'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+[part='status'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

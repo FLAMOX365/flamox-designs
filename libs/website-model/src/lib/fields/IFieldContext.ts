@@ -1,4 +1,4 @@
-import type { DesignId } from '../theme/designs.js';
+import type { DesignId } from '@flamox365/design-model';
 
 /**
  * The parts of a website that decide about the availability of a setting.

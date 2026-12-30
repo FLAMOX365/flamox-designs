@@ -1,10 +1,14 @@
 {
-    "name": "flamox-website-blocks",
+    "name": "flamox-designs",
     "version": "0.0.0",
-    "description": "Website blocks, designs and templates of FLAMOX365 for Astro",
+    "description": "Designs, blocks and templates of FLAMOX365 for websites, booking pages, emails and PDFs",
     "keywords": [
+        "angular",
         "astro",
         "website",
+        "email",
+        "pdf",
+        "booking",
         "blocks",
         "components",
         "templates",
@@ -13,13 +17,13 @@
         "monorepo",
         "nx"
     ],
-    "homepage": "https://github.com/FLAMOX365/flamox-website-blocks#readme",
+    "homepage": "https://github.com/FLAMOX365/flamox-designs#readme",
     "bugs": {
-        "url": "https://github.com/FLAMOX365/flamox-website-blocks/issues"
+        "url": "https://github.com/FLAMOX365/flamox-designs/issues"
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/FLAMOX365/flamox-website-blocks.git"
+        "url": "https://github.com/FLAMOX365/flamox-designs.git"
     },
     "author": "FLAMOX365",
     "license": "MIT",
@@ -42,10 +46,11 @@
         "format:check": "nx format:check --all",
         "spell": "cspell --gitignore --no-progress",
         "ci:check": "vitest run --config=tools/vitest.config.mjs",
+        "verify:ids": "nx run design-model:released-ids",
         "verify:esm": "node tools/verify-esm-packages.mjs",
         "verify": "yarn format && yarn verify:checks",
         "verify:ci": "yarn format:check && yarn verify:checks",
-        "verify:checks": "yarn ci:check && yarn lint && yarn typecheck && yarn test && yarn spell && yarn build && yarn verify:esm --pack",
+        "verify:checks": "yarn ci:check && yarn verify:ids && yarn lint && yarn typecheck && yarn test && yarn spell && yarn build && yarn verify:esm --pack",
         "release:patch": "gh workflow run release.yml --ref main -f specifier=patch",
         "release:minor": "gh workflow run release.yml --ref main -f specifier=minor",
         "release:major": "gh workflow run release.yml --ref main -f specifier=major",
@@ -53,6 +58,14 @@
         "update": "yarn upgrade-interactive"
     },
     "devDependencies": {
+        "@angular/cdk": "22.3.2",
+        "@angular/common": "22.3.2",
+        "@angular/compiler": "22.3.2",
+        "@angular/compiler-cli": "22.3.2",
+        "@angular/core": "22.3.2",
+        "@angular/forms": "22.3.2",
+        "@angular/platform-browser": "22.3.2",
+        "@angular/router": "22.3.2",
         "@astrojs/check": "0.9.12",
         "@commitlint/cli": "21.3.0",
         "@commitlint/config-conventional": "21.3.0",
@@ -61,11 +74,16 @@
         "@nx/eslint-plugin": "24.2.1",
         "@nx/js": "24.2.1",
         "@nx/vitest": "24.2.1",
+        "@pixel-brewery/mosaik-elements-angular": "^0.1.288",
+        "@pixel-brewery/mosaik-elements-foundation": "^0.1.288",
+        "@pixel-brewery/mosaik-icons": "^0.1.288",
+        "@pixel-brewery/mosaik-themes": "^0.1.288",
         "@stylistic/eslint-plugin": "6.1.1",
         "@swc-node/register": "1.12.1",
         "@swc/core": "1.16.32",
         "@swc/helpers": "0.5.24",
         "@types/node": "26.6.12",
+        "@types/qrcode": "1.5.6",
         "@typescript-eslint/parser": "8.77.0",
         "@vitest/coverage-v8": "5.1.2",
         "astro": "7.5.3",
@@ -75,11 +93,14 @@
         "eslint-config-prettier": "10.2.0",
         "eslint-plugin-astro": "3.2.3",
         "husky": "9.1.7",
+        "jsdom": "31.0.1",
         "jsonc-eslint-parser": "3.3.2",
         "lint-staged": "17.7.1",
+        "ng-packagr": "22.3.0",
         "nx": "24.2.1",
         "prettier": "3.10.3",
         "prettier-plugin-astro": "1.1.2",
+        "rxjs": "7.8.2",
         "tslib": "2.9.1",
         "typescript": "6.0.3",
         "typescript-eslint": "8.77.0",
@@ -89,7 +110,8 @@
     },
     "workspaces": [
         "libs/*",
-        "apps/*"
+        "apps/*",
+        "tools/nx-plugins/*"
     ],
     "resolutions": {
         "@lit-labs/ssr/parse5": "^8.1.1",

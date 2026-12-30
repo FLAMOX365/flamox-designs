@@ -10,13 +10,13 @@
         "design",
         "zod"
     ],
-    "homepage": "https://github.com/FLAMOX365/flamox-website-blocks#readme",
+    "homepage": "https://github.com/FLAMOX365/flamox-designs#readme",
     "bugs": {
-        "url": "https://github.com/FLAMOX365/flamox-website-blocks/issues"
+        "url": "https://github.com/FLAMOX365/flamox-designs/issues"
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/FLAMOX365/flamox-website-blocks.git",
+        "url": "https://github.com/FLAMOX365/flamox-designs.git",
         "directory": "libs/website-model"
     },
     "license": "MIT",
@@ -41,6 +41,7 @@
         "node": ">=22.18.0"
     },
     "dependencies": {
+        "@flamox365/design-model": "workspace:^",
         "zod": "^4.6.7"
     },
     "publishConfig": {

@@ -1,0 +1,179 @@
+@let t = text();
+@let current = page();
+@let appointment = current.appointment;
+<div part="page" [attr.test-id]="'appointment-page'">
+    <flamox-booking-hero
+        [organization]="current.brand?.name ?? ''"
+        [logoUrl]="current.brand?.logoUrl ?? null"
+        [color]="current.brand?.primaryColor ?? null"
+        [headline]="headline()"
+        [text]="appointment ? t('manage.hero') : ''"
+    />
+    <div part="deal" [attr.data-solo]="current.state === 'unavailable' ? '' : null">
+        @if (current.state === 'loading') {
+            <mosaik-skeleton [height]="'560px'" [width]="'100%'" [shimmer]="true" />
+            <mosaik-skeleton [height]="'560px'" [width]="'100%'" [shimmer]="true" />
+        } @else if (current.state === 'unavailable') {
+            <mosaik-card part="panel">
+                <mosaik-card-content part="body">
+                    <div part="center" [attr.test-id]="'appointment-unavailable'">
+                        <mosaik-error-state [icon]="'errorState'" [header]="t('manage.unavailable.title')" [content]="t('manage.unavailable.text')">
+                            <mosaik-button slot="actions" [label]="t('actions.retry')" [appearance]="'plain'" [variant]="'primary'" (click)="retry.emit()" />
+                        </mosaik-error-state>
+                    </div>
+                </mosaik-card-content>
+            </mosaik-card>
+        } @else {
+            @if (appointment) {
+                <flamox-appointment-summary-card part="advisor" [appointment]="appointment" [locale]="current.locale" />
+            }
+            <mosaik-card part="panel" [flamoxStepScroll]="current.state">
+                @if (current.state === 'reschedule') {
+                    <mosaik-card-header slot="header" [text]="t('manage.reschedule.title')" [subText]="t('manage.reschedule.text')" />
+                }
+                <mosaik-card-content part="body">
+                    @if (current.state === 'overview') {
+                        <div part="center">
+                            <div part="result">
+                                @if (appointment) {
+                                    <flamox-appointment-confirmation [appointment]="appointment" [locale]="current.locale" [celebrate]="current.hasMoved" />
+                                }
+                                @if (preparation().length > 0) {
+                                    <div part="preparation" [attr.test-id]="'appointment-preparation'">
+                                        <mosaik-text [text]="t('confirmation.preparation')" [mosaikTypography]="'subtitle2'" />
+                                        <ul>
+                                            @for (item of preparation(); track $index) {
+                                                <li><mosaik-text [text]="item" [wrap]="true" /></li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+                                @if (isOpen() && appointment?.hasRoute) {
+                                    <div part="route">
+                                        <mosaik-button
+                                            [attr.test-id]="'appointment-plan-route'"
+                                            [iconName]="'map'"
+                                            [label]="t('actions.planRoute')"
+                                            [appearance]="'outline'"
+                                            (click)="planRoute.emit()"
+                                        />
+                                    </div>
+                                }
+                                @if (closedChangeText()) {
+                                    <mosaik-message
+                                        [attr.test-id]="'appointment-change-closed'"
+                                        [variant]="'info'"
+                                        [appearance]="'soft'"
+                                        [icon]="'info'"
+                                        [fit]="'width'"
+                                        [content]="closedChangeText()"
+                                    />
+                                }
+                                <mosaik-text
+                                    part="message"
+                                    aria-live="polite"
+                                    [attr.test-id]="'appointment-error'"
+                                    [mosaikTypography]="'body2'"
+                                    [variant]="'danger'"
+                                    [text]="current.error"
+                                    [alignment]="'center'"
+                                    [wrap]="true"
+                                />
+                            </div>
+                        </div>
+                    } @else {
+                        <div part="times">
+                            @if (current.slots === 'loading') {
+                                <mosaik-skeleton [height]="'330px'" [width]="'100%'" [shimmer]="true" aria-busy="true" />
+                            } @else if (current.slots === 'failed') {
+                                <div part="center low">
+                                    <mosaik-error-state [icon]="'errorState'" [header]="t('slots.failed.title')" [content]="t('slots.failed.text')">
+                                        <mosaik-button
+                                            slot="actions"
+                                            [label]="t('actions.retry')"
+                                            [appearance]="'plain'"
+                                            [variant]="'primary'"
+                                            (click)="retrySlots.emit()"
+                                        />
+                                    </mosaik-error-state>
+                                </div>
+                            } @else if (!hasFreeTimes()) {
+                                <div part="center low">
+                                    <mosaik-empty-state
+                                        [icon]="'emptyState'"
+                                        [header]="t('slots.empty.advisor', appointment?.advisor?.name ?? '')"
+                                        [content]="t('slots.empty.text')"
+                                    />
+                                </div>
+                            } @else {
+                                <flamox-slot-picker
+                                    [days]="current.days"
+                                    [timeZone]="appointment?.timeZone"
+                                    [locale]="current.locale"
+                                    [disabled]="current.isSaving"
+                                    [(startsAt)]="startsAt"
+                                />
+                            }
+                            <mosaik-text
+                                part="message"
+                                aria-live="polite"
+                                [mosaikTypography]="'body2'"
+                                [variant]="'danger'"
+                                [text]="current.error"
+                                [wrap]="true"
+                            />
+                        </div>
+                    }
+                </mosaik-card-content>
+                @if (current.state === 'reschedule') {
+                    <mosaik-card-actions slot="actions">
+                        <mosaik-button
+                            slot="prefix"
+                            [attr.test-id]="'appointment-reschedule-back'"
+                            [iconName]="'arrowLeft'"
+                            [label]="t('actions.back')"
+                            [appearance]="'plain'"
+                            [disabled]="current.isSaving"
+                            (click)="closeReschedule.emit()"
+                        />
+                        <mosaik-button
+                            slot="suffix"
+                            [attr.test-id]="'appointment-reschedule-save'"
+                            [label]="t('actions.reschedule')"
+                            [appearance]="'solid'"
+                            [variant]="'primary'"
+                            [isBusy]="current.isSaving"
+                            [disabled]="startsAt() === ''"
+                            (click)="reschedule.emit()"
+                        />
+                    </mosaik-card-actions>
+                } @else if (appointment?.canChange) {
+                    <mosaik-card-actions slot="actions">
+                        <mosaik-press-button
+                            slot="prefix"
+                            [attr.test-id]="'appointment-cancel'"
+                            [label]="t('actions.cancel')"
+                            [appearance]="'plain'"
+                            [variant]="'danger'"
+                            [disabled]="current.isSaving"
+                            (pressed)="cancelAppointment.emit()"
+                        />
+                        @if (appointment?.canReschedule) {
+                            <mosaik-button
+                                slot="suffix"
+                                [attr.test-id]="'appointment-reschedule'"
+                                [iconName]="'calendar'"
+                                [label]="t('actions.reschedule')"
+                                [appearance]="'solid'"
+                                [variant]="'primary'"
+                                [disabled]="current.isSaving"
+                                (click)="openReschedule.emit()"
+                            />
+                        }
+                    </mosaik-card-actions>
+                }
+            </mosaik-card>
+        }
+        <footer part="legal"><ng-content /></footer>
+    </div>
+</div>

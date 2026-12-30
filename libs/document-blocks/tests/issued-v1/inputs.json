@@ -1,0 +1,1514 @@
+{
+    "picture": {
+        "$buffer": "/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAwAEADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCGAlV2AAAAAAAAAAAAAAAAAAAAAA//2Q=="
+    },
+    "contents": {
+        "OFFER": {
+            "kind": "OFFER",
+            "documentTitle": "Angebot AN-2026-0118",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Angebot",
+            "number": "AN-2026-0118",
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": ["Frau", "Miriam Bergmann", "Lindenweg 8", "26129 Oldenburg"],
+            "facts": [
+                { "label": "Datum", "value": "30.12.2026" },
+                { "label": "Gültig bis", "value": "27.01.2027" },
+                { "label": "Ansprechpartner", "value": "Jana Petersen" },
+                { "label": "Kundennummer", "value": "K-10482" }
+            ],
+            "total": { "label": "Gesamtbetrag brutto", "value": "4.858,00 €" },
+            "contact": { "name": "Jana Petersen", "role": "Beratung und Planung", "phone": "0441 1234567", "email": "jana.petersen@example.com" },
+            "salutation": "Sehr geehrte Frau Bergmann,",
+            "introduction": [
+                "vielen Dank für das Gespräch in unserem Studio. Wie besprochen bieten wir Ihnen den Kaminofen mit Lieferung, Montage und Anschluss an."
+            ],
+            "parts": [
+                {
+                    "type": "POSITIONS",
+                    "currency": "EUR",
+                    "rows": [
+                        {
+                            "positionNumber": 1,
+                            "label": "1",
+                            "title": "Kaminofen Nordlicht 6",
+                            "description": ["Stahl schwarz, Verkleidung aus Speckstein, Nennwärmeleistung 6 kW, Tür rechts"],
+                            "quantity": "1 Stück",
+                            "unitPrice": "2.764,71 €",
+                            "total": "2.764,71 €",
+                            "amount": 276471
+                        },
+                        {
+                            "positionNumber": 2,
+                            "label": "2",
+                            "title": "Rauchrohr-Set 150 mm",
+                            "description": ["Gussgrau, zwei Bögen mit Reinigungsöffnung, ein gerades Rohr 500 mm"],
+                            "quantity": "1 Set",
+                            "unitPrice": "326,89 €",
+                            "total": "326,89 €",
+                            "amount": 32689
+                        },
+                        {
+                            "positionNumber": 3,
+                            "label": "3",
+                            "title": "Funkenschutzplatte aus Glas",
+                            "description": ["110 × 130 cm, 6 mm, vordere Ecken abgeschrägt"],
+                            "quantity": "1 Stück",
+                            "unitPrice": "184,03 €",
+                            "total": "184,03 €",
+                            "amount": 18403
+                        },
+                        {
+                            "positionNumber": 4,
+                            "label": "4",
+                            "title": "Lieferung und Aufstellung",
+                            "description": ["Aufstellen zu zweit am vorbereiteten Platz, Verpackung nehmen wir mit"],
+                            "quantity": "1 Pauschale",
+                            "unitPrice": "453,78 €",
+                            "total": "453,78 €",
+                            "amount": 45378
+                        },
+                        {
+                            "positionNumber": 5,
+                            "label": "5",
+                            "title": "Anschluss an den Schornstein",
+                            "description": ["Kernbohrung, Wandfutter und fachgerechter Anschluss"],
+                            "quantity": "1 Pauschale",
+                            "unitPrice": "352,94 €",
+                            "total": "352,94 €",
+                            "amount": 35294
+                        }
+                    ]
+                },
+                {
+                    "type": "TOTALS",
+                    "rows": [
+                        { "label": "Gesamtbetrag netto", "value": "4.082,35 €" },
+                        { "label": "zzgl. Umsatzsteuer 19 %", "value": "775,65 €" }
+                    ],
+                    "total": { "label": "Gesamtbetrag brutto", "value": "4.858,00 €" }
+                },
+                {
+                    "type": "SECTIONS",
+                    "sections": [
+                        {
+                            "heading": "Zahlung",
+                            "paragraphs": [
+                                "40 % Anzahlung bei Auftragserteilung, der Rest nach der Montage. Jeweils zahlbar innerhalb von 14 Tagen ohne Abzug."
+                            ]
+                        },
+                        {
+                            "heading": "Lieferung und Montage",
+                            "paragraphs": ["Voraussichtlich sechs Wochen nach Ihrem Auftrag. Den genauen Termin stimmen wir mit Ihnen ab."]
+                        },
+                        { "heading": "Gültigkeit", "paragraphs": ["An dieses Angebot halten wir uns bis einschließlich 27.01.2027 gebunden."] }
+                    ]
+                },
+                {
+                    "type": "CLOSING",
+                    "paragraphs": ["Sagt Ihnen unser Angebot zu? Dann freuen wir uns auf Ihren Auftrag. Bei Fragen sind wir gern für Sie da."],
+                    "greeting": "Mit freundlichen Grüßen",
+                    "name": "Jana Petersen",
+                    "lines": ["Beratung und Planung"],
+                    "notice": null
+                },
+                {
+                    "type": "ACCEPTANCE",
+                    "heading": "Auftrag erteilen",
+                    "text": "Hiermit nehme ich das Angebot AN-2026-0118 an.",
+                    "signature": { "label": "Unterschrift", "signaturePng": null, "placeAndDate": null }
+                },
+                { "type": "AREAS" }
+            ],
+            "steps": [
+                "Sie nehmen das Angebot online oder mit Ihrer Unterschrift an.",
+                "Wir bestätigen den Auftrag und bestellen Ihren Ofen.",
+                "Wir stimmen den Montagetermin mit Ihnen ab."
+            ],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": {
+                "project": "Kaminofen mit Lieferung, Montage und Anschluss",
+                "facts": [
+                    { "label": "Angebot", "value": "AN-2026-0118" },
+                    { "label": "Datum", "value": "30.12.2026" },
+                    { "label": "Gültig bis", "value": "27.01.2027" }
+                ]
+            }
+        },
+        "ORDER_CONFIRMATION": {
+            "kind": "ORDER_CONFIRMATION",
+            "documentTitle": "Auftragsbestätigung AB-2026-0093",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Auftragsbestätigung",
+            "number": "AB-2026-0093",
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": ["Frau", "Miriam Bergmann", "Lindenweg 8", "26129 Oldenburg"],
+            "facts": [
+                { "label": "Datum", "value": "30.12.2026" },
+                { "label": "Montagezeitraum", "value": "10.02.2027 – 14.02.2027" },
+                { "label": "Ansprechpartner", "value": "Jana Petersen" },
+                { "label": "Kundennummer", "value": "K-10482" }
+            ],
+            "total": { "label": "Gesamtbetrag brutto", "value": "4.858,00 €" },
+            "contact": { "name": "Jana Petersen", "role": "Beratung und Planung", "phone": "0441 1234567", "email": "jana.petersen@example.com" },
+            "salutation": "Sehr geehrte Frau Bergmann,",
+            "introduction": ["vielen Dank für Ihren Auftrag. Wir bestätigen Ihnen die folgenden Leistungen."],
+            "parts": [
+                {
+                    "type": "POSITIONS",
+                    "currency": "EUR",
+                    "rows": [
+                        {
+                            "positionNumber": 1,
+                            "label": "1",
+                            "title": "Kaminofen Nordlicht 6",
+                            "description": ["Stahl schwarz, Verkleidung aus Speckstein, Nennwärmeleistung 6 kW, Tür rechts"],
+                            "quantity": "1 Stück",
+                            "unitPrice": "2.764,71 €",
+                            "total": "2.764,71 €",
+                            "amount": 276471
+                        },
+                        {
+                            "positionNumber": 2,
+                            "label": "2",
+                            "title": "Rauchrohr-Set 150 mm",
+                            "description": ["Gussgrau, zwei Bögen mit Reinigungsöffnung, ein gerades Rohr 500 mm"],
+                            "quantity": "1 Set",
+                            "unitPrice": "326,89 €",
+                            "total": "326,89 €",
+                            "amount": 32689
+                        },
+                        {
+                            "positionNumber": 3,
+                            "label": "3",
+                            "title": "Funkenschutzplatte aus Glas",
+                            "description": ["110 × 130 cm, 6 mm, vordere Ecken abgeschrägt"],
+                            "quantity": "1 Stück",
+                            "unitPrice": "184,03 €",
+                            "total": "184,03 €",
+                            "amount": 18403
+                        },
+                        {
+                            "positionNumber": 4,
+                            "label": "4",
+                            "title": "Lieferung und Aufstellung",
+                            "description": ["Aufstellen zu zweit am vorbereiteten Platz, Verpackung nehmen wir mit"],
+                            "quantity": "1 Pauschale",
+                            "unitPrice": "453,78 €",
+                            "total": "453,78 €",
+                            "amount": 45378
+                        },
+                        {
+                            "positionNumber": 5,
+                            "label": "5",
+                            "title": "Anschluss an den Schornstein",
+                            "description": ["Kernbohrung, Wandfutter und fachgerechter Anschluss"],
+                            "quantity": "1 Pauschale",
+                            "unitPrice": "352,94 €",
+                            "total": "352,94 €",
+                            "amount": 35294
+                        }
+                    ]
+                },
+                {
+                    "type": "TOTALS",
+                    "rows": [
+                        { "label": "Gesamtbetrag netto", "value": "4.082,35 €" },
+                        { "label": "zzgl. Umsatzsteuer 19 %", "value": "775,65 €" }
+                    ],
+                    "total": { "label": "Gesamtbetrag brutto", "value": "4.858,00 €" }
+                },
+                {
+                    "type": "SECTIONS",
+                    "sections": [{ "heading": "Zahlung", "paragraphs": ["Anzahlung und Schlussrechnung erhalten Sie jeweils mit eigener Rechnung."] }]
+                },
+                {
+                    "type": "CLOSING",
+                    "paragraphs": ["Wir melden uns, sobald Ihr Ofen bei uns eingetroffen ist."],
+                    "greeting": "Mit freundlichen Grüßen",
+                    "name": "Jana Petersen",
+                    "lines": ["Beratung und Planung"],
+                    "notice": null
+                },
+                { "type": "AREAS" }
+            ],
+            "steps": ["Wir bestellen Ihren Ofen.", "Wir stimmen den Montagetermin mit Ihnen ab.", "Wir liefern, montieren und erklären Ihnen den Ofen."],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": null
+        },
+        "INVOICE": {
+            "kind": "INVOICE",
+            "documentTitle": "Rechnung RE-2026-0042",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Rechnung",
+            "number": "RE-2026-0042",
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": ["Frau", "Miriam Bergmann", "Lindenweg 8", "26129 Oldenburg"],
+            "facts": [
+                { "label": "Rechnungsdatum", "value": "30.12.2026" },
+                { "label": "Leistungsdatum", "value": "28.12.2026" },
+                { "label": "Fällig am", "value": "13.01.2027" },
+                { "label": "Auftrag", "value": "AB-2026-0093" }
+            ],
+            "total": { "label": "Gesamtbetrag brutto", "value": "4.858,00 €" },
+            "contact": { "name": "Jana Petersen", "role": "Beratung und Planung", "phone": "0441 1234567", "email": "jana.petersen@example.com" },
+            "salutation": "Sehr geehrte Frau Bergmann,",
+            "introduction": ["vielen Dank für Ihren Auftrag. Wir berechnen Ihnen die folgenden Leistungen."],
+            "parts": [
+                {
+                    "type": "POSITIONS",
+                    "currency": "EUR",
+                    "rows": [
+                        {
+                            "positionNumber": 1,
+                            "label": "1",
+                            "title": "Kaminofen Nordlicht 6",
+                            "description": ["Stahl schwarz, Verkleidung aus Speckstein, Nennwärmeleistung 6 kW, Tür rechts"],
+                            "quantity": "1 Stück",
+                            "unitPrice": "2.764,71 €",
+                            "total": "2.764,71 €",
+                            "amount": 276471
+                        },
+                        {
+                            "positionNumber": 2,
+                            "label": "2",
+                            "title": "Rauchrohr-Set 150 mm",
+                            "description": ["Gussgrau, zwei Bögen mit Reinigungsöffnung, ein gerades Rohr 500 mm"],
+                            "quantity": "1 Set",
+                            "unitPrice": "326,89 €",
+                            "total": "326,89 €",
+                            "amount": 32689
+                        },
+                        {
+                            "positionNumber": 3,
+                            "label": "3",
+                            "title": "Funkenschutzplatte aus Glas",
+                            "description": ["110 × 130 cm, 6 mm, vordere Ecken abgeschrägt"],
+                            "quantity": "1 Stück",
+                            "unitPrice": "184,03 €",
+                            "total": "184,03 €",
+                            "amount": 18403
+                        },
+                        {
+                            "positionNumber": 4,
+                            "label": "4",
+                            "title": "Lieferung und Aufstellung",
+                            "description": ["Aufstellen zu zweit am vorbereiteten Platz, Verpackung nehmen wir mit"],
+                            "quantity": "1 Pauschale",
+                            "unitPrice": "453,78 €",
+                            "total": "453,78 €",
+                            "amount": 45378
+                        },
+                        {
+                            "positionNumber": 5,
+                            "label": "5",
+                            "title": "Anschluss an den Schornstein",
+                            "description": ["Kernbohrung, Wandfutter und fachgerechter Anschluss"],
+                            "quantity": "1 Pauschale",
+                            "unitPrice": "352,94 €",
+                            "total": "352,94 €",
+                            "amount": 35294
+                        }
+                    ]
+                },
+                {
+                    "type": "TOTALS",
+                    "rows": [
+                        { "label": "Gesamtbetrag netto", "value": "4.082,35 €" },
+                        { "label": "zzgl. Umsatzsteuer 19 %", "value": "775,65 €" }
+                    ],
+                    "total": { "label": "Gesamtbetrag brutto", "value": "4.858,00 €" }
+                },
+                {
+                    "type": "PAYMENT",
+                    "payment": {
+                        "payload": "BCD\n002\n1\nSCT\nCOBADEFFXXX\nOfenhaus Muster GmbH\nDE89370400440532013000\nEUR4858.00\n\n\nRE-2026-0042",
+                        "iban": "DE89 3704 0044 0532 0130 00",
+                        "beneficiaryName": "Ofenhaus Muster GmbH",
+                        "remittance": "RE-2026-0042",
+                        "dueText": "fällig am 13.01.2027"
+                    }
+                },
+                { "type": "SECTIONS", "sections": [{ "heading": "Zahlungsbedingungen", "paragraphs": ["Zahlbar bis 13.01.2027"] }] },
+                { "type": "AREAS" }
+            ],
+            "steps": [],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": null
+        },
+        "CREDIT_NOTE": {
+            "kind": "CREDIT_NOTE",
+            "documentTitle": "Gutschrift GS-2026-0007",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Gutschrift",
+            "number": "GS-2026-0007",
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": ["Frau", "Miriam Bergmann", "Lindenweg 8", "26129 Oldenburg"],
+            "facts": [
+                { "label": "Datum", "value": "30.12.2026" },
+                { "label": "Zur Rechnung", "value": "RE-2026-0042" },
+                { "label": "Kundennummer", "value": "K-10482" }
+            ],
+            "total": { "label": "Gesamtbetrag brutto", "value": "219,00 €" },
+            "contact": { "name": "Jana Petersen", "role": "Beratung und Planung", "phone": "0441 1234567", "email": "jana.petersen@example.com" },
+            "salutation": "Sehr geehrte Frau Bergmann,",
+            "introduction": ["wir schreiben Ihnen den folgenden Betrag gut."],
+            "parts": [
+                {
+                    "type": "POSITIONS",
+                    "currency": "EUR",
+                    "rows": [
+                        {
+                            "positionNumber": 1,
+                            "label": "1",
+                            "title": "Funkenschutzplatte aus Glas",
+                            "description": ["110 × 130 cm, 6 mm, vordere Ecken abgeschrägt"],
+                            "quantity": "1 Stück",
+                            "unitPrice": "184,03 €",
+                            "total": "184,03 €",
+                            "amount": 18403
+                        }
+                    ]
+                },
+                {
+                    "type": "TOTALS",
+                    "rows": [
+                        { "label": "Gesamtbetrag netto", "value": "184,03 €" },
+                        { "label": "zzgl. Umsatzsteuer 19 %", "value": "34,97 €" }
+                    ],
+                    "total": { "label": "Gesamtbetrag brutto", "value": "219,00 €" }
+                },
+                { "type": "NOTICE", "text": "Diese Gutschrift gleicht einen Teil der Rechnung RE-2026-0042 aus." },
+                { "type": "AREAS" }
+            ],
+            "steps": [],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": null
+        },
+        "REMINDER": {
+            "kind": "REMINDER",
+            "documentTitle": "Zahlungserinnerung",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Zahlungserinnerung",
+            "number": null,
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": ["Frau", "Miriam Bergmann", "Lindenweg 8", "26129 Oldenburg"],
+            "facts": [
+                { "label": "Datum", "value": "30.12.2026" },
+                { "label": "Rechnung", "value": "RE-2026-0042" },
+                { "label": "Kundennummer", "value": "K-10482" }
+            ],
+            "total": { "label": "Noch offen", "value": "4.858,00 €" },
+            "contact": { "name": "Jana Petersen", "role": "Beratung und Planung", "phone": "0441 1234567", "email": "jana.petersen@example.com" },
+            "salutation": "Sehr geehrte Frau Bergmann,",
+            "introduction": [
+                "sicher haben Sie es nur übersehen: Zu unserer Rechnung RE-2026-0042 ist bei uns noch keine Zahlung eingegangen. Bitte überweisen Sie den offenen Betrag bis zum 13.01.2027."
+            ],
+            "parts": [
+                {
+                    "type": "TABLE",
+                    "columns": [
+                        { "label": "Rechnung" },
+                        { "label": "Rechnungsdatum" },
+                        { "label": "Fällig war" },
+                        { "label": "Offener Betrag", "align": "right" }
+                    ],
+                    "rows": [[{ "text": "RE-2026-0042", "isStrong": true }, { "text": "09.12.2026" }, { "text": "23.12.2026" }, { "text": "4.858,00 €" }]]
+                },
+                {
+                    "type": "PAYMENT",
+                    "payment": {
+                        "payload": "BCD\n002\n1\nSCT\nCOBADEFFXXX\nOfenhaus Muster GmbH\nDE89370400440532013000\nEUR4858.00\n\n\nRE-2026-0042",
+                        "iban": "DE89 3704 0044 0532 0130 00",
+                        "beneficiaryName": "Ofenhaus Muster GmbH",
+                        "remittance": "RE-2026-0042",
+                        "dueText": "zahlbar bis 13.01.2027"
+                    }
+                },
+                {
+                    "type": "CLOSING",
+                    "paragraphs": ["Haben Sie in den letzten Tagen schon bezahlt? Dann betrachten Sie dieses Schreiben bitte als erledigt."],
+                    "greeting": "Mit freundlichen Grüßen",
+                    "name": "Jana Petersen",
+                    "lines": ["Beratung und Planung"],
+                    "notice": null
+                },
+                { "type": "AREAS" }
+            ],
+            "steps": [],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": null
+        },
+        "REPORT": {
+            "kind": "REPORT",
+            "documentTitle": "Übergabebericht UE-2026-0031",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Übergabebericht",
+            "number": "UE-2026-0031",
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": ["Frau", "Miriam Bergmann", "Lindenweg 8", "26129 Oldenburg"],
+            "facts": [
+                { "label": "Auftrag", "value": "AB-2026-0093" },
+                { "label": "Übergabe", "value": "30.12.2026" },
+                { "label": "Uhrzeit", "value": "14:20 Uhr" },
+                { "label": "Monteur", "value": "Tim Lorenz" }
+            ],
+            "total": null,
+            "contact": { "name": "Jana Petersen", "role": "Beratung und Planung", "phone": "0441 1234567", "email": "jana.petersen@example.com" },
+            "salutation": null,
+            "introduction": [],
+            "parts": [
+                {
+                    "type": "TABLE",
+                    "columns": [
+                        { "label": "Übergeben", "width": 56 },
+                        { "label": "Menge", "width": 20 },
+                        { "label": "Zustand", "width": 24 }
+                    ],
+                    "rows": [
+                        [{ "text": "Kaminofen Nordlicht 6", "isStrong": true }, { "text": "1 Stück" }, { "text": "Ohne Mängel" }],
+                        [{ "text": "Rauchrohr-Set 150 mm", "isStrong": true }, { "text": "1 Set" }, { "text": "Ohne Mängel" }],
+                        [{ "text": "Funkenschutzplatte aus Glas", "isStrong": true }, { "text": "1 Stück" }, { "text": "Ohne Mängel" }]
+                    ]
+                },
+                { "type": "TEXT", "paragraphs": ["Bedienung und Reinigung wurden erklärt. Die Anleitung ist übergeben."] },
+                {
+                    "type": "ACCEPTANCE",
+                    "heading": "Übergabe bestätigt",
+                    "text": null,
+                    "signature": { "label": "Unterschrift Miriam Bergmann", "signaturePng": null, "placeAndDate": null }
+                },
+                { "type": "AREAS" }
+            ],
+            "steps": [],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": null
+        },
+        "COMMISSION_STATEMENT": {
+            "kind": "COMMISSION_STATEMENT",
+            "documentTitle": "Provisionsabrechnung",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Provisionsabrechnung",
+            "number": null,
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": ["Jana Petersen", "Beratung und Planung"],
+            "facts": [
+                { "label": "Zeitraum", "value": "Februar 2026" },
+                { "label": "Erstellt am", "value": "30.12.2026" },
+                { "label": "Aufträge", "value": "4" }
+            ],
+            "total": { "label": "Provision", "value": "1.284,60 €" },
+            "contact": null,
+            "salutation": null,
+            "introduction": ["Hier ist die Abrechnung der Aufträge, die in diesem Zeitraum bezahlt wurden."],
+            "parts": [
+                {
+                    "type": "TABLE",
+                    "columns": [
+                        { "label": "Auftrag", "width": 47 },
+                        { "label": "Netto", "width": 27, "align": "right" },
+                        { "label": "Provision", "width": 26, "align": "right" }
+                    ],
+                    "rows": [
+                        [{ "text": "AB-2026-0081", "note": "Kaminofen mit Montage", "isStrong": true }, { "text": "6.120,00 €" }, { "text": "306,00 €" }],
+                        [{ "text": "AB-2026-0084", "note": "Pelletofen", "isStrong": true }, { "text": "5.480,00 €" }, { "text": "274,00 €" }],
+                        [{ "text": "AB-2026-0088", "note": "Speicherofen", "isStrong": true }, { "text": "9.812,00 €" }, { "text": "490,60 €" }],
+                        [{ "text": "AB-2026-0090", "note": "Zubehör und Holz", "isStrong": true }, { "text": "4.280,00 €" }, { "text": "214,00 €" }]
+                    ]
+                },
+                {
+                    "type": "TOTALS",
+                    "rows": [
+                        { "label": "Umsatz netto", "value": "25.692,00 €" },
+                        { "label": "Satz", "value": "5 %" }
+                    ],
+                    "total": { "label": "Provision", "value": "1.284,60 €" }
+                }
+            ],
+            "steps": [],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": null
+        },
+        "TERMS": {
+            "kind": "TERMS",
+            "documentTitle": "Allgemeine Geschäftsbedingungen",
+            "author": "Ofenhaus Muster GmbH",
+            "createdAt": { "$date": "2026-12-30T10:00:00.000Z" },
+            "title": "Allgemeine Geschäftsbedingungen",
+            "number": null,
+            "date": "30.12.2026",
+            "returnAddress": "Ofenhaus Muster GmbH · Musterweg 1 · 20095 Hamburg",
+            "recipient": [],
+            "facts": [],
+            "total": null,
+            "contact": null,
+            "salutation": null,
+            "introduction": [],
+            "parts": [
+                { "type": "NOTICE", "text": "Beispieltext. Gedruckt wird der Text, den deine Organisation hinterlegt hat." },
+                {
+                    "type": "TERMS",
+                    "blocks": [
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "1. Geltung", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [
+                                {
+                                    "text": "Diese Bedingungen gelten für alle Verträge über Lieferung und Montage zwischen Ihnen und uns.",
+                                    "strong": false,
+                                    "deleted": false
+                                }
+                            ]
+                        },
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "2. Vertragsschluss", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [
+                                {
+                                    "text": "Der Vertrag kommt zustande, wenn Sie unser Angebot unterschreiben oder online annehmen.",
+                                    "strong": false,
+                                    "deleted": false
+                                }
+                            ]
+                        },
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "3. Preise und Zahlung", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [
+                                {
+                                    "text": "Es gelten die Preise aus dem Angebot. Zahlungen sind innerhalb der genannten Frist fällig.",
+                                    "strong": false,
+                                    "deleted": false
+                                }
+                            ]
+                        },
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "4. Lieferung", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [
+                                {
+                                    "text": "Liefertermine nennen wir Ihnen nach Eingang Ihrer Bestellung. Teillieferungen stimmen wir mit Ihnen ab.",
+                                    "strong": false,
+                                    "deleted": false
+                                }
+                            ]
+                        },
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "5. Aufstellort", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [
+                                {
+                                    "text": "Bitte sorgen Sie dafür, dass der Aufstellort frei zugänglich und für die Montage vorbereitet ist.",
+                                    "strong": false,
+                                    "deleted": false
+                                }
+                            ]
+                        },
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "6. Eigentumsvorbehalt", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [{ "text": "Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.", "strong": false, "deleted": false }]
+                        },
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "7. Gewährleistung", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [{ "text": "Es gelten die gesetzlichen Rechte bei Mängeln.", "strong": false, "deleted": false }]
+                        },
+                        { "headingDepth": 2, "indent": 0, "marker": null, "runs": [{ "text": "8. Schlussbestimmungen", "strong": false, "deleted": false }] },
+                        {
+                            "headingDepth": null,
+                            "indent": 0,
+                            "marker": null,
+                            "runs": [{ "text": "Ist eine Regelung unwirksam, bleiben die übrigen Regelungen bestehen.", "strong": false, "deleted": false }]
+                        }
+                    ]
+                }
+            ],
+            "steps": [],
+            "footer": [
+                { "heading": "Ofenhaus Muster GmbH", "paragraphs": ["Musterweg 1", "20095 Hamburg"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 123", "info@example.org", "https://example.org"] },
+                { "heading": "Register", "paragraphs": ["Hamburg", "HRB 1", "Geschäftsführer: Alex Muster", "USt-IdNr.: DE123456789"] },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE89 3704 0044 0532 0130 00", "BIC: COBADEFFXXX"] }
+            ],
+            "cover": null
+        },
+        "LONG_OFFER": {
+            "kind": "OFFER",
+            "documentTitle": "Angebot Nr. AN-2026-12-11-005769",
+            "author": "Ofenhaus Nord GmbH",
+            "createdAt": { "$date": "2026-11-04T10:00:00.000Z" },
+            "title": "Angebot",
+            "number": "AN-2026-12-11-005769",
+            "date": "04.11.2026",
+            "returnAddress": "Ofenhaus Nord GmbH · Kaminstraße 12 · 22525 Hamburg",
+            "recipient": ["Frau", "Dr. Erika Muster", "Kundenweg 2", "20095 Hamburg", "Deutschland"],
+            "facts": [
+                { "label": "Datum", "value": "04.11.2026, 11:00 Uhr" },
+                { "label": "Gültig bis", "value": "25.12.2026" },
+                { "label": "Ansprechpartner", "value": "Mara Lindner" },
+                { "label": "Telefon", "value": "040 555 01 24" }
+            ],
+            "total": { "label": "Gesamtbetrag brutto", "value": "7.794,50 €" },
+            "contact": { "name": "Mara Lindner", "role": "Fachberatung", "phone": "040 555 01 24", "email": "mara@ofenhaus-nord.example" },
+            "salutation": "Sehr geehrte Frau Dr. Muster,",
+            "introduction": [
+                "wir danken Ihnen für Ihre Anfrage vom 11.12.2026 und freuen uns über Ihr Interesse an unseren modernen Kamin- und Ofenanlagen! Gerne unterbreiten wir Ihnen wunschgemäß nachstehendes Angebot:"
+            ],
+            "parts": [
+                {
+                    "type": "POSITIONS",
+                    "currency": "EUR",
+                    "rows": [
+                        {
+                            "positionNumber": 1,
+                            "label": "1",
+                            "title": "Bauteil 1",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 2,
+                            "label": "2",
+                            "title": "Bauteil 2",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 3,
+                            "label": "3",
+                            "title": "Bauteil 3",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 4,
+                            "label": "4",
+                            "title": "Bauteil 4",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 5,
+                            "label": "5",
+                            "title": "Bauteil 5",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 6,
+                            "label": "6",
+                            "title": "Bauteil 6",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 7,
+                            "label": "7",
+                            "title": "Bauteil 7",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 8,
+                            "label": "8",
+                            "title": "Bauteil 8",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 9,
+                            "label": "9",
+                            "title": "Bauteil 9",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 10,
+                            "label": "10",
+                            "title": "Bauteil 10",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 11,
+                            "label": "11",
+                            "title": "Bauteil 11",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 12,
+                            "label": "12",
+                            "title": "Bauteil 12",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 13,
+                            "label": "13",
+                            "title": "Bauteil 13",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 14,
+                            "label": "14",
+                            "title": "Bauteil 14",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 15,
+                            "label": "15",
+                            "title": "Bauteil 15",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 16,
+                            "label": "16",
+                            "title": "Bauteil 16",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 17,
+                            "label": "17",
+                            "title": "Bauteil 17",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 18,
+                            "label": "18",
+                            "title": "Bauteil 18",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 19,
+                            "label": "19",
+                            "title": "Bauteil 19",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 20,
+                            "label": "20",
+                            "title": "Bauteil 20",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 21,
+                            "label": "21",
+                            "title": "Bauteil 21",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 22,
+                            "label": "22",
+                            "title": "Bauteil 22",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 23,
+                            "label": "23",
+                            "title": "Bauteil 23",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 24,
+                            "label": "24",
+                            "title": "Bauteil 24",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 25,
+                            "label": "25",
+                            "title": "Bauteil 25",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 26,
+                            "label": "26",
+                            "title": "Bauteil 26",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 27,
+                            "label": "27",
+                            "title": "Bauteil 27",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 28,
+                            "label": "28",
+                            "title": "Bauteil 28",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 29,
+                            "label": "29",
+                            "title": "Bauteil 29",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 30,
+                            "label": "30",
+                            "title": "Bauteil 30",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 31,
+                            "label": "31",
+                            "title": "Bauteil 31",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 32,
+                            "label": "32",
+                            "title": "Bauteil 32",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 33,
+                            "label": "33",
+                            "title": "Bauteil 33",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 34,
+                            "label": "34",
+                            "title": "Bauteil 34",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 35,
+                            "label": "35",
+                            "title": "Bauteil 35",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 36,
+                            "label": "36",
+                            "title": "Bauteil 36",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 37,
+                            "label": "37",
+                            "title": "Bauteil 37",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 38,
+                            "label": "38",
+                            "title": "Bauteil 38",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 39,
+                            "label": "39",
+                            "title": "Bauteil 39",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 40,
+                            "label": "40",
+                            "title": "Bauteil 40",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 41,
+                            "label": "41",
+                            "title": "Bauteil 41",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 42,
+                            "label": "42",
+                            "title": "Bauteil 42",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 43,
+                            "label": "43",
+                            "title": "Bauteil 43",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 44,
+                            "label": "44",
+                            "title": "Bauteil 44",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 45,
+                            "label": "45",
+                            "title": "Bauteil 45",
+                            "description": ["Beschreibung des Bauteils mit Angaben zu Material und Ausführung"],
+                            "quantity": "2 Stk.",
+                            "unitPrice": "50,00 €",
+                            "total": "100,00 €",
+                            "amount": 10000
+                        },
+                        {
+                            "positionNumber": 0,
+                            "label": "46",
+                            "title": "Preisnachlass",
+                            "description": ["Winteraktion"],
+                            "quantity": "1",
+                            "unitPrice": "-200,00 €",
+                            "total": "-200,00 €",
+                            "amount": -20000
+                        }
+                    ]
+                },
+                {
+                    "type": "TOTALS",
+                    "rows": [
+                        { "label": "Gesamtbetrag netto", "value": "6.550,00 €" },
+                        { "label": "zzgl. Umsatzsteuer 19 %", "value": "1.244,50 €" }
+                    ],
+                    "total": { "label": "Gesamtbetrag brutto inkl. Preisnachlass", "value": "7.794,50 €" }
+                },
+                {
+                    "type": "SECTIONS",
+                    "sections": [
+                        { "heading": "Verwendungszweck", "paragraphs": ["Es wurde kein besonderer Verwendungszweck für dieses Angebot vereinbart."] },
+                        {
+                            "heading": "Zahlungsbedingungen",
+                            "paragraphs": [
+                                "60% der Auftragssumme sind i.d.R. 10 Tage nach Vertragsabschluss mit Rechnungserhalt unter Angabe der Rechnungsnummer zu entrichten.",
+                                "40% der Auftragssumme sind mit Rechnungserhalt unter Angabe der Rechnungsnummer nach der Montage zu entrichten."
+                            ]
+                        },
+                        {
+                            "heading": "Lieferbedingungen",
+                            "paragraphs": [
+                                "Die Montage erfolgt nach Absprache, schnellstmöglich, vorbehaltlich der Lieferfähigkeit unserer Vorlieferanten. Als derzeit voraussichtlicher Termin für die Montage wurde unverbindlich ein Zeitraum vom 08.03.2027 bis 29.03.2027 vereinbart."
+                            ]
+                        },
+                        {
+                            "heading": "Allgemeine Bedingungen",
+                            "paragraphs": [
+                                "Die wesentlichen Vertragsbedingungen wurden persönlich in unseren Geschäftsräumen besprochen. Die vereinbarten Leistungen werden am im Angebot festgelegten Liefer-, Montage- oder Abholort erbracht. Die gesetzlichen Rechte des Kunden bleiben unberührt."
+                            ]
+                        },
+                        { "heading": "Gültigkeit des Angebots", "paragraphs": ["An dieses Angebot halten wir uns bis einschließlich 25.12.2026 gebunden."] },
+                        { "heading": "Ihre Kontaktdaten", "paragraphs": ["Ihre Telefonnummer: 040 123", "Ihre E-Mail-Adresse: erika@example.org"] }
+                    ]
+                },
+                {
+                    "type": "CLOSING",
+                    "paragraphs": [
+                        "Sagt Ihnen unser Angebot zu? Einer Auftragserteilung steht somit nichts mehr im Wege. Eine sorgfältige Ausführung, genau nach Ihren Spezifikationen, sichern wir Ihnen zu, und stehen Ihnen für Rückfragen gerne jederzeit zur Verfügung."
+                    ],
+                    "greeting": "Mit freundlichen Grüßen",
+                    "name": "Mara Lindner",
+                    "lines": ["Fachberatung", "Ofenhaus Nord GmbH", "Telefon: 040 555 01 23", "E-Mail: mara@ofenhaus-nord.example"],
+                    "notice": "Dieses Dokument wurde digital erstellt und ist daher auch ohne Unterschrift rechtswirksam."
+                },
+                {
+                    "type": "ACCEPTANCE",
+                    "heading": "Angebot annehmen",
+                    "text": "Mit meiner Unterschrift bestätige ich die Annahme des Angebotes Nr. AN-2026-12-11-005769:",
+                    "signature": { "label": "Unterschrift", "signaturePng": null, "placeAndDate": null }
+                },
+                { "type": "AREAS" }
+            ],
+            "steps": [
+                "Sie unterschreiben das Angebot, auf Papier oder online.",
+                "Wir bestätigen Ihren Auftrag und bereiten alles vor.",
+                "Wir stimmen den Termin für die Montage mit Ihnen ab."
+            ],
+            "footer": [
+                { "heading": "Ofenhaus Nord GmbH", "paragraphs": ["Kaminstraße 12", "22525 Hamburg", "Deutschland"] },
+                { "heading": "Kontakt", "paragraphs": ["Telefon: 040 555 01 23", "info@ofenhaus-nord.example", "www.ofenhaus-nord.example"] },
+                {
+                    "heading": "Register",
+                    "paragraphs": ["Sitz: Hamburg", "Amtsgericht Hamburg", "HRB 123456", "Geschäftsführer: Jonas Petersen", "USt-IdNr.: DE123456789"]
+                },
+                { "heading": "Bankverbindung", "paragraphs": ["Musterbank", "IBAN: DE02 1203 0000 0000 2020 51", "BIC: BYLADEM1001"] }
+            ],
+            "cover": {
+                "project": "Bauteil 1 und weitere Leistungen",
+                "facts": [
+                    { "label": "Angebot", "value": "AN-2026-12-11-005769" },
+                    { "label": "Datum", "value": "04.11.2026" },
+                    { "label": "Gültig bis", "value": "25.12.2026" }
+                ]
+            }
+        },
+        "PARTIES": {
+            "kind": "ORDER_CONFIRMATION",
+            "documentTitle": "Auftragsbestätigung Nr. SYN-VTR-113",
+            "author": "Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї",
+            "createdAt": { "$date": "2026-11-04T10:00:00.000Z" },
+            "title": "Auftragsbestätigung",
+            "number": "SYN-VTR-113",
+            "date": "04.11.2026",
+            "returnAddress": "Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї · SynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichen 101 · 00000 Synthetischer Ort mit vollstaendigem Ausstelleranschriftende",
+            "recipient": [
+                "Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї",
+                "Synthetische Vertragskundschaft",
+                "Kundenanschrift SynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichen 202",
+                "00001 Synthetischer Ort mit vollstaendigem Kundenanschriftende",
+                "Deutschland"
+            ],
+            "facts": [{ "label": "Datum", "value": "04.11.2026, 11:00 Uhr" }],
+            "total": { "label": "Gesamtbetrag brutto", "value": "0,00 €" },
+            "contact": null,
+            "salutation": "Sehr geehrte Damen und Herren,",
+            "introduction": [
+                "wir danken Ihnen für die Annahme unseres Angebotes SYN-VTR-113 vom 04.11.2026 und freuen uns, Ihren Auftrag wie folgt zu bestätigen:"
+            ],
+            "parts": [
+                { "type": "POSITIONS", "currency": "EUR", "rows": [] },
+                {
+                    "type": "TOTALS",
+                    "rows": [
+                        { "label": "Gesamtbetrag netto", "value": "0,00 €" },
+                        { "label": "zzgl. Umsatzsteuer", "value": "0,00 €" }
+                    ],
+                    "total": { "label": "Gesamtbetrag brutto", "value": "0,00 €" }
+                },
+                {
+                    "type": "SECTIONS",
+                    "sections": [
+                        {
+                            "heading": "Verwendungszweck",
+                            "paragraphs": ["Es wurde kein besonderer Verwendungszweck für diese Auftragsbestätigung vereinbart."]
+                        },
+                        {
+                            "heading": "Lieferbedingungen",
+                            "paragraphs": ["Die Lieferung erfolgt nach Absprache, schnellstmöglich, vorbehaltlich der Lieferfähigkeit unserer Vorlieferanten."]
+                        },
+                        {
+                            "heading": "Allgemeine Bedingungen",
+                            "paragraphs": [
+                                "Die wesentlichen Vertragsbedingungen wurden persönlich in unseren Geschäftsräumen besprochen. Die vereinbarten Leistungen werden am in der Auftragsbestätigung festgelegten Liefer-, Montage- oder Abholort erbracht. Die gesetzlichen Rechte des Kunden bleiben unberührt."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "CLOSING",
+                    "paragraphs": [
+                        "Falls Sie Fragen oder Ergänzungen zu Ihrem Auftrag haben, stehen wir gerne zur Verfügung! Eine sorgfältige Ausführung, genau nach Ihren Spezifikationen, sichern wir Ihnen zu."
+                    ],
+                    "greeting": "Mit freundlichen Grüßen",
+                    "name": "Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї",
+                    "lines": [],
+                    "notice": "Dieses Dokument wurde digital erstellt und ist daher auch ohne Unterschrift rechtswirksam."
+                },
+                { "type": "AREAS" }
+            ],
+            "steps": ["Wir bereiten Ihren Auftrag vor.", "Wir stimmen den Termin für die Lieferung mit Ihnen ab.", "Wir liefern Ihre Ware."],
+            "footer": [
+                {
+                    "heading": "Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї Синтетична організація для перевірки повного відображення сторін договору Ґ Є І Ї",
+                    "paragraphs": [
+                        "SynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichenSynthetischerAusfuehrlicherStrassennameOhneTrennzeichen 101",
+                        "00000 Synthetischer Ort mit vollstaendigem Ausstelleranschriftende",
+                        "Deutschland"
+                    ]
+                },
+                { "heading": null, "paragraphs": [] },
+                { "heading": "Register", "paragraphs": ["Sitz: Synthetischer Ort mit vollstaendigem Ausstelleranschriftende"] },
+                { "heading": "Bankverbindung", "paragraphs": ["IBAN: SYNT HETI C"] }
+            ],
+            "cover": null
+        }
+    },
+    "designs": {
+        "plain": {
+            "schemaVersion": 1,
+            "designVersion": null,
+            "settings": {
+                "layout": "STAGE",
+                "brandColor": null,
+                "surface": "SOLID",
+                "showImage": false,
+                "imageId": null,
+                "imageOnInvoices": false,
+                "font": "LAYOUT",
+                "corners": "SOFT",
+                "showLogo": true,
+                "lightLogoId": null,
+                "showCover": false,
+                "showProductImages": false,
+                "showMarks": true,
+                "showContact": false,
+                "showSteps": false,
+                "showRating": false,
+                "showQuote": false,
+                "showAwards": false,
+                "showPlace": false,
+                "showPaymentCode": true
+            },
+            "brandColor": null,
+            "logo": null,
+            "lightLogo": null,
+            "areas": { "portrait": null, "rating": null, "quote": null, "awards": [], "place": null },
+            "productImages": []
+        },
+        "full": {
+            "schemaVersion": 1,
+            "designVersion": 4,
+            "settings": {
+                "layout": "STAGE",
+                "brandColor": null,
+                "surface": "GRADIENT",
+                "showImage": true,
+                "imageId": "11111111-1111-4111-8111-111111111111",
+                "imageOnInvoices": true,
+                "font": "LAYOUT",
+                "corners": "ROUND",
+                "showLogo": true,
+                "lightLogoId": null,
+                "showCover": true,
+                "showProductImages": true,
+                "showMarks": true,
+                "showContact": true,
+                "showSteps": true,
+                "showRating": true,
+                "showQuote": true,
+                "showAwards": true,
+                "showPlace": true,
+                "showPaymentCode": true
+            },
+            "brandColor": "#B4532A",
+            "logo": { "mediaType": "image/png", "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" },
+            "lightLogo": null,
+            "areas": {
+                "portrait": {
+                    "mediaType": "image/png",
+                    "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                },
+                "rating": { "average": 4.6, "count": 128 },
+                "quote": "Von der Beratung bis zur Montage hat alles gepasst, und der Ofen ist jeden Abend an.",
+                "awards": [
+                    {
+                        "title": "Meisterbetrieb des Ofen- und Luftheizungsbauerhandwerks",
+                        "image": {
+                            "mediaType": "image/png",
+                            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                        }
+                    },
+                    { "title": "Kundenauszeichnung", "image": null },
+                    {
+                        "title": "Bundesverband Schornsteinfegerhandwerk Fachpartner",
+                        "image": {
+                            "mediaType": "image/png",
+                            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                        }
+                    }
+                ],
+                "place": {
+                    "name": "Ofenhaus Nord Hamburg",
+                    "addressLines": ["Kaminstraße 12", "22525 Hamburg"],
+                    "openingHours": ["Mo–Fr 9–18 Uhr", "Sa 10–14 Uhr"]
+                }
+            },
+            "productImages": [
+                {
+                    "positionNumber": 1,
+                    "image": {
+                        "mediaType": "image/png",
+                        "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                    }
+                }
+            ]
+        },
+        "print": {
+            "schemaVersion": 1,
+            "designVersion": 4,
+            "settings": {
+                "layout": "STAGE",
+                "brandColor": null,
+                "surface": "PRINT",
+                "showImage": false,
+                "imageId": null,
+                "imageOnInvoices": false,
+                "font": "BRICOLAGE",
+                "corners": "SQUARE",
+                "showLogo": true,
+                "lightLogoId": null,
+                "showCover": true,
+                "showProductImages": true,
+                "showMarks": true,
+                "showContact": true,
+                "showSteps": true,
+                "showRating": true,
+                "showQuote": true,
+                "showAwards": true,
+                "showPlace": true,
+                "showPaymentCode": true
+            },
+            "brandColor": "#B4532A",
+            "logo": { "mediaType": "image/png", "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" },
+            "lightLogo": null,
+            "areas": {
+                "portrait": {
+                    "mediaType": "image/png",
+                    "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                },
+                "rating": { "average": 4.6, "count": 128 },
+                "quote": "Von der Beratung bis zur Montage hat alles gepasst, und der Ofen ist jeden Abend an.",
+                "awards": [
+                    {
+                        "title": "Meisterbetrieb des Ofen- und Luftheizungsbauerhandwerks",
+                        "image": {
+                            "mediaType": "image/png",
+                            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                        }
+                    },
+                    { "title": "Kundenauszeichnung", "image": null },
+                    {
+                        "title": "Bundesverband Schornsteinfegerhandwerk Fachpartner",
+                        "image": {
+                            "mediaType": "image/png",
+                            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                        }
+                    }
+                ],
+                "place": {
+                    "name": "Ofenhaus Nord Hamburg",
+                    "addressLines": ["Kaminstraße 12", "22525 Hamburg"],
+                    "openingHours": ["Mo–Fr 9–18 Uhr", "Sa 10–14 Uhr"]
+                }
+            },
+            "productImages": [
+                {
+                    "positionNumber": 1,
+                    "image": {
+                        "mediaType": "image/png",
+                        "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+                    }
+                }
+            ]
+        }
+    }
+}

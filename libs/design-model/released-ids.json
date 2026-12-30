@@ -1,0 +1,17 @@
+{
+    "designs": ["stage", "split", "focus", "magazine", "article", "compact", "classic"],
+    "fonts": [
+        "inter",
+        "manrope",
+        "dm-sans",
+        "outfit",
+        "archivo",
+        "bricolage-grotesque",
+        "plus-jakarta-sans",
+        "nunito",
+        "newsreader",
+        "source-serif-4",
+        "georgia",
+        "arial"
+    ]
+}

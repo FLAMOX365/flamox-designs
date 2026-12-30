@@ -1,0 +1,28 @@
+---
+import { findDesignTemplate } from '@flamox365/design-model';
+import { starterPictureUrl } from '../../../comparison/starterPicture.js';
+
+/** A template as a booking page. */
+const { id, name } = findDesignTemplate(Astro.params['template'] ?? '');
+---
+
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{name}</title>
+        <link rel="stylesheet" href="/assets/fonts/email/fonts.css" />
+        <style>
+            body {
+                margin: 0;
+            }
+        </style>
+    </head>
+    <body data-template={id} data-picture={starterPictureUrl(id)}>
+        <booking-example></booking-example>
+        <script>
+            import '../../../comparison/showBookingPage.js';
+        </script>
+    </body>
+</html>

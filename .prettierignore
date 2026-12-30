@@ -4,3 +4,4 @@
 /.nx/workspace-data
 .astro
 *.svg
+libs/design-model/fonts/fonts.css

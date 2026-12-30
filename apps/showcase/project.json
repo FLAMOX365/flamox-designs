@@ -3,7 +3,7 @@
     "$schema": "../../node_modules/nx/schemas/project-schema.json",
     "sourceRoot": "apps/showcase/src",
     "projectType": "application",
-    "tags": ["app"],
+    "tags": ["scope:showcase"],
     "targets": {
         "serve": {
             "executor": "nx:run-commands",

@@ -1,0 +1,97 @@
+---
+import { designTemplates } from '@flamox365/design-model';
+
+/** Every template in all four media with the same colors, fonts and picture. The website is the model. */
+const wanted = Astro.url.searchParams.get('vorlage');
+const templates = designTemplates.filter(({ id }) => wanted === null || id === wanted);
+const media = [
+    { name: 'Webseite', width: 1280, address: (id: string, design: string) => `/${id}/${design}` },
+    { name: 'Buchungsseite', width: 1280, address: (id: string) => `/vergleich/buchung/${id}` },
+    { name: 'E-Mail', width: 680, address: (id: string) => `/vergleich/email/${id}` },
+    { name: 'PDF', width: 820, address: (id: string) => `/vergleich/pdf/${id}#toolbar=0&navpanes=0&view=FitH` },
+];
+---
+
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Designs vergleichen</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 16px;
+                font:
+                    14px/1.4 system-ui,
+                    sans-serif;
+                background: #d9d9dc;
+                color: #1f1e1d;
+            }
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            section {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 12px;
+            }
+            h2 {
+                margin: 16px 0 8px;
+                font-size: 16px;
+            }
+            figure {
+                margin: 0;
+                min-width: 0;
+            }
+            figure div {
+                position: relative;
+                overflow: hidden;
+                height: 820px;
+                background: #fff;
+                container-type: inline-size;
+            }
+            iframe {
+                position: absolute;
+                inset: 0 auto auto 0;
+                width: calc(var(--width) * 1px);
+                height: calc(820px * var(--width) / var(--place));
+                border: 0;
+                transform-origin: 0 0;
+                transform: scale(calc(var(--place) / var(--width)));
+            }
+        </style>
+    </head>
+    <body>
+        <nav>
+            <a href="/vergleich">Alle</a>
+            {designTemplates.map(({ id, name, look }) => (
+                <a href={`?vorlage=${id}`}>{`${name} (${look.design})`}</a>
+            ))}
+        </nav>
+        {templates.map(({ id, name, look }) => (
+            <>
+                <h2>{`${name} · ${look.design}`}</h2>
+                <section>
+                    {media.map((medium) => (
+                        <figure>
+                            <figcaption>{medium.name}</figcaption>
+                            <div>
+                                <iframe src={medium.address(id, look.design)} title={medium.name} style={`--width:${medium.width}`} />
+                            </div>
+                        </figure>
+                    ))}
+                </section>
+            </>
+        ))}
+        <script>
+            const fit = () => {
+                for (const place of document.querySelectorAll<HTMLElement>('figure div')) place.style.setProperty('--place', String(place.clientWidth));
+            };
+            fit();
+            addEventListener('resize', fit);
+        </script>
+    </body>
+</html>

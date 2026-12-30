@@ -1,0 +1,30 @@
+// The photo is the size container of its initials, so that they scale with the photo and never overflow it.
+:host {
+    display: block;
+    overflow: hidden;
+    container-type: inline-size;
+    border-radius: var(--advisor-photo-radius, var(--mosaik-layout-radius));
+}
+
+mosaik-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    --image-border-radius: 0px;
+}
+
+[part='initials'] {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    background:
+        radial-gradient(120% 90% at 20% 10%, var(--mosaik-color-secondary-200), transparent 60%),
+        linear-gradient(160deg, var(--mosaik-color-primary-100), var(--mosaik-color-primary-300));
+    color: var(--mosaik-color-primary-50);
+    font-family: var(--mosaik-typography-headline1-font-family);
+    font-size: clamp(12px, 34cqw, 72px);
+    font-weight: 300;
+}

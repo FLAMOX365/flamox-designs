@@ -1,0 +1,71 @@
+// Classic: text on the left, a picture with rounded corners on the right.
+
+@use './ground';
+
+@mixin page {
+    [part='page'][data-design='classic'] {
+        // The booking has the width of the head above it.
+        [part='column'] {
+            max-width: 1160px;
+        }
+    }
+}
+
+@mixin hero {
+    :host([data-design='classic']) {
+        --booking-ground: var(--booking-sunken);
+
+        @include ground.page-ground;
+
+        [part='content'] {
+            position: relative;
+            min-height: 480px;
+            padding-right: calc(min(100%, 1160px) / 2 + 24px);
+        }
+
+        [part='content']::after,
+        [part='picture'] {
+            top: 40px;
+            right: max(48px, calc(50% - 532px));
+            bottom: 40px;
+            left: calc(50% + 12px);
+            overflow: hidden;
+            border-radius: calc(var(--mosaik-layout-radius) * 1.4);
+        }
+
+        [part='content']::after {
+            right: 48px;
+        }
+
+        [part='headline'] {
+            margin-block: auto;
+        }
+
+        [part='title'] {
+            --text-font-size: var(--mosaik-typography-headline2-font-size);
+            --text-font-line-height: var(--mosaik-typography-headline2-line-height);
+        }
+
+        @container (max-width: 900px) {
+            [part='content'] {
+                min-height: 0;
+                padding-right: 18px;
+                padding-bottom: 260px;
+            }
+
+            [part='content']::after,
+            [part='picture'] {
+                top: auto;
+                right: 18px;
+                bottom: 24px;
+                left: 18px;
+                height: 220px;
+            }
+
+            [part='title'] {
+                --text-font-size: var(--mosaik-typography-headline4-font-size);
+                --text-font-line-height: var(--mosaik-typography-headline4-line-height);
+            }
+        }
+    }
+}

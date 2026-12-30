@@ -1,0 +1,34 @@
+// Every design has one style sheet with its page, its head and, where needed, the parts below the booking.
+@use './stage';
+@use './split';
+@use './focus';
+@use './magazine';
+@use './article';
+@use './compact';
+@use './classic';
+
+@mixin page {
+    @include stage.page;
+    @include split.page;
+    @include focus.page;
+    @include magazine.page;
+    @include article.page;
+    @include compact.page;
+    @include classic.page;
+}
+
+@mixin hero {
+    @include stage.hero;
+    @include split.hero;
+    @include focus.hero;
+    @include magazine.hero;
+    @include article.hero;
+    @include compact.hero;
+    @include classic.hero;
+}
+
+@mixin extras {
+    @include magazine.extras;
+    @include article.extras;
+    @include compact.extras;
+}

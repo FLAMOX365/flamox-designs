@@ -1,0 +1,17 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "../../dist/out-tsc",
+        "types": [],
+        "paths": {
+            "@flamox365/booking-model": ["../../dist/libs/booking-model/src/index.d.ts"],
+            "@flamox365/design-model": ["../../dist/libs/design-model/src/index.d.ts"]
+        }
+    },
+    "angularCompilerOptions": {
+        "compilationMode": "partial"
+    },
+    "include": ["src/**/*.ts"],
+    "exclude": ["src/**/*.spec.ts", "src/test-setup.ts"]
+}

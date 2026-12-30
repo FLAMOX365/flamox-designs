@@ -1,0 +1,9 @@
+{
+    "executors": {
+        "released-ids": {
+            "implementation": "./src/executors/released-ids/executor",
+            "schema": "./src/executors/released-ids/schema.json",
+            "description": "Prove that every design and font of the last release still exists."
+        }
+    }
+}

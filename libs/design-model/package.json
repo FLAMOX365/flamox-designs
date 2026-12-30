@@ -1,0 +1,66 @@
+{
+    "name": "@flamox365/design-model",
+    "version": "0.0.0",
+    "description": "The designs of FLAMOX365 for websites, booking pages, emails and PDFs: names, sketches, fonts and color rules. Pure TypeScript without a user interface.",
+    "keywords": [
+        "design",
+        "theme",
+        "fonts",
+        "colors",
+        "website",
+        "email",
+        "pdf",
+        "booking"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-designs#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-designs/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-designs.git",
+        "directory": "libs/design-model"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        },
+        "./fonts/fonts.css": "./fonts/fonts.css"
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "fonts/**/*",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@fontsource-variable/archivo": "^6.0.1",
+        "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+        "@fontsource-variable/dm-sans": "^6.0.1",
+        "@fontsource-variable/inter": "^6.0.1",
+        "@fontsource-variable/manrope": "^6.0.0",
+        "@fontsource-variable/newsreader": "^6.0.2",
+        "@fontsource-variable/nunito": "^5.3.0",
+        "@fontsource-variable/outfit": "^6.0.0",
+        "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+        "@fontsource-variable/source-serif-4": "^6.0.2"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

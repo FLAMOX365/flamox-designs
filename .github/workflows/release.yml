@@ -31,7 +31,7 @@ defaults:
 jobs:
     prepare:
         if: >-
-            ${{ github.repository == 'FLAMOX365/flamox-website-blocks' &&
+            ${{ github.repository == 'FLAMOX365/flamox-designs' &&
                 github.event.repository.private == false && github.ref == 'refs/heads/main' }}
         runs-on: ubuntu-latest
         timeout-minutes: 10

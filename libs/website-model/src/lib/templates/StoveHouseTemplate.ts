@@ -1,6 +1,5 @@
 // #region Imports
 
-import type { IWebsiteSettings } from '../theme/IWebsiteSettings.js';
 import type { IBlock, IPage } from '../website/IWebsite.js';
 import type { WebsiteBuilder } from './WebsiteBuilder.js';
 import { WebsiteTemplate, type GlobalAdjustments } from './WebsiteTemplate.js';
@@ -15,22 +14,6 @@ export class StoveHouseTemplate extends WebsiteTemplate {
     public readonly id = 'stove-house';
     public readonly name = 'Ofenhaus';
     public readonly description = 'Studios, Stimmen, Ablauf, Bauarten und Fragen, mit ruhigen Farbflächen im Wechsel.';
-
-    // #endregion
-
-    // #region Properties
-
-    public override get look(): Partial<IWebsiteSettings> {
-        return {
-            design: 'classic',
-            mainColor: '#355641',
-            secondColor: '#c7864b',
-            headingFont: 'georgia',
-            textFont: 'arial',
-            ground: 'warm',
-            headingColor: 'main',
-        };
-    }
 
     // #endregion
 

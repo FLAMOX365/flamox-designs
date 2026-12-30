@@ -1,16 +1,26 @@
-# FLAMOX365 website blocks — Agent Guide
+# FLAMOX365 designs — Agent Guide
 
-Nx monorepo for the blocks, designs and templates of FLAMOX365 websites. Yarn 4 through Corepack; `package.json` is authoritative.
+Nx monorepo for the designs of FLAMOX365 and the blocks that draw them on websites, booking pages, in emails and PDFs. Yarn 4 through Corepack; `package.json` is authoritative.
 
 | Path                       | Responsibility                                                                                      |
 | -------------------------- | --------------------------------------------------------------------------------------------------- |
-| `libs/website-model`       | Blocks with their settings, pages, templates, designs, addresses, validation. No framework, no I/O. |
-| `libs/website-blocks`      | One Astro component per block, the page around them and the style sheets of the designs.            |
-| `apps/showcase`            | Every template in every design with invented content. Not published.                                |
-| `docs`                     | How to set up a website and a designer, how to add a block                                          |
+| `libs/design-model`        | What all media share: designs, options, fonts, color rules. Pure TypeScript.                        |
+| `libs/<medium>-model`      | Settings, content and validation of one medium. Pure TypeScript for servers and browsers.           |
+| `libs/<medium>-blocks`     | Draws one medium: `website` with Astro, `booking` with Angular, `email` as HTML, `document` as PDF. |
+| `apps/showcase`            | Every website template in every design with invented content. Not published.                        |
+| `docs`                     | How to add a design, set up a website and a designer, how to add a block                            |
 | `.github/scripts`, `tools` | Release and package checks                                                                          |
 
-## Blocks
+## Designs
+
+- A choice that several media can show belongs to `design-model`, never to a single medium. The same design with the same choices has to look like one company everywhere. [Add a design](docs/designs.md) names every step.
+- A medium knows only its own model and `design-model`, never another medium. Blocks do not export their model again.
+- Leave out an option only where the technology cannot show it, and say so in the readme of the package.
+- Identifiers are stored by organizations. Never rename, reuse or delete one; `yarn verify:ids` checks that.
+- Models and blocks of booking pages, emails and PDFs contain no translations. They deliver identifiers with an English name; the application translates them. Emails and PDFs receive their labels as input.
+- The sealed first PDF version stays unchanged to the byte.
+
+## Website blocks
 
 - A block is a closed unit: one `.astro` file that imports no other `.astro` file of this repository. Repeating markup in several blocks is fine and better than a shared component.
 - Use Mosaik elements for buttons, fields, cards, carousels and every other control. Never define an own custom element or a class that extends `HTMLElement`. Fix a defect of a Mosaik element in Mosaik, never here.

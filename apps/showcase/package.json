@@ -4,10 +4,23 @@
     "private": true,
     "type": "module",
     "dependencies": {
+        "@angular/compiler": "22.3.2",
+        "@angular/core": "22.3.2",
+        "@angular/platform-browser": "22.3.2",
         "@astrojs/node": "11.2.2",
+        "@flamox365/booking-blocks": "workspace:^",
+        "@flamox365/booking-model": "workspace:^",
+        "@flamox365/design-model": "workspace:^",
+        "@flamox365/document-blocks": "workspace:^",
+        "@flamox365/document-model": "workspace:^",
+        "@flamox365/email-blocks": "workspace:^",
+        "@flamox365/email-model": "workspace:^",
         "@flamox365/website-blocks": "workspace:^",
         "@flamox365/website-model": "workspace:^",
+        "@pixel-brewery/mosaik-elements-angular": "^0.1.288",
         "@pixel-brewery/mosaik-elements-astro": "^0.1.288",
-        "astro": "7.5.3"
+        "@pixel-brewery/mosaik-themes": "^0.1.288",
+        "astro": "7.5.3",
+        "sharp": "^0.35.4"
     }
 }
