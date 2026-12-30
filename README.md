@@ -69,7 +69,7 @@ The showcase at `http://localhost:4700` combines every template with every desig
 
 ## Releases
 
-Every merge into `main` publishes a patch release of all packages after the checks pass on Linux, macOS and Windows. Versions come from Git tags; the version in the source manifests is only a placeholder. Run the _Release website packages_ workflow by hand for a minor or major release.
+Every merge into `main` publishes a patch release of all packages after the checks pass. A merge that only changes `docs`, `.github` or a Markdown file in the root publishes nothing. Versions come from Git tags; the version in the source manifests is only a placeholder. Run the _Release website packages_ workflow by hand for a minor or major release.
 
 ## License
 

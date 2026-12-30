@@ -1,0 +1,41 @@
+name: Verify the workspace
+description: Installs the pinned toolchain and runs every check. Pull requests and releases use exactly the same steps.
+
+inputs:
+    token:
+        description: Token for GitHub Packages, which asks for one even for public packages
+        required: true
+
+runs:
+    using: composite
+    steps:
+        - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          with:
+              node-version: '24'
+              package-manager-cache: false
+
+        # Corepack reads the version from `packageManager` in package.json.
+        - name: Install dependencies
+          shell: bash
+          env:
+              NODE_AUTH_TOKEN: ${{ inputs.token }}
+              YARN_NODE_LINKER: node-modules
+          run: |
+              corepack enable
+              .github/scripts/retry.sh corepack install
+              .github/scripts/retry.sh yarn install --immutable
+
+        - name: Verify source, tooling and ESM packages
+          shell: bash
+          env:
+              NX_DAEMON: 'false'
+              NX_PARALLEL: '4'
+              YARN_NODE_LINKER: node-modules
+          run: yarn verify:ci
+
+        - name: Require reproducible checked-in output
+          shell: bash
+          run: |
+              git status --short
+              git diff --stat
+              test -z "$(git status --porcelain)"

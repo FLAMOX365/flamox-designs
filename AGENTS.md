@@ -47,4 +47,4 @@ Nx monorepo for the designs of FLAMOX365 and the blocks that draw them on websit
 
 ## Releases
 
-A merge into `main` publishes a patch release through `.github/workflows/release.yml`. Versions come from Git tags; keep `0.0.0` in the source manifests. The repository owner decides about releases. Never publish from a local machine, replace a published version or delete a package.
+A merge into `main` publishes a patch release through `.github/workflows/release.yml`, unless it only changes `docs`, `.github` or a Markdown file in the root. Versions come from Git tags; keep `0.0.0` in the source manifests. The repository owner decides about releases. Never publish from a local machine, replace a published version or delete a package.

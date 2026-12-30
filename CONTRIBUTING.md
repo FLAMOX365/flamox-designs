@@ -8,4 +8,4 @@ Thank you for improving the designs and blocks.
 4. Run `yarn verify`.
 5. Open a pull request. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 
-A merge into `main` publishes all packages. Use only images and fonts that everybody may use, and only invented companies and people.
+A merge into `main` that changes a package or its tooling publishes all packages. Use only images and fonts that everybody may use, and only invented companies and people.
