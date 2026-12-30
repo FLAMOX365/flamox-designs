@@ -2,109 +2,28 @@ name: Verify
 
 on:
     pull_request:
-    merge_group:
     workflow_dispatch:
-        inputs:
-            expected_head_sha:
-                description: Exact source revision this manual run must verify
-                required: false
-                default: ''
-                type: string
-    workflow_call:
-        inputs:
-            release_version:
-                description: Version to pack after a successful verification
-                type: string
-                default: ''
-            release_artifact:
-                description: Name of the artifact that receives the packed release
-                type: string
-                default: ''
 
 permissions:
     contents: read
     packages: read
 
 concurrency:
-    group: verify-${{ github.event.pull_request.number || github.ref }}-${{ inputs.release_version || 'source' }}
-    cancel-in-progress: ${{ inputs.release_version == '' }}
-
-defaults:
-    run:
-        shell: bash
+    group: verify-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
 
 jobs:
     verify:
-        strategy:
-            fail-fast: false
-            matrix:
-                os: [ubuntu-latest, macos-latest, windows-latest]
-        runs-on: ${{ matrix.os }}
-        timeout-minutes: 30
-        env:
-            NX_DAEMON: 'false'
-            NX_PARALLEL: '1'
-            YARN_NODE_LINKER: node-modules
+        # The ruleset of `main` requires exactly this name: .github/repository-rules/main-pull-requests.json
+        name: Quality Gate
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
         steps:
-            - name: Require the requested dependency revision
-              if: github.event_name == 'workflow_dispatch' && inputs.expected_head_sha != ''
-              env:
-                  EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
-              run: test "$GITHUB_SHA" = "$EXPECTED_HEAD_SHA"
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
                   persist-credentials: false
 
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+            - uses: ./.github/actions/verify
               with:
-                  node-version: '24'
-                  package-manager-cache: false
-
-            - run: corepack enable
-
-            - name: Enable the pinned Yarn version
-              run: corepack prepare yarn@4.13.0 --activate
-
-            - name: Install dependencies
-              env:
-                  # GitHub Packages asks for a token even for public packages.
-                  NODE_AUTH_TOKEN: ${{ github.token }}
-              run: yarn install --immutable
-
-            - name: Verify source, tooling and ESM packages
-              run: yarn verify:ci
-
-            - name: Require reproducible checked-in output
-              run: |
-                  git status --short
-                  git diff --stat
-                  test -z "$(git status --porcelain)"
-
-            - name: Pack and validate every release tarball once
-              if: inputs.release_version != '' && matrix.os == 'ubuntu-latest'
-              env:
-                  RELEASE_VERSION: ${{ inputs.release_version }}
-              run: node .github/scripts/packReleaseArtifacts.mjs --version "$RELEASE_VERSION" --output-dir "$RUNNER_TEMP/website-release"
-
-            - name: Upload the verified release for the publisher
-              if: inputs.release_version != '' && matrix.os == 'ubuntu-latest'
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: ${{ inputs.release_artifact }}
-                  path: ${{ runner.temp }}/website-release
-                  if-no-files-found: error
-                  retention-days: 7
-
-    quality-gate:
-        name: Quality Gate
-        if: ${{ always() }}
-        needs: verify
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        permissions: {}
-        steps:
-            - name: Require every platform verification to succeed
-              env:
-                  VERIFY_RESULT: ${{ needs.verify.result }}
-              run: test "$VERIFY_RESULT" = success
+                  token: ${{ github.token }}

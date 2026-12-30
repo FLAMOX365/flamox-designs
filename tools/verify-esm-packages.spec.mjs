@@ -177,6 +177,15 @@ describe('the actual npm archive file inventory', () => {
         },
     );
 
+    it('finds the files that Angular packages name without a leading dot', () => {
+        // Arrange
+        const pkg = { ...manifest(), main: undefined, module: 'src/index.js', types: undefined, typings: 'src/missing.d.ts' };
+        // Act
+        const verify = () => verifyPackedFileList(pkg, packedFiles);
+        // Assert
+        expect(verify).toThrow('missing installed package file: src/missing.d.ts');
+    });
+
     it('rejects a lifecycle hook that could run during consumer installation', () => {
         // Arrange
         const pkg = { ...manifest(), scripts: { postinstall: 'node unexpected.js' } };

@@ -3,10 +3,31 @@
     "files": [],
     "references": [
         {
+            "path": "./libs/design-model"
+        },
+        {
             "path": "./libs/website-model"
         },
         {
             "path": "./libs/website-blocks"
+        },
+        {
+            "path": "./libs/booking-model"
+        },
+        {
+            "path": "./libs/booking-blocks"
+        },
+        {
+            "path": "./libs/email-model"
+        },
+        {
+            "path": "./libs/email-blocks"
+        },
+        {
+            "path": "./libs/document-model"
+        },
+        {
+            "path": "./libs/document-blocks"
         }
     ]
 }

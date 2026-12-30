@@ -7,7 +7,7 @@
 # `expected_head_sha` input. That input receives the merge commit.
 #
 # `workflow_run.workflows` names the workflow that reports the required checks.
-# The hourly schedule catches anything an event missed.
+# The daily schedule catches anything an event missed.
 name: Dependabot auto-merge
 
 on:
@@ -15,7 +15,7 @@ on:
         workflows: [Verify]
         types: [completed]
     schedule:
-        - cron: '37 * * * *'
+        - cron: '37 5 * * *'
     workflow_dispatch:
 
 permissions: {}

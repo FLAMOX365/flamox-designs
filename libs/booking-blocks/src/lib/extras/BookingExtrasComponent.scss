@@ -1,0 +1,299 @@
+@use '../designs';
+@use '../designs/heading' as look;
+
+// Parts below the booking: each one a chapter of its own in the width of the booking column. A divider and a short
+// accent open every chapter, and generous room around it keeps the chapters apart.
+
+:host {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding-block: look.space(16px) look.space(24px);
+    container-type: inline-size;
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+[part='block'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding-block: look.space(40px);
+    gap: look.space(20px);
+}
+
+// The first chapter follows the booking directly, which already ends in a line of its own.
+[part='block']:first-of-type > [part='divider'] {
+    display: none;
+}
+
+[part='block']:first-of-type {
+    padding-top: look.space(24px);
+}
+
+[part='divider'] {
+    margin-block: look.space(-40px) look.space(20px);
+}
+
+// A short stroke in the second colour above each title gives the chapters a common beat.
+[part='block-title'] {
+    @include look.heading;
+
+    --text-font-size: var(--booking-chapter-size, 26px);
+    --text-font-line-height: 1.2;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &::before {
+        width: 28px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--booking-second, var(--mosaik-color-primary-500));
+        content: '';
+    }
+}
+
+// Stars shine in the gold of the theme: the deeper shade on light pages, the brighter one on dark pages.
+mosaik-rating {
+    --rating-foreground-color: light-dark(var(--mosaik-color-warning-400), var(--mosaik-color-warning-300));
+}
+
+[part='rating'] {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+[part='score'] {
+    --text-font-size: 48px;
+    --text-font-line-height: 1;
+    --text-font-weight: 600;
+    --text-font-letter-spacing: -0.02em;
+
+    flex: none;
+}
+
+[part='score-detail'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+// Seals come in any format, from round emblems to wide lettering, many with a white box of their own. They lie
+// together on one light surface, every logo in the same height and a limited width, so no format dominates.
+[part='awards'] {
+    display: grid;
+    padding: 24px;
+    margin: 0;
+    border: 1px solid var(--mosaik-scheme-highlight);
+    border-radius: var(--mosaik-layout-radius);
+    background: var(--mosaik-scheme-surface);
+    gap: 24px 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    list-style: none;
+}
+
+[part='award'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+[part='award-logo'] {
+    display: inline-flex;
+    width: 100%;
+    max-width: 160px;
+    height: 56px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+}
+
+// A symbol fills the same height as a logo, so awards with and without a logo line up.
+[part='award-symbol'] {
+    --icon-size: 48px;
+}
+
+[part='award-text'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+// The comments lie on the set-off ground of the page, with a large quiet quote mark behind the first words.
+[part='quote-card'] {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 56px 32px 20px;
+    border-radius: var(--mosaik-layout-radius);
+    background: var(--booking-sunken);
+    gap: 12px;
+    overflow: hidden;
+}
+
+[part='quote-mark'] {
+    --icon-size: 72px;
+    --icon-foreground-color: var(--mosaik-color-primary-500);
+
+    position: absolute;
+    top: 6px;
+    left: 22px;
+    opacity: 0.16;
+    pointer-events: none;
+}
+
+[part='quotes'] {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+// Each slide takes the full width of the slider, so a long comment wraps instead of running out of view.
+[part='quotes'] mosaik-carousel-item {
+    box-sizing: border-box;
+    width: 100%;
+    flex: none;
+}
+
+[part='quote'] {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 0 4px;
+    margin: 0;
+    gap: 16px;
+}
+
+[part='quote-text'] {
+    --text-font-size: clamp(19px, 16px + 0.6vw, 24px);
+    --text-font-line-height: 1.45;
+    --text-font-weight: 500;
+
+    width: 100%;
+    min-width: 0;
+    text-wrap: pretty;
+}
+
+[part='quote-footer'] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--mosaik-color-primary-500) 18%, transparent);
+    gap: 12px;
+}
+
+[part='quotes-source'] {
+    min-width: 0;
+    flex: 1;
+}
+
+[part='faq'] {
+    width: 100%;
+}
+
+[part='quote-arrows'] {
+    display: flex;
+    flex: none;
+    gap: 4px;
+}
+
+// Three stations on one path: the symbols are joined by a line, across on wide pages and down on narrow ones.
+[part='steps'] {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+}
+
+[part='step-item'] {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 14px;
+
+    &:not(:last-child)::after {
+        position: absolute;
+        top: 22px;
+        right: -24px;
+        left: 56px;
+        height: 2px;
+        border-radius: 1px;
+        background: color-mix(in srgb, var(--mosaik-color-primary-500) 28%, transparent);
+        content: '';
+    }
+}
+
+[part='step-icon'] {
+    --icon-size: 22px;
+
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--booking-sunken);
+    color: var(--mosaik-color-primary-600);
+}
+
+[part='step-text'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+@container (width < 520px) {
+    [part='block-title'] {
+        --text-font-size: min(var(--booking-chapter-size, 26px), 24px);
+    }
+
+    [part='steps'] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    [part='step-item'] {
+        flex-direction: row;
+
+        &:not(:last-child)::after {
+            top: 52px;
+            right: auto;
+            bottom: -14px;
+            left: 21px;
+            width: 2px;
+            height: auto;
+        }
+    }
+
+    [part='quote-card'] {
+        padding: 48px 20px 16px;
+    }
+
+    [part='score'] {
+        --text-font-size: 40px;
+    }
+}
+
+@include designs.extras;

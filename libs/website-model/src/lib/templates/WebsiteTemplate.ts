@@ -1,5 +1,6 @@
 // #region Imports
 
+import { findDesignTemplate, type DesignTemplateId, type IDesignTemplateLook } from '@flamox365/design-model';
 import type { BlockProperties, GlobalBlockType } from '../blocks/blockDefinitions.js';
 import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
 import { defaultWebsiteSettings, type IWebsiteSettings } from '../theme/IWebsiteSettings.js';
@@ -36,13 +37,13 @@ export type GlobalAdjustments = { readonly [TType in GlobalBlockType]?: Partial<
 export abstract class WebsiteTemplate {
     // #region Properties
 
-    public abstract readonly id: string;
+    public abstract readonly id: DesignTemplateId;
     public abstract readonly name: string;
     public abstract readonly description: string;
 
-    /** The look the template was drawn with. */
-    public get look(): Partial<IWebsiteSettings> {
-        return {};
+    /** The look the template was drawn with. Emails, documents and booking pages share it. */
+    public get look(): IDesignTemplateLook {
+        return findDesignTemplate(this.id).look;
     }
 
     /** Standard pages that start turned off. */

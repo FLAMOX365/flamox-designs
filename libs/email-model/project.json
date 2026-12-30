@@ -1,0 +1,42 @@
+{
+    "name": "email-model",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/email-model/src",
+    "projectType": "library",
+    "tags": ["scope:email"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/email-model",
+                "tsConfig": "libs/email-model/tsconfig.lib.json",
+                "packageJson": "libs/email-model/package.json",
+                "main": "libs/email-model/src/index.ts",
+                "assets": [
+                    "libs/email-model/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/email-model/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/email-model"
+            }
+        }
+    }
+}

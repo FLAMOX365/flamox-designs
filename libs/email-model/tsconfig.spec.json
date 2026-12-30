@@ -1,0 +1,9 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "outDir": "../../dist/out-tsc",
+        "types": ["vitest", "node"],
+        "lib": ["es2023"]
+    },
+    "include": ["src/**/*.ts"]
+}

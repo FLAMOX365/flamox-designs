@@ -1,0 +1,98 @@
+@use './heading' as look;
+
+// Split: the head stands on the left, the booking on the right. The page has the height of the screen.
+
+@mixin page {
+    @container (min-width: 900.01px) {
+        [part='page'][data-design='split'] {
+            display: grid;
+            height: var(--booking-page-min-height, 100dvh);
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+            // A long headline scrolls instead of being cut off on a low screen.
+            [part='hero'] {
+                // The head is narrow here because it stands beside the booking, not because the screen is small.
+                --split-inset: 44px;
+                --split-title: 44px;
+
+                height: 100%;
+                overflow-y: auto;
+            }
+
+            [part='column'] {
+                height: 100%;
+                min-height: 0;
+            }
+
+            [part='body'] {
+                overflow-y: auto;
+            }
+
+            // With parts below the booking the whole column scrolls; the booking keeps at least the height of the screen.
+            [part='column']:has(> [part='extras']:not([hidden])) {
+                overflow-y: auto;
+
+                [part='panel'] {
+                    flex: none;
+                    min-height: 100%;
+                }
+            }
+        }
+    }
+}
+
+@mixin hero {
+    // As on the website the text stands on the main color and never on the picture. Without a picture its place shows the second color.
+    :host([data-design='split']) {
+        --split-picture: calc(var(--booking-page-min-height, 100dvh) * 0.42);
+
+        height: 100%;
+
+        [part='illustration'] {
+            min-height: 100%;
+
+            --illustration-mesh-start-color: var(--hero-color);
+            --illustration-mesh-middle-color: var(--hero-color);
+            --illustration-mesh-end-color: var(--hero-color);
+            --illustration-mesh-ripple-color: var(--hero-color);
+        }
+
+        [part='illustration'][data-tone] {
+            --hero-color: var(--company);
+
+            background: var(--hero-color);
+        }
+
+        [part='content'] {
+            position: relative;
+            max-width: none;
+            padding: calc(var(--split-picture) + #{look.space(36px)}) var(--split-inset, 18px) look.space(40px);
+            gap: look.space(32px);
+        }
+
+        [part='title'] {
+            --text-font-size: var(--split-title, var(--mosaik-typography-headline4-font-size));
+            --text-font-line-height: 1.12;
+        }
+
+        [part='content']::after,
+        [part='picture'] {
+            position: absolute;
+            height: var(--split-picture);
+            background: var(--booking-second, var(--company));
+            inset: 0 0 auto;
+        }
+
+        [part='illustration']:not([data-unknown], [data-surface='picture']) [part='content']::after {
+            content: '';
+        }
+
+        [part='picture']::after {
+            display: none;
+        }
+
+        @container (max-width: 900px) {
+            --split-picture: 56cqw;
+        }
+    }
+}

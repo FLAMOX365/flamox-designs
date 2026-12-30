@@ -28,26 +28,23 @@ describe('resolveReleaseRepository', () => {
         });
         expect(request).toHaveBeenCalledExactlyOnceWith('GET', `repositories/${releaseRepository.id}`);
     });
-    it.each([
-        undefined,
-        {},
-        { ...context, repositoryId: 1 },
-        { ...context, repository: 'outsider/flamox-website-blocks' },
-        { ...context, defaultBranch: '../main' },
-    ])('rejects foreign context before contacting GitHub: %j', async (input) => {
-        // Arrange
-        const request = vi.fn();
-        // Act
-        const result = await resolveReleaseRepository(input, request);
-        // Assert
-        expect(result).toBeUndefined();
-        expect(request).not.toHaveBeenCalled();
-    });
+    it.each([undefined, {}, { ...context, repositoryId: 1 }, { ...context, repository: 'outsider/flamox-designs' }, { ...context, defaultBranch: '../main' }])(
+        'rejects foreign context before contacting GitHub: %j',
+        async (input) => {
+            // Arrange
+            const request = vi.fn();
+            // Act
+            const result = await resolveReleaseRepository(input, request);
+            // Assert
+            expect(result).toBeUndefined();
+            expect(request).not.toHaveBeenCalled();
+        },
+    );
     it.each([
         { id: 1 },
         { private: true, visibility: 'private' },
         { fork: true },
-        { full_name: 'former-owner/flamox-website-blocks' },
+        { full_name: 'former-owner/flamox-designs' },
         { name: 'impostor' },
         { default_branch: 'dev' },
     ])('rejects an uncompleted or altered cutover: %j', async (override) => {

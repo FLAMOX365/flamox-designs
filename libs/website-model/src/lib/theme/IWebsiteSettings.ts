@@ -1,8 +1,24 @@
 // #region Imports
 
+import {
+    appearanceOptions,
+    cornerOptions,
+    defaultDesign,
+    defaultFont,
+    designs,
+    fonts,
+    groundOptions,
+    headingColorOptions,
+    spacingOptions,
+    type DesignAppearance,
+    type DesignCorners,
+    type DesignGround,
+    type DesignHeadingColor,
+    type DesignId,
+    type DesignSpacing,
+    type FontId,
+} from '@flamox365/design-model';
 import { z } from 'zod';
-import { designs, type DesignId } from './designs.js';
-import { fonts, type FontId } from './fonts.js';
 
 // #endregion
 
@@ -20,11 +36,11 @@ export const websiteSettingsSchema = z.object({
     secondColor: color,
     headingFont: oneOf(fonts),
     textFont: oneOf(fonts),
-    corners: z.enum(['square', 'soft', 'round']),
-    spacing: z.enum(['tight', 'normal', 'wide']),
-    appearance: z.enum(['system', 'light', 'dark']),
-    ground: z.enum(['neutral', 'warm', 'cool']),
-    headingColor: z.enum(['dark', 'main']),
+    corners: oneOf(cornerOptions),
+    spacing: oneOf(spacingOptions),
+    appearance: oneOf(appearanceOptions),
+    ground: oneOf(groundOptions),
+    headingColor: oneOf(headingColorOptions),
     prices: z.boolean(),
 }) as unknown as z.ZodType<IWebsiteSettings>;
 
@@ -39,11 +55,11 @@ export interface IWebsiteSettings {
     readonly secondColor: string;
     readonly headingFont: FontId;
     readonly textFont: FontId;
-    readonly corners: 'square' | 'soft' | 'round';
-    readonly spacing: 'tight' | 'normal' | 'wide';
-    readonly appearance: 'system' | 'light' | 'dark';
-    readonly ground: 'neutral' | 'warm' | 'cool';
-    readonly headingColor: 'dark' | 'main';
+    readonly corners: DesignCorners;
+    readonly spacing: DesignSpacing;
+    readonly appearance: DesignAppearance;
+    readonly ground: DesignGround;
+    readonly headingColor: DesignHeadingColor;
     /** Shows the catalog prices. */
     readonly prices: boolean;
 }
@@ -54,11 +70,11 @@ export interface IWebsiteSettings {
  * @public
  */
 export const defaultWebsiteSettings: IWebsiteSettings = Object.freeze({
-    design: 'stage',
+    design: defaultDesign.id,
     mainColor: '#bf1818',
     secondColor: '#e3a11c',
-    headingFont: 'inter',
-    textFont: 'inter',
+    headingFont: defaultFont.id,
+    textFont: defaultFont.id,
     corners: 'soft',
     spacing: 'normal',
     appearance: 'light',

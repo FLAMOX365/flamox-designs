@@ -1,0 +1,189 @@
+@use '../designs';
+@use '../designs/heading' as look;
+
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+[part='illustration'] {
+    width: 100%;
+    max-width: 100%;
+
+    --illustration-border-radius: 0px;
+    --illustration-shadow: none;
+    --illustration-mesh-start-color: var(--mosaik-color-primary-300);
+    --illustration-mesh-end-color: var(--mosaik-color-secondary-300);
+}
+
+[part='illustration'][data-unknown] {
+    --illustration-mesh-start-color: var(--mosaik-scheme-highlight);
+    --illustration-mesh-middle-color: var(--booking-ground, var(--mosaik-scheme-background));
+    --illustration-mesh-end-color: var(--mosaik-scheme-highlight);
+    --illustration-mesh-ripple-color: var(--booking-ground, var(--mosaik-scheme-background));
+}
+
+// Every tone is the stored brand colour itself, only a little lighter or darker. Colours of medium lightness move
+// slightly away from the middle, because neither light nor dark text would be readable on them.
+[part='illustration'][data-tone] {
+    --illustration-mesh-middle-color: oklch(from var(--hero-color) calc(l + 0.05) c h);
+    --illustration-mesh-end-color: var(--hero-second-color);
+    --illustration-mesh-ripple-color: oklch(from var(--hero-color) calc(l + 0.03) c h);
+
+    // Without a frame the illustration paints no surface of its own and the page would shine through.
+    background: var(--hero-color);
+
+    mosaik-text {
+        --text-foreground-color: var(--hero-text-color);
+    }
+
+    mosaik-icon {
+        --icon-foreground-color: var(--hero-text-color);
+    }
+}
+
+[part='illustration'][data-tone='dark'] {
+    --hero-color: oklch(from var(--company) min(l, 0.51) c h);
+    --hero-second-color: oklch(from var(--booking-second, var(--company)) min(l, 0.51) c h);
+    --hero-text-color: oklch(1 0 0);
+    --illustration-mesh-start-color: oklch(from var(--hero-color) calc(l - 0.12) c h);
+}
+
+[part='illustration'][data-tone='bright'] {
+    --hero-color: oklch(from var(--company) max(l, 0.68) c h);
+    --hero-second-color: oklch(from var(--booking-second, var(--company)) max(l, 0.68) c h);
+    --hero-text-color: oklch(0.15 0 0);
+    --illustration-mesh-start-color: oklch(from var(--hero-color) calc(l - 0.05) c h);
+}
+
+[part='header'],
+[part='place'] {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+[part='header'] {
+    min-height: 42px;
+}
+
+[part='logo'] {
+    display: flex;
+    box-sizing: border-box;
+    height: 48px;
+    align-items: center;
+    padding: 6px 0;
+
+    // The picture brings its own surface, which would be coloured along with the logo.
+    mosaik-image {
+        height: 100%;
+        max-width: 240px;
+
+        --image-background-color: transparent;
+        --image-border-radius: 0px;
+    }
+}
+
+[part='logo'][data-look='pending'] {
+    visibility: hidden;
+}
+
+// A filled logo would turn into a plain box in one colour, so it keeps its colours on a light surface, in dark mode as well.
+[part='logo'][data-look='original'] {
+    padding-inline: 12px;
+    background: oklch(0.97 0 0);
+    border-radius: var(--mosaik-layout-radius);
+}
+
+[part='logo'][data-look='black'] mosaik-image {
+    filter: brightness(0);
+}
+
+[part='logo'][data-look='white'] mosaik-image {
+    filter: brightness(0) invert(1);
+}
+
+[part='content'] {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1160px;
+    flex-direction: column;
+    padding: look.space(40px) 48px look.space(56px);
+    margin: 0 auto;
+    gap: look.space(48px);
+    text-align: start;
+}
+
+[part='headline'] {
+    display: flex;
+    max-width: 680px;
+    flex-direction: column;
+    gap: 16px;
+}
+
+// Headline, line and address as on the booking page design: large and bold, then quieter text.
+[part='title'] {
+    --text-font-family: var(--booking-heading-font, var(--mosaik-font-family));
+    --text-font-size: 44px;
+    --text-font-line-height: 1.1;
+    --text-font-weight: var(--booking-heading-weight, 700);
+    --text-font-letter-spacing: var(--booking-heading-tracking, -0.01em);
+}
+
+[part='subtitle'] {
+    --text-font-size: 17px;
+    --text-font-line-height: 1.5;
+    --text-font-weight: 400;
+}
+
+// A plain colour is exactly the main colour, like every other surface of the page.
+[part='illustration'][data-tone][data-surface='solid'] {
+    --hero-color: var(--company);
+}
+
+[part='illustration'][data-surface='solid'] {
+    background: var(--hero-color, var(--mosaik-color-primary-100));
+}
+
+// On a picture the text is always white, above a shade that keeps it readable on any photo.
+[part='illustration'][data-surface='picture'] {
+    background: oklch(0.2 0 0);
+}
+
+// The place of the illustration is as large as the head; only the design decides about the size.
+[part='picture'] {
+    position: absolute;
+    width: auto;
+    height: auto;
+    inset: 0;
+
+    mosaik-image {
+        width: 100%;
+        height: 100%;
+
+        --image-border-radius: 0px;
+    }
+
+    &::after {
+        position: absolute;
+        background: oklch(0.12 0.005 50 / 0.55);
+        content: '';
+        inset: 0;
+    }
+}
+
+@container (max-width: 900px) {
+    [part='content'] {
+        padding-inline: 18px;
+        gap: 30px;
+    }
+
+    [part='title'] {
+        --text-font-size: var(--mosaik-typography-headline4-font-size);
+        --text-font-line-height: var(--mosaik-typography-headline4-line-height);
+    }
+}
+
+@include designs.hero;

@@ -1,0 +1,42 @@
+{
+    "name": "email-blocks",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/email-blocks/src",
+    "projectType": "library",
+    "tags": ["scope:email"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/email-blocks",
+                "tsConfig": "libs/email-blocks/tsconfig.lib.json",
+                "packageJson": "libs/email-blocks/package.json",
+                "main": "libs/email-blocks/src/index.ts",
+                "assets": [
+                    "libs/email-blocks/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/email-blocks/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/email-blocks"
+            }
+        }
+    }
+}

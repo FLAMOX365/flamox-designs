@@ -1,0 +1,52 @@
+<mosaik-illustration
+    part="illustration"
+    [attr.data-tone]="tone()"
+    [attr.data-surface]="surface()"
+    [attr.data-unknown]="isUnknown() ? '' : null"
+    [style.--company]="color()"
+    [ratio]="'auto'"
+    [background]="surface() === 'gradient' ? 'mesh' : 'none'"
+    [motion]="surface() === 'gradient' ? 'loop' : 'none'"
+    [interactive]="surface() === 'gradient'"
+    [interaction]="'lean'"
+    [grain]="surface() !== 'picture'"
+    [frameless]="true"
+>
+    @if (pictureUrl(); as url) {
+        <div slot="background" part="picture">
+            <mosaik-image [src]="url" [alt]="''" [fit]="'cover'" />
+        </div>
+    }
+    <div part="content">
+        <header part="header">
+            @if (showLogo()) {
+                @if (logoUrl(); as url) {
+                    <div part="logo" [attr.data-look]="logoLook()">
+                        <mosaik-image [attr.test-id]="'booking-logo'" [src]="url" [alt]="organization()" [fit]="'contain'" />
+                    </div>
+                } @else if (organization()) {
+                    <mosaik-avatar [icon]="'buildingRetail'" [appearance]="'soft'" [size]="'medium'" aria-hidden="true" />
+                    <mosaik-text [mosaikTypography]="'subtitle1'" [text]="organization()" [wrap]="true" />
+                }
+            }
+        </header>
+        <div part="headline">
+            <mosaik-text
+                part="title"
+                role="heading"
+                aria-level="1"
+                [attr.test-id]="'booking-headline'"
+                [text]="headline()"
+                [alignment]="alignment()"
+                [wrap]="true"
+            />
+            <mosaik-text part="subtitle" [text]="text()" [alignment]="alignment()" [wrap]="true" />
+            @if (place()) {
+                <div part="place">
+                    <mosaik-icon part="place-icon" [icon]="'map'" />
+                    <mosaik-text [attr.test-id]="'booking-hero-place'" [mosaikTypography]="'body1'" [text]="place()" [wrap]="true" />
+                </div>
+            }
+        </div>
+    </div>
+</mosaik-illustration>

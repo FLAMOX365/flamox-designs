@@ -1,0 +1,7 @@
+@if (avatarUrl(); as url) {
+    <mosaik-image [src]="url" [alt]="name()" [fit]="'cover'" [ratio]="'auto'" [showFailed]="true" [loading]="'eager'">
+        <div slot="failed" part="initials" aria-hidden="true">{{ initials() }}</div>
+    </mosaik-image>
+} @else {
+    <div part="initials" role="img" [attr.aria-label]="name()">{{ initials() }}</div>
+}

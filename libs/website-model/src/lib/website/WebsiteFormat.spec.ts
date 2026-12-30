@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { blockDefinition } from '../blocks/blockDefinitions.js';
 import { websiteTemplates } from '../templates/websiteTemplates.js';
-import { designs } from '../theme/designs.js';
+import { designs } from '@flamox365/design-model';
 import type { IWebsite } from './IWebsite.js';
 import { WebsiteFormat } from './WebsiteFormat.js';
 

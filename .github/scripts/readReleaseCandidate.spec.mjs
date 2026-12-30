@@ -49,7 +49,7 @@ describe('readReleaseCandidate', () => {
     });
     it.each([
         ['wrong repository ID', (value) => value.repositoryId++],
-        ['foreign owner', (value) => (value.repository = 'former-owner/flamox-website-blocks')],
+        ['foreign owner', (value) => (value.repository = 'former-owner/flamox-designs')],
         ['missing source identity', (value) => (value.sourceCommit = 'main')],
         ['incomplete family', (value) => value.packages.pop()],
         ['duplicate package', (value) => (value.packages[1] = value.packages[0])],

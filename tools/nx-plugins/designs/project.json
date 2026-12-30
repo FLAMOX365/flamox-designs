@@ -1,0 +1,25 @@
+{
+    "name": "designs-tooling",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "projectType": "library",
+    "sourceRoot": "tools/nx-plugins/designs/src",
+    "tags": ["scope:tooling"],
+    "targets": {
+        "test": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default"],
+            "options": {
+                "command": "vitest run --config=tools/nx-plugins/designs/vitest.config.mjs"
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default"],
+            "options": {
+                "command": "tsc --noEmit -p tools/nx-plugins/designs/tsconfig.json"
+            }
+        }
+    }
+}

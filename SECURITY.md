@@ -1,5 +1,5 @@
 # Security
 
-Please report security problems privately through [GitHub security advisories](https://github.com/FLAMOX365/flamox-website-blocks/security/advisories/new), not in a public issue.
+Please report security problems privately through [GitHub security advisories](https://github.com/FLAMOX365/flamox-designs/security/advisories/new), not in a public issue.
 
 Only the latest published version receives fixes.

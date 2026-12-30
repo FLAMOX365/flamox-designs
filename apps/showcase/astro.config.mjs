@@ -22,7 +22,12 @@ export default defineConfig({
             alias: [
                 { find: /^@flamox365\/website-blocks\/(setup|theme)$/u, replacement: source('website-blocks/src/lib/$1.ts') },
                 { find: /^@flamox365\/website-blocks$/u, replacement: source('website-blocks/src/index.ts') },
-                { find: /^@flamox365\/website-model$/u, replacement: source('website-model/src/index.ts') },
+                { find: /^@flamox365\/(design|website|booking|email|document)-model$/u, replacement: source('$1-model/src/index.ts') },
+                { find: /^@flamox365\/(email|document)-blocks$/u, replacement: source('$1-blocks/src/index.ts') },
+                // The comparison shows the same example document that the tests print.
+                { find: /^@examples\/document\/(.+)\.js$/u, replacement: source('document-blocks/src/lib/testing/$1.ts') },
+                // Only the build of the booking blocks has compiled templates.
+                { find: /^@flamox365\/booking-blocks$/u, replacement: source('../dist/libs/booking-blocks/fesm2022/flamox365-booking-blocks.mjs') },
             ],
         },
     },

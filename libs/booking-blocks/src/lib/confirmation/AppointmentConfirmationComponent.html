@@ -1,0 +1,69 @@
+@let t = text();
+<div part="root">
+    <mosaik-success-state
+        part="seal"
+        role="status"
+        [attr.test-id]="'appointment-confirmation'"
+        [icon]="'successState'"
+        [iconSize]="'giant'"
+        [celebrate]="celebrate()"
+        [header]="confirmation().title"
+        [content]="confirmation().text"
+    />
+    <div part="tiles">
+        <mosaik-card [appearance]="'outline'">
+            <mosaik-card-content>
+                <div part="tile">
+                    <div part="tile-icon"><mosaik-icon [icon]="'calendar'" [variant]="'primary'" /></div>
+                    <div part="tile-text">
+                        <mosaik-text [mosaikTypography]="'body2'" [text]="t('confirmation.day')" [readonly]="true" />
+                        <mosaik-text [mosaikTypography]="'subtitle2'" [text]="confirmation().day" [wrap]="true" />
+                    </div>
+                </div>
+            </mosaik-card-content>
+        </mosaik-card>
+        <mosaik-card [appearance]="'outline'">
+            <mosaik-card-content>
+                <div part="tile">
+                    <mosaik-gauge
+                        part="clock"
+                        [min]="0"
+                        [max]="12"
+                        [initialValue]="0"
+                        [value]="confirmation().clockValue"
+                        [startAngle]="180"
+                        [endAngle]="540"
+                        [radius]="100"
+                        [padding]="6"
+                        [fit]="'square'"
+                        [label]="confirmation().clock"
+                        [transition]="clockTransition"
+                    >
+                        <mosaik-gauge-track [width]="10" [cap]="'round'" />
+                        <mosaik-gauge-ticks [count]="12" [length]="16" [width]="6" [cap]="'round'" [offset]="-18" />
+                        <mosaik-gauge-needle [length]="0.5" [width]="12" [turns]="1" />
+                        <mosaik-gauge-needle [length]="0.74" [width]="7" [turns]="12" [color]="'var(--gauge-accent-color)'" />
+                        <mosaik-gauge-hub [radius]="12" />
+                    </mosaik-gauge>
+                    <div part="tile-text">
+                        <mosaik-text [mosaikTypography]="'body2'" [text]="t('confirmation.time')" [readonly]="true" />
+                        <mosaik-text
+                            [attr.test-id]="'appointment-confirmation-period'"
+                            [mosaikTypography]="'subtitle2'"
+                            [text]="confirmation().period"
+                            [wrap]="true"
+                        />
+                    </div>
+                </div>
+            </mosaik-card-content>
+        </mosaik-card>
+    </div>
+    <div part="status">
+        <mosaik-badge
+            [attr.test-id]="'appointment-confirmation-status'"
+            [label]="confirmation().badge"
+            [variant]="confirmation().badgeVariant"
+            [appearance]="'soft'"
+        />
+    </div>
+</div>

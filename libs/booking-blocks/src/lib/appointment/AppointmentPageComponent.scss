@@ -1,0 +1,102 @@
+:host {
+    display: block;
+}
+
+[part='page'] {
+    position: relative;
+    min-height: 100dvh;
+    container-type: inline-size;
+}
+
+[part='deal'] {
+    position: relative;
+    display: grid;
+    box-sizing: border-box;
+    max-width: 1160px;
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+    align-items: stretch;
+    padding: 0 24px 24px;
+    margin: -144px auto 0;
+    gap: 24px;
+}
+
+[part='deal'][data-solo] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+[part='advisor'] {
+    align-self: start;
+}
+
+[part='panel'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    scroll-margin-top: 12px;
+}
+
+[part='body'] {
+    flex: 1;
+}
+
+// Website and legal links close the page below the appointment.
+[part='legal'] {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+[part~='center'] {
+    display: flex;
+    min-height: 460px;
+    align-items: center;
+    justify-content: center;
+}
+
+[part~='low'] {
+    min-height: 330px;
+}
+
+@container (max-width: 900px) {
+    [part='deal'] {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 12px 12px;
+        margin-top: -132px;
+    }
+}
+
+// What the bring list asks the customer to have with them.
+[part='preparation'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    ul {
+        padding: 0 0 0 18px;
+        margin: 0;
+    }
+}
+
+[part='result'] {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 24px;
+}
+
+[part='route'] {
+    display: flex;
+    justify-content: center;
+}
+
+[part='times'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 18px;
+}
+
+[part='message'] {
+    min-height: 24px;
+}

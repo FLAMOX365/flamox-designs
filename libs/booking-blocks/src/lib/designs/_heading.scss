@@ -1,0 +1,12 @@
+// Font, weight and color of a heading. A size of its own belongs to the place where it stands.
+@mixin heading {
+    --text-font-family: var(--booking-heading-font, var(--mosaik-font-family));
+    --text-font-weight: var(--booking-heading-weight, 600);
+    --text-font-letter-spacing: var(--booking-heading-tracking, normal);
+    --text-foreground-color: var(--booking-title-color, var(--mosaik-scheme-foreground));
+}
+
+// A distance that follows the chosen spacing.
+@function space($size) {
+    @return calc(#{$size} * var(--booking-spacing, 1));
+}

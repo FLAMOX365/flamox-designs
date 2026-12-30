@@ -26,4 +26,4 @@ Every page loads `PageRefresher` with its header, so the attributes are enough. 
 
 ## Templates and designs
 
-A template in `libs/website-model/src/lib/templates` selects pages, blocks and first texts. A design in `libs/website-model/src/lib/theme/designs.ts` and `libs/website-blocks/src/lib/styles` decides about the look. Neither knows the other, so every combination has to work.
+A template in `libs/website-model/src/lib/templates` selects pages, blocks and first texts. A design in `libs/design-model/src/lib/designs` and `libs/website-blocks/src/lib/styles` decides about the look; [Add a design](designs.md) describes it. Neither knows the other, so every combination has to work.

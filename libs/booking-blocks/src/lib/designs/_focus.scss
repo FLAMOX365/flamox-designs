@@ -1,0 +1,65 @@
+// Focus: one narrow, calm column in the middle below a centered headline and a picture with strongly rounded corners.
+
+@use './ground';
+@use './heading' as look;
+
+@mixin page {
+    [part='page'][data-design='focus'] [part='column'] {
+        max-width: 696px;
+    }
+
+    @container (min-width: 900.01px) {
+        [part='page'][data-design='focus'] [part='column'] {
+            padding-top: look.space(48px);
+        }
+    }
+}
+
+@mixin hero {
+    // The text stands in the middle of the page, below it the wide picture with strongly rounded corners.
+    :host([data-design='focus']) {
+        --focus-width: min(1080px, 100cqw - 96px);
+        --focus-picture: calc(var(--focus-width) / 3.6);
+
+        @include ground.page-ground;
+
+        [part='content'] {
+            position: relative;
+            align-items: center;
+            padding-bottom: calc(var(--focus-picture) + #{look.space(40px)});
+            gap: look.space(32px);
+            text-align: center;
+        }
+
+        [part='headline'] {
+            align-items: center;
+            text-align: center;
+        }
+
+        [part='title'] {
+            --text-font-size: clamp(36px, 4.8cqw, 60px);
+        }
+
+        [part='content']::after,
+        [part='picture'] {
+            top: auto;
+            right: auto;
+            bottom: 0;
+            left: 50%;
+            width: var(--focus-width);
+            height: var(--focus-picture);
+            overflow: hidden;
+            border-radius: calc(var(--mosaik-layout-radius) * 2.8);
+            transform: translateX(-50%);
+        }
+
+        @container (max-width: 900px) {
+            --focus-width: calc(100cqw - 36px);
+            --focus-picture: calc(var(--focus-width) / 1.6);
+
+            [part='title'] {
+                --text-font-size: 34px;
+            }
+        }
+    }
+}

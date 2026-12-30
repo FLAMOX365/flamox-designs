@@ -18,6 +18,13 @@
         "esModuleInterop": true,
         "skipLibCheck": true,
         "paths": {
+            "@flamox365/booking-blocks": ["./libs/booking-blocks/src/index.ts"],
+            "@flamox365/booking-model": ["./libs/booking-model/src/index.ts"],
+            "@flamox365/design-model": ["./libs/design-model/src/index.ts"],
+            "@flamox365/document-blocks": ["./libs/document-blocks/src/index.ts"],
+            "@flamox365/document-model": ["./libs/document-model/src/index.ts"],
+            "@flamox365/email-blocks": ["./libs/email-blocks/src/index.ts"],
+            "@flamox365/email-model": ["./libs/email-model/src/index.ts"],
             "@flamox365/website-blocks": ["./libs/website-blocks/src/index.ts"],
             "@flamox365/website-model": ["./libs/website-model/src/index.ts"]
         }

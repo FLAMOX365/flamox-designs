@@ -4,6 +4,8 @@ name: Release website packages
 on:
     push:
         branches: [main]
+        # None of these files is part of a package.
+        paths-ignore: ['.github/**', 'docs/**', '*.md']
     workflow_dispatch:
         inputs:
             specifier:
@@ -29,30 +31,23 @@ defaults:
         shell: bash
 
 jobs:
-    prepare:
+    build:
+        name: Verify and pack
         if: >-
-            ${{ github.repository == 'FLAMOX365/flamox-website-blocks' &&
+            ${{ github.repository == 'FLAMOX365/flamox-designs' &&
                 github.event.repository.private == false && github.ref == 'refs/heads/main' }}
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
         permissions:
             contents: read
+            packages: read
         outputs:
-            version: ${{ steps.version.outputs.version }}
             artifact: website-release-${{ github.run_id }}-${{ github.run_attempt }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
                   persist-credentials: false
-            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-              with:
-                  node-version: '24'
-                  package-manager-cache: false
-            - name: Require the immutable public repository
-              env:
-                  GH_TOKEN: ${{ github.token }}
-              run: node .github/scripts/requirePublicRepository.mjs
             - name: Require the triggering source to remain current
               env:
                   EXPECTED_SOURCE_SHA: ${{ inputs.source_sha }}
@@ -62,34 +57,41 @@ jobs:
                       echo 'The requested merge source no longer matches this workflow revision.' >&2
                       exit 1
                   fi
-                  git fetch origin main --tags
+                  .github/scripts/retry.sh git fetch origin main --tags
                   test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+            - uses: ./.github/actions/verify
+              with:
+                  token: ${{ github.token }}
             - name: Select the next version from the existing tags
               id: version
               env:
                   RELEASE_SPECIFIER: ${{ inputs.specifier || 'patch' }}
               run: node .github/scripts/resolveReleaseVersion.mjs
+            - name: Pack and validate every release tarball once
+              env:
+                  RELEASE_VERSION: ${{ steps.version.outputs.version }}
+              run: node .github/scripts/packReleaseArtifacts.mjs --version "$RELEASE_VERSION" --output-dir "$RUNNER_TEMP/website-release"
+            - name: Upload the verified release for the publisher
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: website-release-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/website-release
+                  if-no-files-found: error
+                  retention-days: 7
 
-    verify:
-        needs: prepare
-        permissions:
-            contents: read
-            packages: read
-        uses: ./.github/workflows/ci.yml
-        with:
-            release_version: ${{ needs.prepare.outputs.version }}
-            release_artifact: ${{ needs.prepare.outputs.artifact }}
-
+    # Only this job may write. It installs no dependencies and runs no package lifecycle scripts.
+    # Every stage checks repository, source revision and tarball bytes itself and can be repeated: "Re-run failed jobs"
+    # resumes the same version without replacing anything.
     publish:
-        needs: [prepare, verify]
-        runs-on: ubuntu-latest
-        timeout-minutes: 30
+        name: Publish
+        needs: build
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
         environment: release-main
         permissions:
             contents: write
             packages: write
         steps:
-            # This job installs no dependencies and runs no package lifecycle scripts.
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
@@ -102,34 +104,25 @@ jobs:
                   scope: '@flamox365'
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
               with:
-                  name: ${{ needs.prepare.outputs.artifact }}
+                  name: ${{ needs.build.outputs.artifact }}
                   path: ${{ runner.temp }}/website-release
-            - name: Validate the exact source, package set and tarball bytes
-              env:
-                  GH_TOKEN: ${{ github.token }}
-              run: |
-                  set -euo pipefail
-                  node .github/scripts/requirePublicRepository.mjs
-                  node .github/scripts/verifyReleaseCandidate.mjs --directory "$RUNNER_TEMP/website-release"
-            - name: Check freshness and tag ownership
-              env:
-                  GH_TOKEN: ${{ github.token }}
-              run: node .github/scripts/publishReleaseCandidate.mjs preflight --directory "$RUNNER_TEMP/website-release"
             - name: Tag the verified source revision
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: node .github/scripts/publishReleaseCandidate.mjs tag --directory "$RUNNER_TEMP/website-release"
+              run: .github/scripts/retry.sh node .github/scripts/publishReleaseCandidate.mjs tag --directory "$RUNNER_TEMP/website-release"
             - name: Publish the verified tarballs without lifecycle scripts
               env:
                   NODE_AUTH_TOKEN: ${{ github.token }}
                   GH_TOKEN: ${{ github.token }}
-              run: node .github/scripts/publishReleaseCandidate.mjs packages --directory "$RUNNER_TEMP/website-release"
+              run: .github/scripts/retry.sh node .github/scripts/publishReleaseCandidate.mjs packages --directory "$RUNNER_TEMP/website-release"
             - name: Verify every public package version and downloaded integrity
               env:
                   NODE_AUTH_TOKEN: ${{ github.token }}
                   GH_TOKEN: ${{ github.token }}
-              run: node tools/verify-published-packages.mjs --expected-manifest "$RUNNER_TEMP/website-release/release-candidate.json" --artifacts-dir "$RUNNER_TEMP/website-release"
+              run: >-
+                  .github/scripts/retry.sh node tools/verify-published-packages.mjs
+                  --expected-manifest "$RUNNER_TEMP/website-release/release-candidate.json" --artifacts-dir "$RUNNER_TEMP/website-release"
             - name: Announce the verified release
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: node .github/scripts/publishReleaseCandidate.mjs release --directory "$RUNNER_TEMP/website-release"
+              run: .github/scripts/retry.sh node .github/scripts/publishReleaseCandidate.mjs release --directory "$RUNNER_TEMP/website-release"

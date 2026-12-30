@@ -6,7 +6,11 @@
         "jsx": "preserve",
         "noEmit": true,
         "lib": ["es2023", "dom", "dom.iterable"],
-        "types": ["astro/client", "vitest", "node"]
+        "types": ["astro/client", "vitest", "node"],
+        "paths": {
+            "@flamox365/*": ["../../libs/*/src/index.ts"],
+            "@examples/document/*": ["../../libs/document-blocks/src/lib/testing/*"]
+        }
     },
     "include": ["src/**/*.ts", "src/**/*.astro", "*.mjs"]
 }

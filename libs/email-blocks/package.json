@@ -1,0 +1,50 @@
+{
+    "name": "@flamox365/email-blocks",
+    "version": "0.0.0",
+    "description": "The look of FLAMOX365 emails: designs, blocks and areas as HTML and plain text for every mail program.",
+    "keywords": [
+        "email",
+        "html",
+        "design",
+        "template"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-designs#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-designs/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-designs.git",
+        "directory": "libs/email-blocks"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        }
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "@flamox365/design-model": "workspace:^",
+        "@flamox365/email-model": "workspace:^",
+        "cheerio": "^1.2.0"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

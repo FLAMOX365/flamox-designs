@@ -1,0 +1,54 @@
+{
+    "name": "@flamox365/document-blocks",
+    "version": "0.0.0",
+    "description": "The look of FLAMOX365 documents: designs, page flow, fonts and drawing of PDFs.",
+    "keywords": [
+        "pdf",
+        "document",
+        "invoice",
+        "design",
+        "template"
+    ],
+    "homepage": "https://github.com/FLAMOX365/flamox-designs#readme",
+    "bugs": {
+        "url": "https://github.com/FLAMOX365/flamox-designs/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/FLAMOX365/flamox-designs.git",
+        "directory": "libs/document-blocks"
+    },
+    "license": "MIT",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "import": "./src/index.js",
+            "default": "./src/index.js"
+        }
+    },
+    "files": [
+        "src/**/*.js",
+        "src/**/*.d.ts",
+        "fonts/**/*",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": false,
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "dependencies": {
+        "@flamox365/design-model": "workspace:^",
+        "@flamox365/document-model": "workspace:^",
+        "@pdf-lib/fontkit": "^1.1.1",
+        "pdf-lib": "^1.17.1",
+        "qrcode": "^1.5.4"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com",
+        "access": "public"
+    }
+}

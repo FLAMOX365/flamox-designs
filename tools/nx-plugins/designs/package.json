@@ -1,0 +1,14 @@
+{
+    "name": "@workspace/designs",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "executors": "./executors.json",
+    "exports": {
+        "./package.json": "./package.json",
+        "./executors.json": "./executors.json"
+    },
+    "dependencies": {
+        "@nx/devkit": "24.2.1"
+    }
+}

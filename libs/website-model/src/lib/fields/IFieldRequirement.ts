@@ -1,4 +1,4 @@
-import type { DesignId } from '../theme/designs.js';
+import type { DesignId } from '@flamox365/design-model';
 
 /**
  * Names what must be true before a setting can have an effect.

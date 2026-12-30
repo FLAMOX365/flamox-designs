@@ -1,0 +1,129 @@
+@let t = text();
+<!-- Every part is a chapter of its own: a divider and a short accent open it, so the parts never run together. -->
+@if (hasProof()) {
+    <section part="block" [attr.test-id]="'booking-trust'" [attr.aria-label]="t('trust.title')">
+        <mosaik-divider part="divider" />
+        <mosaik-text part="block-title" [text]="t('trust.title')" [wrap]="true" />
+        @if (rating(); as current) {
+            <!-- The score is the first thing the eye finds: a large number, the stars and where it comes from. -->
+            <div part="rating" [attr.test-id]="'booking-rating'">
+                <mosaik-text part="score" [text]="average()" />
+                <div part="score-detail">
+                    <mosaik-rating inert [label]="t('trust.rating', average())" [length]="5" [precision]="0.1" [readonly]="true" [value]="current.average" />
+                    <mosaik-text [text]="t('trust.source', current.answerCount)" [mosaikTypography]="'body2'" [readonly]="true" [wrap]="true" />
+                </div>
+            </div>
+        }
+        @if (awards().length > 0) {
+            <!-- Seals lie together on one calm surface, so logos with their own white boxes look at home. -->
+            <ul part="awards" [attr.test-id]="'booking-awards'">
+                @for (award of awards(); track $index) {
+                    <li part="award">
+                        @if (award.logoUrl) {
+                            <mosaik-image part="award-logo" [src]="award.logoUrl" [alt]="''" [fit]="'contain'" />
+                        } @else {
+                            <span part="award-logo">
+                                <mosaik-icon part="award-symbol" [icon]="award.icon ?? 'star'" [style.color]="award.color" />
+                            </span>
+                        }
+                        <div part="award-text">
+                            <mosaik-text [text]="award.title" [mosaikTypography]="'body2'" [alignment]="'center'" [wrap]="true" />
+                            <mosaik-text [text]="award.kindName" [mosaikTypography]="'caption'" [readonly]="true" />
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+@if (quotes().length > 0) {
+    <section part="block" [attr.aria-label]="t('trust.quotesTitle')">
+        <mosaik-divider part="divider" />
+        <mosaik-text part="block-title" [text]="t('trust.quotesTitle')" [wrap]="true" />
+        <!-- One comment at a time on a tinted card; the arrows sit inside the card instead of beside the column. -->
+        <div part="quote-card">
+            <mosaik-icon part="quote-mark" [icon]="'quote'" />
+            <mosaik-carousel
+                #slider
+                part="quotes"
+                [attr.test-id]="'booking-quotes'"
+                [loop]="quotes().length > 1"
+                [autoplay]="false"
+                [drag]="'follow'"
+                [showNavigation]="false"
+                [showIndicator]="false"
+            >
+                @for (quote of quotes(); track $index) {
+                    <mosaik-carousel-item>
+                        <figure part="quote">
+                            <mosaik-text part="quote-text" [text]="quote.text" [wrap]="true" />
+                            <mosaik-rating
+                                inert
+                                [label]="t('trust.quoteRating')"
+                                [length]="5"
+                                [precision]="0.1"
+                                [readonly]="true"
+                                [size]="'small'"
+                                [value]="quote.average"
+                            />
+                        </figure>
+                    </mosaik-carousel-item>
+                }
+            </mosaik-carousel>
+            <div part="quote-footer">
+                <mosaik-text part="quotes-source" [text]="t('trust.quotesSource')" [mosaikTypography]="'caption'" [readonly]="true" [wrap]="true" />
+                <div part="quote-arrows">
+                    <mosaik-button
+                        [attr.test-id]="'booking-quotes-previous'"
+                        [attr.aria-label]="t('trust.previousQuote')"
+                        [iconName]="'chevronLeft'"
+                        [appearance]="'plain'"
+                        [variant]="'primary'"
+                        [disabled]="quotes().length < 2"
+                        (click)="slider.selectPrevious()"
+                    />
+                    <mosaik-button
+                        [attr.test-id]="'booking-quotes-next'"
+                        [attr.aria-label]="t('trust.nextQuote')"
+                        [iconName]="'chevronRight'"
+                        [appearance]="'plain'"
+                        [variant]="'primary'"
+                        [disabled]="quotes().length < 2"
+                        (click)="slider.selectNext()"
+                    />
+                </div>
+            </div>
+        </div>
+    </section>
+}
+@if (settings().showHowItWorks) {
+    <section part="block" [attr.test-id]="'booking-how-it-works'">
+        <mosaik-divider part="divider" />
+        <mosaik-text part="block-title" [text]="t('howItWorks.title')" [wrap]="true" />
+        <!-- A path of three stations: the symbols are joined by a line, across on wide pages and down on narrow ones. -->
+        <ol part="steps">
+            @for (step of steps; track step.title; let index = $index) {
+                <li part="step-item">
+                    <span part="step-icon"><mosaik-icon [icon]="step.icon" /></span>
+                    <div part="step-text">
+                        <mosaik-text [text]="t(step.title, index + 1)" [mosaikTypography]="'subtitle2'" [wrap]="true" />
+                        <mosaik-text [text]="t(step.text)" [mosaikTypography]="'body2'" [readonly]="true" [wrap]="true" />
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+}
+@if (questions().length > 0) {
+    <section part="block" [attr.test-id]="'booking-faq'">
+        <mosaik-divider part="divider" />
+        <mosaik-text part="block-title" [text]="t('faq.title')" [wrap]="true" />
+        <mosaik-expander-group part="faq" [mode]="'single'">
+            @for (entry of questions(); track $index) {
+                <mosaik-expander [attr.test-id]="'booking-faq-' + $index" [header]="entry.question">
+                    <mosaik-text [text]="entry.answer" [wrap]="true" />
+                </mosaik-expander>
+            }
+        </mosaik-expander-group>
+    </section>
+}

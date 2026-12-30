@@ -1,0 +1,198 @@
+@use '../designs/heading' as look;
+
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+[part='root'] {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(200px, 1fr);
+    gap: 30px;
+    align-items: start;
+    min-height: 330px;
+}
+
+[part='calendar'] {
+    width: 100%;
+
+    --calendar-background-color: transparent;
+    --calendar-border-width: 0px;
+}
+
+[part='calendar']::part(content) {
+    padding: 0;
+}
+
+[part='day-view'],
+[part='slots'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 18px;
+}
+
+[part='day-name'] {
+    min-height: 30px;
+}
+
+[part='group'] {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+[part='arrows'] {
+    display: flex;
+    flex: none;
+    gap: 9px;
+}
+
+[part='slots'] {
+    min-height: 180px;
+}
+
+[part='times'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 6px;
+}
+
+@container (max-width: 560px) {
+    [part='root'] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+}
+
+// Strip of seven days above a grid of starts. The grid always has the cells of the busiest day, so the height stays.
+[part='week'] {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 12px;
+}
+
+[part='week-head'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+[part='week-title'] {
+    @include look.heading;
+
+    --text-font-size: 16px;
+}
+
+[part='round'] {
+    width: 44px;
+    height: 44px;
+
+    --button-height: 44px;
+    --button-min-width: 44px;
+    --button-border-radius: 22px;
+    --button-padding-left: 0px;
+    --button-padding-right: 0px;
+}
+
+[part='days'] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-bottom: 8px;
+    gap: 8px;
+}
+
+// A day is a tile of 68 pixels: the weekday small on top, the day large below it.
+[part='day'] {
+    height: 68px;
+
+    --button-height: 68px;
+    --button-border-radius: calc(var(--mosaik-layout-radius, 8px) * 1.25);
+    --button-padding-left: 0px;
+    --button-padding-right: 0px;
+    --button-background-color: var(--mosaik-scheme-surface);
+}
+
+// The button draws its frame inside; a chosen day gets the strong frame of the brand colour.
+[part='day']::part(button),
+[part='cell']::part(button),
+[part='round']::part(button) {
+    box-sizing: border-box;
+    height: 100%;
+}
+
+// The seven days stay in place when the week changes: their texts roll to the new days, frame and surface fade over.
+[part='day']::part(button) {
+    transition:
+        border-color var(--mosaik-duration-medium) ease,
+        background-color var(--mosaik-duration-medium) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [part='day']::part(button) {
+        transition: none;
+    }
+}
+
+[part='day'][data-chosen]::part(button) {
+    border: 2px solid var(--mosaik-color-primary-500);
+}
+
+// A day without a free time looks like an empty time field: no surface, a dashed frame and quiet text.
+[part='day'][data-closed] {
+    --button-background-color: transparent;
+}
+
+[part='day'][data-closed]::part(button) {
+    border: 1px dashed var(--mosaik-scheme-highlight);
+    box-shadow: none;
+}
+
+[part='day'][data-closed] mosaik-text {
+    --text-foreground-color: var(--mosaik-scheme-lowlight);
+}
+
+[part='day-label'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+[part='day-weekday'] {
+    --text-font-size: 12px;
+    --text-font-weight: 400;
+}
+
+[part='day-number'] {
+    --text-font-size: 18px;
+    --text-font-weight: 600;
+}
+
+[part='cells'] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+[part='cell'] {
+    height: 44px;
+
+    --button-height: 44px;
+    --button-border-radius: var(--mosaik-layout-radius, 8px);
+}
+
+[part='vacant'] {
+    height: 44px;
+    box-sizing: border-box;
+    border: 1px dashed var(--mosaik-scheme-highlight);
+    border-radius: var(--mosaik-layout-radius, 8px);
+}
+
+@container (max-width: 420px) {
+    [part='cells'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

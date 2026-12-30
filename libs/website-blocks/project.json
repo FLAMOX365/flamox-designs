@@ -3,7 +3,7 @@
     "$schema": "../../node_modules/nx/schemas/project-schema.json",
     "sourceRoot": "libs/website-blocks/src",
     "projectType": "library",
-    "tags": ["lib"],
+    "tags": ["scope:website"],
     "targets": {
         "build": {
             "executor": "@nx/js:tsc",

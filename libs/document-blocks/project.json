@@ -1,0 +1,47 @@
+{
+    "name": "document-blocks",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/document-blocks/src",
+    "projectType": "library",
+    "tags": ["scope:document"],
+    "targets": {
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/document-blocks",
+                "tsConfig": "libs/document-blocks/tsconfig.lib.json",
+                "packageJson": "libs/document-blocks/package.json",
+                "main": "libs/document-blocks/src/index.ts",
+                "assets": [
+                    "libs/document-blocks/*.md",
+                    {
+                        "input": ".",
+                        "glob": "LICENSE",
+                        "output": "."
+                    },
+                    {
+                        "input": "libs/document-blocks/fonts",
+                        "glob": "**/*",
+                        "output": "fonts"
+                    }
+                ]
+            }
+        },
+        "typecheck": {
+            "executor": "nx:run-commands",
+            "cache": true,
+            "inputs": ["default", "^production"],
+            "options": {
+                "command": "tsc --noEmit -p libs/document-blocks/tsconfig.spec.json"
+            }
+        },
+        "test": {
+            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+            "options": {
+                "mode": "run",
+                "coverage.reportsDirectory": "../../coverage/libs/document-blocks"
+            }
+        }
+    }
+}

@@ -141,7 +141,7 @@ describe('publishReleaseCandidate', () => {
     it('fails closed before opening artifacts for a foreign repository', async () => {
         // Arrange
         const boundary = controlled();
-        boundary.context = { ...context, repository: 'former-owner/flamox-website-blocks' };
+        boundary.context = { ...context, repository: 'former-owner/flamox-designs' };
         // Act / Assert
         await expect(publishReleaseCandidate('tag', '/artifact', boundary)).rejects.toThrow('immutable public');
         expect(boundary.verify).not.toHaveBeenCalled();

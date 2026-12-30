@@ -1,0 +1,92 @@
+// Magazine: a picture from edge to edge, a very large headline across its lower edge, a fine strong line opens the booking.
+
+@use './ground';
+
+@mixin page {
+    [part='page'][data-design='magazine'] {
+        [part='column'] {
+            max-width: 1160px;
+        }
+
+        [part='sheet'] {
+            padding-top: 22px;
+            border-top: 1px solid var(--mosaik-scheme-foreground);
+        }
+
+        [part='title'] {
+            --text-font-size: 32px;
+            --text-font-line-height: 1.1;
+        }
+    }
+}
+
+@mixin hero {
+    :host([data-design='magazine']) {
+        // The logo stands above the picture, the picture reaches from edge to edge.
+        --magazine-top: 88px;
+        --magazine-picture: 340px;
+        --magazine-title: clamp(46px, 7.4cqw, 100px);
+
+        @include ground.page-ground;
+
+        [part='header'] {
+            height: 48px;
+        }
+
+        [part='content'] {
+            position: relative;
+            padding-top: 20px;
+            padding-bottom: 24px;
+            gap: 0;
+        }
+
+        [part='content']::after,
+        [part='picture'] {
+            top: var(--magazine-top);
+            right: calc(50% - 50cqw);
+            left: calc(50% - 50cqw);
+            height: var(--magazine-picture);
+        }
+
+        // Large type across the lower edge of the picture; the ground behind the letters keeps them readable.
+        [part='headline'] {
+            max-width: none;
+            align-items: flex-start;
+            padding-top: calc(var(--magazine-top) - 68px + var(--magazine-picture) - var(--magazine-title) * 0.94);
+            gap: 20px;
+        }
+
+        [part='title'] {
+            max-width: 10.5em;
+            padding: 0.12em 0.3em 0.1em 48px;
+            margin-left: -48px;
+            background: var(--booking-ground, var(--mosaik-scheme-background));
+            font-size: var(--magazine-title);
+
+            --text-font-size: var(--magazine-title);
+            --text-font-line-height: 1;
+        }
+
+        [part='subtitle'] {
+            max-width: 560px;
+
+            --text-font-size: 20px;
+        }
+
+        @container (max-width: 900px) {
+            --magazine-picture: 260px;
+            --magazine-title: 38px;
+
+            [part='title'] {
+                padding-left: 18px;
+                margin-left: -18px;
+            }
+        }
+    }
+}
+
+@mixin extras {
+    :host([data-design='magazine']) {
+        --booking-chapter-size: 34px;
+    }
+}
