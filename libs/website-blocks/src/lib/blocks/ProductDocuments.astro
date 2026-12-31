@@ -1,12 +1,18 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
+import { leadsToFile } from '../context/leadsToFile.js';
 
 type Props = IBlockProps<'productDocuments'>;
 
 const { block, context } = Astro.props;
+const { t } = context.texts;
 const { documents } = context.product;
+/* A button for one or two more entries would need as much room as the entries. The styles show the first six of a long list. */
+const isLong = documents.length > 8;
+const id = `unterlagen-${block.id}`;
 ---
 
 {documents.length > 0 && (
@@ -17,17 +23,33 @@ const { documents } = context.product;
                     <div>{block.properties.title && <h2>{block.properties.title}</h2>}</div>
                 </header>
             )}
-            <ul class="documents">
+            <ul {id} class:list={['documents', isLong && 'is-short']}>
                 {documents.map((document) => (
                     <li>
                         <a href={document.url}>
-                            <mosaik-icon class="icon" icon="documentArrowDown" aria-hidden="true" />
+                            <mosaik-icon class="icon" icon={leadsToFile(document.url) ? 'documentArrowDown' : 'globe'} aria-hidden="true" />
                             <span>{document.name}</span>
                             <small>{[document.type, document.size].filter((entry) => entry && entry !== document.name).join(', ')}</small>
                         </a>
                     </li>
                 ))}
             </ul>
+            {isLong && (
+                <MosaikButton
+                    data-expands={id}
+                    data-more={t('Mehr anzeigen')}
+                    data-less={t('Weniger anzeigen')}
+                    class="link-button"
+                    appearance="plain"
+                    type="button"
+                    aria-expanded={false}
+                >
+                    <span slot="label">{t('Mehr anzeigen')}</span>
+                </MosaikButton>
+            )}
         </div>
     </section>
 )}
+<script>
+    import '../browser/expansion.js';
+</script>
