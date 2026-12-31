@@ -29,7 +29,7 @@ export const stage: IDesign<'stage'> = {
         },
         email: {
             description:
-                'Picture and headline fill the full width in the brand colour, the message lies on a card that overlaps them. Confident and versatile.',
+                'A wide picture and below it the headline on a dark stage, without a picture on the brand colour; the message lies on a card that overlaps the stage. Confident and versatile.',
             picture: 'landscape',
         },
         document: {

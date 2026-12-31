@@ -39,6 +39,17 @@ describe('WebsiteVisit', () => {
         expect(visit('').productSearch('drop').sort).toBe('new');
     });
 
+    it.each([
+        ['', 1],
+        ['seite=3', 3],
+        ['seite=0', 1],
+        ['seite=-2', 1],
+        ['seite=1.5', 1],
+        ['seite=drop', 1],
+    ])('reads the page of the list from "%s"', (parameters, expected) => {
+        expect(visit(parameters).listPage).toBe(expected);
+    });
+
     it('compares at most three different products', () => {
         expect(visit('vergleich=a,b,a,,c,d').compared).toEqual(['a', 'b', 'c']);
     });

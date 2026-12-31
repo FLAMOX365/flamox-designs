@@ -28,7 +28,7 @@ export const focus: IDesign<'focus'> = {
         },
         email: {
             description:
-                'One narrow centred column without a card, centred headline, a round picture and a lot of white space. Quiet and personal, like a letter.',
+                'One narrow centred column without a card, centred headline, below it a wide picture with strongly rounded corners and a lot of white space. Quiet and personal, like a letter.',
             picture: 'landscape',
         },
         document: {

@@ -20,11 +20,17 @@ const { visit, routes, page } = context;
 const forms = properties.forms.filter((form): form is keyof typeof names => form in names);
 const current = forms.find((form) => form === visit.form) ?? forms[0];
 const withProduct = current === 'offer' || current === 'availability';
-const products = withProduct ? (await context.content.searchProducts({ text: '', filters: {}, sort: 'name' })).products : [];
-const productOptions = products.map((product) => ({ value: product.id, label: product.name }));
+const [chosen] = withProduct && visit.subject ? await context.content.products([visit.subject]) : [];
+/* Nobody finds a product in a longer list. Then the form offers only the product the visitor comes from, or asks for its name. */
+const maximumOffered = 100;
+const offered = withProduct ? await context.content.searchProducts({ text: '', filters: {}, sort: 'name', take: maximumOffered }) : undefined;
+const offersAll = offered !== undefined && offered.total <= maximumOffered;
+const products = offersAll ? offered.products : chosen ? [chosen] : [];
+const productOptions = [
+    ...(current === 'offer' || !offersAll ? [{ value: '', label: t('Noch offen') }] : []),
+    ...products.map((product) => ({ value: product.id, label: product.name })),
+];
 const siteOptions = context.sites.map((site) => ({ value: site.id, label: site.name }));
-const chosen = products.find((product) => product.id === visit.subject);
-const chosenProduct = chosen?.id;
 const configurator = chosen?.configuration && Object.keys(visit.selection).length > 0 ? new ProductConfigurator(chosen.configuration) : undefined;
 const selection = configurator?.complete(visit.selection);
 const choice = chosen && selection ? (configurator?.describe(selection) ?? []) : [];
@@ -178,38 +184,33 @@ const privacyHref = context.href('privacy');
                         ) : (
                             <>
                                 <div class="fields">
-                                    {current === 'offer' && (
-                                        <>
+                                    {withProduct &&
+                                        (offersAll || chosen ? (
                                             <MosaikFormField class="field" label={t('Welcher Ofen?')} name="product">
-                                                <MosaikSelect value={chosenProduct ?? ''}>
-                                                    <MosaikSelectItem value="" label={t('Noch offen')} />
+                                                <MosaikSelect value={chosen?.id ?? productOptions[0]?.value ?? ''}>
                                                     {productOptions.map(({ value, label }) => (
                                                         <MosaikSelectItem {value} {label} />
                                                     ))}
                                                 </MosaikSelect>
                                             </MosaikFormField>
-                                            <MosaikFormField class="field" label={t('Postleitzahl')} name="postcode">
-                                                <MosaikTextbox type="text" autocomplete value="" maxlength={10} />
+                                        ) : (
+                                            <MosaikFormField class="field" label={t('Welcher Ofen?')} name="model">
+                                                <MosaikTextbox type="text" autocomplete value="" maxlength={200} />
                                             </MosaikFormField>
-                                        </>
+                                        ))}
+                                    {current === 'offer' && (
+                                        <MosaikFormField class="field" label={t('Postleitzahl')} name="postcode">
+                                            <MosaikTextbox type="text" autocomplete value="" maxlength={10} />
+                                        </MosaikFormField>
                                     )}
                                     {current === 'availability' && (
-                                        <>
-                                            <MosaikFormField class="field" label={t('Welcher Ofen?')} name="product">
-                                                <MosaikSelect value={chosenProduct ?? productOptions[0]?.value ?? ''}>
-                                                    {productOptions.map(({ value, label }) => (
-                                                        <MosaikSelectItem {value} {label} />
-                                                    ))}
-                                                </MosaikSelect>
-                                            </MosaikFormField>
-                                            <MosaikFormField class="field" label={t('An welchem Standort?')} name="site">
-                                                <MosaikSelect value={siteOptions[0]?.value ?? ''}>
-                                                    {siteOptions.map(({ value, label }) => (
-                                                        <MosaikSelectItem {value} {label} />
-                                                    ))}
-                                                </MosaikSelect>
-                                            </MosaikFormField>
-                                        </>
+                                        <MosaikFormField class="field" label={t('An welchem Standort?')} name="site">
+                                            <MosaikSelect value={siteOptions[0]?.value ?? ''}>
+                                                {siteOptions.map(({ value, label }) => (
+                                                    <MosaikSelectItem {value} {label} />
+                                                ))}
+                                            </MosaikSelect>
+                                        </MosaikFormField>
                                     )}
                                     <MosaikFormField class="field" label={t('Dein Name')} name="name" required>
                                         <MosaikTextbox type="text" autocomplete required value="" maxlength={200} />

@@ -37,15 +37,17 @@ export const compact: IDesign<'compact'> = {
             picture: 'landscape',
         },
         booking: {
-            description: 'A narrow band on top, the booking starts right away on tiles. Clear and to the point.',
+            description:
+                'A low head tile with headline and picture above a line in the main colour, the booking starts right away on tiles. Clear and to the point.',
             picture: 'landscape',
         },
         email: {
-            description: 'A narrow brand-coloured band, every part lies on its own tile. Clear and to the point.',
+            description:
+                'A narrow plain head with the logo, a tile with headline and picture above a line in the main colour, every further part lies on its own tile. Clear and to the point.',
             picture: 'landscape',
         },
         document: {
-            description: 'A narrow brand-coloured band, facts, total and areas lie on tiles. Clear and to the point.',
+            description: 'A plain head above a line in the main colour, facts, total and areas lie on tiles. Clear and to the point.',
             picture: 'landscape',
         },
     },

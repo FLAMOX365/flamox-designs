@@ -43,8 +43,15 @@ const search = findBlock(page, 'listingSearch');
 const categories = findBlock(page, 'listingCategories');
 const filter = findBlock(page, 'listingFilter');
 const results = findBlock(page, 'listingResults');
-const query = visit.productSearch(results?.properties.sort ?? 'new');
-const { products, options, choices, total } = await context.content.searchProducts(query);
+const defaultSort = results?.properties.sort ?? 'new';
+const query = visit.productSearch(defaultSort);
+const productsPerPage = 24;
+const showPage = (number: number) => context.content.searchProducts({ ...query, skip: (number - 1) * productsPerPage, take: productsPerPage });
+const asked = await showPage(visit.listPage);
+const lastPage = Math.max(1, Math.ceil(asked.total / productsPerPage));
+/* An old link can name a page that no longer exists. */
+const current = Math.min(visit.listPage, lastPage);
+const { products, options, choices, total } = current === visit.listPage ? asked : await showPage(current);
 /* A value without products is left out, unless the visitor chose it. */
 const visible = (entries: readonly IFilterOption[], chosen: readonly string[]) =>
     entries
@@ -80,6 +87,17 @@ const sortOptions = [
     ...(settings.prices ? [{ value: 'price', label: t('Nach Preis') }] : []),
 ];
 const chosenSort = sortOptions.some(({ value }) => value === query.sort) ? query.sort : 'new';
+/* Other pages keep search, filters and order. They load, so visitors start at the top of the list and can go back. */
+const pageHref = (number: number) => {
+    const href = routes.page(page.id, '', {
+        ...(query.text && { [visitParameters.search]: query.text }),
+        ...Object.fromEntries(active.map(({ parameter, chosen }) => [parameter, chosen])),
+        ...(query.sort !== defaultSort && { [visitParameters.sort]: query.sort }),
+        ...(number > 1 && { [visitParameters.listPage]: String(number) }),
+    });
+    return href && `${href}#artikel`;
+};
+const pageNumbers = [...new Set([1, current - 1, current, current + 1, lastPage])].filter((number) => number >= 1 && number <= lastPage);
 /* A second click removes the selected category. */
 const cards = pick(context.categories, categories?.properties.picked ?? []).map((category) => {
     const active = (visit.productSearch('new').filters.category ?? []).includes(category.id);
@@ -172,9 +190,9 @@ const address = routes.page(page.id);
             </div>
         )}
         {results && (
-            <div class="listing-results" {...blockMarkers(results, context)}>
+            <div id="artikel" class="listing-results" {...blockMarkers(results, context)}>
                 <div class="listing-bar">
-                    <p aria-live="polite">{total === 1 ? t('1 Ofen') : t('{0} Öfen', total)}</p>
+                    <p aria-live="polite">{total === 1 ? t('1 Ofen') : t('{0} Öfen', formatNumber(total))}</p>
                     <MosaikFormField class="field" label={t('Sortieren')} name={visitParameters.sort}>
                         <MosaikSelect value={chosenSort}>
                             {sortOptions.map(({ value, label }) => (
@@ -253,12 +271,53 @@ const address = routes.page(page.id);
                         </div>
                     )}
                 </div>
+                {lastPage > 1 && (
+                    <nav class="list-pages" aria-label={t('Seiten')}>
+                        <mosaik-button
+                            class="button is-outlined"
+                            variant="primary"
+                            appearance="outline"
+                            target="_self"
+                            href={current > 1 ? pageHref(current - 1) : undefined}
+                            disabled={current === 1}
+                        >
+                            <span slot="label">{t('Zurück')}</span>
+                        </mosaik-button>
+                        <div class="chips">
+                            {pageNumbers.map((number, index) => (
+                                <>
+                                    {number - (pageNumbers[index - 1] ?? 0) > 1 && <span aria-hidden="true">…</span>}
+                                    <a
+                                        class:list={['chip', number === current && 'is-active', Math.abs(number - current) === 1 && 'is-next-to']}
+                                        href={pageHref(number)}
+                                        target="_self"
+                                        aria-label={t('Seite {0} von {1}', formatNumber(number), formatNumber(lastPage))}
+                                        aria-current={number === current ? 'page' : undefined}
+                                    >
+                                        {formatNumber(number)}
+                                    </a>
+                                </>
+                            ))}
+                        </div>
+                        <mosaik-button
+                            class="button is-outlined"
+                            variant="primary"
+                            appearance="outline"
+                            target="_self"
+                            href={current < lastPage ? pageHref(current + 1) : undefined}
+                            disabled={current === lastPage}
+                        >
+                            <span slot="label">{t('Weiter')}</span>
+                        </mosaik-button>
+                    </nav>
+                )}
             </div>
         )}
     </form>
 </section>
 <script>
     import '../browser/FormFields.js';
+    import '@pixel-brewery/mosaik-elements-foundation/components/badge';
     import '../browser/VisitorLists.js';
     import type { FormFieldElement } from '@pixel-brewery/mosaik-elements-foundation/components/forms';
     import { PageRefresher } from '../browser/PageRefresher.js';

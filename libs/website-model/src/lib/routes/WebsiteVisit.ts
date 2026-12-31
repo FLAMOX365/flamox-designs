@@ -31,6 +31,7 @@ export const visitParameters = Object.freeze({
     ...filterParameters,
     search: 'suche',
     sort: 'sortierung',
+    listPage: 'seite',
     topic: 'thema',
     postcode: 'plz',
     answer: 'antwort',
@@ -80,6 +81,12 @@ export class WebsiteVisit {
 
     public get searchText(): string {
         return this.text(visitParameters.search, 100);
+    }
+
+    /** The page of the product list, starting with 1. */
+    public get listPage(): number {
+        const value = this.text(visitParameters.listPage, 6);
+        return /^[1-9]\d*$/u.test(value) ? Number(value) : 1;
     }
 
     public get topic(): string {
