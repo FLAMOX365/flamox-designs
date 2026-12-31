@@ -25,12 +25,13 @@ export const magazine: IDesign<'magazine'> = {
             picture: 'landscape',
         },
         booking: {
-            description: 'A very large headline that reaches into a staggered picture, the booking follows below. Editorial and premium.',
+            description:
+                'A picture from edge to edge with a very large headline across its lower edge, the booking follows below a fine rule. Editorial and premium.',
             picture: 'landscape',
         },
         email: {
-            description: 'A very large headline beside a tall picture, strong rules instead of cards. Editorial and premium.',
-            picture: 'portrait',
+            description: 'A wide picture, below it a very large headline, strong rules instead of cards. Editorial and premium.',
+            picture: 'landscape',
         },
         document: {
             description: 'A very large headline, thin lines and a tall picture beside the title. Editorial and premium.',

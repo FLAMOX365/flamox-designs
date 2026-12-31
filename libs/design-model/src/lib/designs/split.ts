@@ -26,8 +26,9 @@ export const split: IDesign<'split'> = {
             picture: 'portrait',
         },
         booking: {
-            description: 'The head stays on the left half, the steps of the booking follow on the right. Bold and clear.',
-            picture: 'portrait',
+            description:
+                'The head stays on the left in the main colour with a picture above the headline, the steps of the booking follow on the right. Bold and clear.',
+            picture: 'landscape',
         },
         email: {
             description: 'The head is split into two halves: headline on the brand colour, picture beside it. Thin rules instead of cards. Bold.',

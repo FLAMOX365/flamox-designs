@@ -5,6 +5,7 @@ import {
     Color,
     cornerOptions,
     designs,
+    findDesign,
     fonts,
     groundOptions,
     headingColorOptions,
@@ -186,6 +187,13 @@ describe('renderEmail', () => {
 
             expect(countOf(shown, `src="cid:mail-picture-${PICTURE_ID}-`)).toBe(1);
             expect(hidden).not.toContain('cid:mail-picture-');
+        });
+
+        it('shows the header picture in the format that assistants create it in', () => {
+            const html = render({ design, showImage: true, imageId: PICTURE_ID });
+            const [, width, height] = new RegExp(`cid:mail-picture-${PICTURE_ID}-(\\d+)x(\\d+)`, 'u').exec(html) ?? [];
+
+            expect(Number(height) > Number(width) ? 'portrait' : 'landscape').toBe(findDesign(design).media.email.picture);
         });
 
         it('shows every filled area once and leaves out empty ones', () => {
