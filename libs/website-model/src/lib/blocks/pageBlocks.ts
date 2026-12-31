@@ -328,7 +328,7 @@ export const pageBlocks = {
         fields: {
             kicker: kicker(),
             title: title('So erreichst du uns'),
-            lead: lead('Am schnellsten geht es mit einem Anruf.'),
+            lead: lead('Such dir aus, was dir am besten passt.'),
             picked: new SelectionField({
                 label: 'Anzeigen',
                 options: [

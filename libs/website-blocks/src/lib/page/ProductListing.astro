@@ -1,19 +1,21 @@
 ---
 import { visitParameters, type IFilterOption, type ProductFilter } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
-import { MosaikCheckbox, MosaikCheckboxGroup } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
+import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
 import { MosaikSearchbox } from '@pixel-brewery/mosaik-elements-astro/components/search-box';
-import { MosaikSelect, MosaikSelectItem } from '@pixel-brewery/mosaik-elements-astro/components/select';
 import '@pixel-brewery/mosaik-elements-foundation/components/badge';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { blockMarkers } from '../context/blockMarkers.js';
-import { pick } from '../context/formatting.js';
+import { pick, productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import CheckList from './CheckList.astro';
 import { findBlock } from './findBlock.js';
+import NamedField from './NamedField.astro';
+import OptionSelect from './OptionSelect.astro';
 
 /** The product list. All sections share one form, so search, filters and order work together. */
 interface Props {
@@ -56,7 +58,7 @@ const { products, options, choices, total } = current === visit.listPage ? asked
 const visible = (entries: readonly IFilterOption[], chosen: readonly string[]) =>
     entries
         .filter(({ value, count }) => count > 0 || chosen.includes(value))
-        .map((option) => ({ ...option, label: option.range ? formatRange(option.range) : option.label }));
+        .map(({ value, count, label, range }) => ({ value, label: `${range ? formatRange(range) : label} (${formatNumber(count)})` }));
 const picked = filter?.properties.picked ?? [];
 const filters = [
     ...picked.flatMap((id) =>
@@ -78,6 +80,7 @@ const active = [
     ...(Object.keys(filterNames) as ProductFilter[]).map((id) => ({ parameter: visitParameters[id], chosen: query.filters[id] ?? [] })),
     ...Object.entries(query.choices ?? {}).map(([parameter, chosen]) => ({ parameter, chosen })),
 ];
+const finderHref = context.href('finder');
 const selectedCount = active.flatMap(({ chosen }) => chosen).length;
 const hiddenFilters = active.filter(({ parameter }) => !filters.some((entry) => entry.parameter === parameter));
 const sortOptions = [
@@ -143,7 +146,7 @@ const address = routes.page(page.id);
                 <div class:list={['categories', `count-${cards.length}`, !categories.properties.image && 'is-flat']}>
                     {cards.map(({ category, active, picture, href }) => (
                         <a id={`bauart-${category.id}`} class:list={['category-card', active && 'is-active']} {href} aria-current={active ? 'true' : undefined}>
-                            {categories.properties.image && <img {...imageAttributes(picture, { alt: '' })} />}
+                            {categories.properties.image && <img {...imageAttributes(picture, { alt: '', space: 'tile' })} />}
                             <span>
                                 <strong>{category.name}</strong>
                                 <small>{category.description}</small>
@@ -164,25 +167,14 @@ const address = routes.page(page.id);
                             {selectedCount > 0 && ` (${selectedCount})`}
                         </span>
                     </summary>
-                    <div class:list={['filters', isSide ? 'is-side' : 'is-row']}>
+                    <div class:list={['filters', isSide ? 'is-side' : 'is-row', `count-${filters.length}`]}>
                         {filters.map(({ parameter, name, chosen, values }) =>
                             isSide ? (
-                                <MosaikFormField class="field check-list" label={name} name={parameter}>
-                                    <MosaikCheckboxGroup orientation="vertical" value={[...chosen]}>
-                                        {values.map(({ value, label, count }) => (
-                                            <MosaikCheckbox class="check" {value} label={`${label} (${count})`} />
-                                        ))}
-                                    </MosaikCheckboxGroup>
-                                </MosaikFormField>
+                                <CheckList {context} name={parameter} label={name} {chosen} {values} />
                             ) : (
-                                <MosaikFormField class="field" label={name} name={parameter}>
-                                    <MosaikSelect value={values.find(({ value }) => value === chosen[0])?.value ?? ''}>
-                                        <MosaikSelectItem value="" label={t('Alle')} />
-                                        {values.map(({ value, label, count }) => (
-                                            <MosaikSelectItem {value} label={`${label} (${count})`} />
-                                        ))}
-                                    </MosaikSelect>
-                                </MosaikFormField>
+                                <NamedField label={name} name={parameter}>
+                                    <OptionSelect label={name} value={chosen[0] ?? ''} options={[{ value: '', label: t('Alle') }, ...values]} />
+                                </NamedField>
                             ),
                         )}
                     </div>
@@ -192,20 +184,16 @@ const address = routes.page(page.id);
         {results && (
             <div id="artikel" class="listing-results" {...blockMarkers(results, context)}>
                 <div class="listing-bar">
-                    <p aria-live="polite">{total === 1 ? t('1 Ofen') : t('{0} Öfen', formatNumber(total))}</p>
+                    <p aria-live="polite">{total === 1 ? t('1 Artikel') : t('{0} Artikel', formatNumber(total))}</p>
                     <MosaikFormField class="field" label={t('Sortieren')} name={visitParameters.sort}>
-                        <MosaikSelect value={chosenSort}>
-                            {sortOptions.map(({ value, label }) => (
-                                <MosaikSelectItem {value} {label} />
-                            ))}
-                        </MosaikSelect>
+                        <OptionSelect value={chosenSort} options={sortOptions} />
                     </MosaikFormField>
                 </div>
                 <div class="grid cards">
                     {products.map((product) => (
                         <mosaik-card class="card product-card" appearance="outline" role="article">
                             <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
-                                <img {...imageAttributes(product.image, { alt: '' })} />
+                                <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                             </a>
                             {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
                             {context.isEnabled('finder') && (
@@ -215,7 +203,7 @@ const address = routes.page(page.id);
                                     data-name={product.name}
                                     class="icon-button wish-button"
                                     appearance="outline"
-                                    aria-label={`${product.name} merken`}
+                                    aria-label={t('{0} merken', product.name)}
                                     aria-pressed={false}
                                 >
                                     <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -226,9 +214,7 @@ const address = routes.page(page.id);
                                     <h3>
                                         <a href={context.href(`product:${product.id}`)}>{product.name}</a>
                                     </h3>
-                                    <p class="meta">
-                                        {product.manufacturer}, {product.categoryName}
-                                    </p>
+                                    <p class="meta">{productKind(product)}</p>
                                 </div>
                                 {results.properties.facts && (
                                     <ul class="facts">
@@ -314,12 +300,19 @@ const address = routes.page(page.id);
             </div>
         )}
     </form>
+    {results?.properties.compare && finderHref && (
+        <mosaik-button class="button comparison-link" variant="primary" appearance="solid" href={`${finderHref}#vergleich`} hidden>
+            <span slot="label">{t('Vergleich ansehen ({0})', 0)}</span>
+        </mosaik-button>
+    )}
 </section>
 <script>
+    import '../browser/expansion.js';
     import '../browser/FormFields.js';
     import '@pixel-brewery/mosaik-elements-foundation/components/badge';
     import '../browser/VisitorLists.js';
     import type { FormFieldElement } from '@pixel-brewery/mosaik-elements-foundation/components/forms';
+    import type { SearchBoxElement } from '@pixel-brewery/mosaik-elements-foundation/components/search-box';
     import { PageRefresher } from '../browser/PageRefresher.js';
 
     /** The address that the shown products belong to. */
@@ -370,6 +363,22 @@ const address = routes.page(page.id);
         event.preventDefault();
         apply();
     });
+    /** The magnifier in the header leads straight into the search field. */
+    async function search(): Promise<void> {
+        const field = document.querySelector<SearchBoxElement>('#artikelsuche');
+        if (!field || location.hash !== '#artikelsuche') return;
+        await customElements.whenDefined('mosaik-searchbox');
+        await field.updateComplete;
+        // The field and what it finds are in view together.
+        find()?.scrollIntoView({ behavior: 'instant' });
+        field.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+        field.focus();
+        // The next click on the magnifier leads here again.
+        history.replaceState(history.state, '', location.pathname + location.search);
+    }
+
     document.addEventListener(PageRefresher.refreshed, () => void start());
+    window.addEventListener('hashchange', () => void search());
     void start();
+    void search();
 </script>

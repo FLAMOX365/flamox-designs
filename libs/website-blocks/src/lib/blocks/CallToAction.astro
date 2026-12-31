@@ -13,8 +13,12 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
 const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
 ---
 
-<section class="block block-call-to-action" {...blockMarkers(block, context)}>
-    <div class="picture">{picture && <img {...imageAttributes(picture, { wide: true })} />}</div>
+<section class:list={['block block-call-to-action', !picture && 'is-plain']} {...blockMarkers(block, context)}>
+    {picture && (
+        <div class="picture">
+            <img {...imageAttributes(picture, { space: 'page' })} />
+        </div>
+    )}
     <div class="container">
         <div class="call-to-action">
             <h2>{properties.title}</h2>

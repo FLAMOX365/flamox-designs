@@ -18,6 +18,7 @@ export const browserTexts: readonly VisitorText[] = [
     '{0} nicht mehr merken',
     'Merkliste',
     'Merkliste, Einträge: {0}',
+    'Vergleich ansehen ({0})',
     'Einzeln auswählen',
     'Auswahl',
     'Standort',

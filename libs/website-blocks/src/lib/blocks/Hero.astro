@@ -10,22 +10,28 @@ type Props = IBlockProps<'hero'>;
 const { block, context } = Astro.props;
 const { properties } = block;
 const image = properties.background === 'image' ? await context.image(properties.image) : undefined;
-const noteHref = properties.imageNote && context.href(properties.imageNoteTarget);
+const tone = { image: undefined, color: 'tone-main', gradient: 'tone-main is-gradient' }[properties.background];
+const noteHref = image && properties.imageNote && context.href(properties.imageNoteTarget);
 const facts = properties.quickFacts ? context.company.quickFacts.map((fact) => ({ ...fact, href: fact.target && context.href(fact.target) })) : [];
 const moreHref = properties.moreLabel && context.href(properties.moreTarget);
 const actionHref = properties.actionLabel && context.href(properties.actionTarget);
 const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
 ---
 
-<section class:list={['block', 'block-hero', `is-${properties.background}`, properties.quickFacts && 'has-quick-facts']} {...blockMarkers(block, context)}>
-    <div class:list={['picture', ['hero-picture', !image && `hero-${properties.background}`].filter(Boolean).join(' ')]}>
-        {image && <img {...imageAttributes(image, { eager: true })} />}
-        {noteHref && (
-            <a class="image-note" href={noteHref}>
-                {properties.imageNote} →
-            </a>
-        )}
-    </div>
+<section
+    class:list={['block', 'block-hero', image ? 'is-image' : 'is-plain', tone, properties.quickFacts && 'has-quick-facts']}
+    {...blockMarkers(block, context)}
+>
+    {image && (
+        <div class="picture hero-picture">
+            <img {...imageAttributes(image, { eager: true })} />
+            {noteHref && (
+                <a class="image-note" href={noteHref}>
+                    {properties.imageNote} →
+                </a>
+            )}
+        </div>
+    )}
     <div class="container hero-inner">
         <div class="hero-text">
             {properties.kicker && <p class="kicker">{properties.kicker}</p>}

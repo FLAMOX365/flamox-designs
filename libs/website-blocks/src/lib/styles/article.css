@@ -54,6 +54,10 @@
     aspect-ratio: 16/10;
     border-radius: var(--corner-large);
 }
+.block-hero.is-plain .hero-inner {
+    grid-column: 2/4;
+    padding-right: 0;
+}
 .block-hero .lead {
     margin-top: 14px;
 }
@@ -82,7 +86,8 @@
 }
 .category-card img {
     width: 96px;
-    height: 96px;
+    height: auto;
+    align-self: stretch;
     aspect-ratio: 1;
 }
 .block-products .grid,
@@ -352,7 +357,6 @@
 }
 .listing-categories .category-card img {
     width: 72px;
-    height: 72px;
 }
 .product-overview {
     padding-top: 28px;
@@ -387,6 +391,11 @@
 }
 .page-head .picture {
     aspect-ratio: 2/1;
+}
+/* The ground reaches the edges of the window, also where the blocks below stand side by side. */
+.page-site .page-flow > .page-head {
+    flex: 1 0 100vw;
+    margin-inline: calc((100% - 100vw) / 2);
 }
 .block-project-details .container {
     grid-template-columns: 1.6fr 1fr;
@@ -458,7 +467,7 @@
     .block-post-details .container {
         grid-template-columns: minmax(0, 1fr);
     }
-    .categories {
+    .categories[class] {
         grid-template-columns: 1fr;
     }
     .listing-categories .categories {
@@ -466,11 +475,13 @@
         overflow-x: auto;
     }
     .listing-categories .category-card {
-        flex: 0 0 210px;
+        flex: 0 0 auto;
+    }
+    .listing-categories .category-card small {
+        display: none;
     }
     .category-card img {
         width: 72px;
-        height: 72px;
     }
     .listing-results {
         grid-column: 1;
@@ -528,7 +539,7 @@
     grid-column: span 1 !important;
 }
 .gallery.count-1 {
-    grid-template-columns: minmax(0, 820px) !important;
+    grid-template-columns: 1fr !important;
 }
 @media (max-width: 800px) {
     .gallery.gallery.gallery {
@@ -568,5 +579,11 @@ body:has(.page-products) .site-header .header-search {
         display: block;
         aspect-ratio: 16/9;
         min-height: 180px;
+    }
+}
+/* Four in a row leave no single picture for the last one. */
+@media (min-width: 1081px) {
+    .look-image.services:is(.count-4, .count-7, .count-8) {
+        grid-template-columns: repeat(4, 1fr);
     }
 }

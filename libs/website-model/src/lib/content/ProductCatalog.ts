@@ -68,6 +68,7 @@ export class ProductCatalog {
     /** The values of every product by the name of the filter or choice, collected at the first search. */
     private _values: ReadonlyMap<IProduct, Readonly<Record<string, readonly string[]>>> | undefined;
     private _groups: readonly IChoiceGroup[] | undefined;
+    private _sharedNames: ReadonlyMap<string, string> | undefined;
 
     // #endregion
 
@@ -193,13 +194,36 @@ export class ProductCatalog {
         return counts;
     }
 
+    /**
+     * Some products count a choice among the basic ones and others among the extras. Visitors find both under the basic name.
+     *
+     * @returns The basic names by the names of the extras.
+     */
+    private sharedNames(): ReadonlyMap<string, string> {
+        if (this._sharedNames) return this._sharedNames;
+        const labels = new Map<string, string>();
+        const separate = new Set<string>();
+        for (const choices of this._products.map(choicesOf)) {
+            const names = new Set(choices.map(({ name }) => name));
+            for (const { name, basicName, label } of choices) {
+                if (!labels.has(name)) labels.set(name, label);
+                if (name !== basicName && names.has(basicName)) separate.add(name);
+            }
+        }
+        const extras = this._products.flatMap(choicesOf).filter(({ name, basicName }) => name !== basicName && !separate.has(name));
+        this._sharedNames = new Map(
+            extras.filter(({ name, basicName }) => labels.get(name) === labels.get(basicName)).map(({ name, basicName }) => [name, basicName]),
+        );
+        return this._sharedNames;
+    }
+
     private valuesOf(product: IProduct): Readonly<Record<string, readonly string[]>> {
         this._values ??= new Map(
             this._products.map((entry) => [
                 entry,
                 {
                     ...Object.fromEntries(filters.map((filter) => [filter, [...new Set(this.values(entry, filter))]])),
-                    ...Object.fromEntries(choicesOf(entry).map(({ name, values }) => [name, values.map(({ key }) => key)])),
+                    ...Object.fromEntries(choicesOf(entry).map(({ name, values }) => [this.sharedNames().get(name) ?? name, values.map(({ key }) => key)])),
                 },
             ]),
         );
@@ -211,8 +235,9 @@ export class ProductCatalog {
         if (this._groups) return this._groups;
         const groups = new Map<string, { label: string; position: number; values: Map<string, { label: string; position: number }> }>();
         for (const { name, label, position, values } of this._products.flatMap(choicesOf)) {
-            const group = groups.get(name) ?? { label, position, values: new Map<string, { label: string; position: number }>() };
-            groups.set(name, group);
+            const sharedName = this.sharedNames().get(name) ?? name;
+            const group = groups.get(sharedName) ?? { label, position, values: new Map<string, { label: string; position: number }>() };
+            groups.set(sharedName, group);
             group.position = Math.min(group.position, position);
             for (const [index, value] of values.entries()) {
                 const known = group.values.get(value.key);
@@ -304,6 +329,7 @@ function choicesOf({ configuration }: IProduct) {
     return (['base', 'options'] as const).flatMap((kind, index) =>
         (configuration?.[kind] ?? []).map(({ key, label, values }, position) => ({
             name: nameOf(kind, key),
+            basicName: nameOf('base', key),
             label,
             position: position + (index && (configuration?.base.length ?? 0)),
             values,

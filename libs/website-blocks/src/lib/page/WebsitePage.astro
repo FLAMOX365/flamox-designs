@@ -1,6 +1,7 @@
 ---
 import { visitParameters, WebsiteTheme } from '@flamox365/website-model';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { websiteIcon } from '../context/websiteIcon.js';
 import Block from './Block.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import Consent from './Consent.astro';
@@ -8,6 +9,7 @@ import { styleSheets } from './designStyleSheets.js';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
 import Notice from './Notice.astro';
+import ProductDescription from './ProductDescription.astro';
 import ProductListing from './ProductListing.astro';
 import ProductOverview from './ProductOverview.astro';
 
@@ -41,6 +43,7 @@ const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.i
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{context.title}</title>
         <meta name="description" content={context.description} />
+        <link rel="icon" type="image/svg+xml" href={websiteIcon(settings)} />
         {canonical && <link rel="canonical" href={canonical} />}
         <meta property="og:type" content="website" />
         <meta property="og:title" content={context.title} />
@@ -82,6 +85,7 @@ const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.i
             {page.id === 'product' && <ProductOverview {context} />}
             {page.id !== 'products' && (
                 <div class="page-flow">
+                    {page.id === 'product' && <ProductDescription {context} />}
                     {page.blocks.map((block) => (
                         <Block {block} {context} />
                     ))}

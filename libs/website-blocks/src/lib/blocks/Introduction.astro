@@ -2,8 +2,8 @@
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { paragraphs } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { readTextParts } from '../context/textParts.js';
 
 type Props = IBlockProps<'introduction'>;
 
@@ -13,22 +13,39 @@ const picture = await context.image(properties.image);
 const actionHref = properties.actionLabel && context.href(properties.actionTarget);
 ---
 
-<section class:list={['block block-introduction', `side-${properties.side}`, toneClass(block, context)]} {...blockMarkers(block, context)}>
+<section
+    class:list={['block block-introduction', `side-${properties.side}`, !picture && 'is-plain', toneClass(block, context)]}
+    {...blockMarkers(block, context)}
+>
     <div class="container">
-        <div class="picture">{picture && <img {...imageAttributes(picture)} />}</div>
+        {picture && (
+            <div class="picture">
+                <img {...imageAttributes(picture)} />
+            </div>
+        )}
         <div class="prose">
             {properties.kicker && <p class="kicker">{properties.kicker}</p>}
             <h2>{properties.title}</h2>
-            {paragraphs(properties.lead).map((lines) => (
-                <p>
-                    {lines.map((line, index) => (
-                        <>
-                            {index > 0 && <br />}
-                            {line}
-                        </>
-                    ))}
-                </p>
-            ))}
+            {readTextParts(properties.lead).map((part) =>
+                part.kind === 'list' ? (
+                    <ul>
+                        {part.items.map((item) => (
+                            <li>{item}</li>
+                        ))}
+                    </ul>
+                ) : part.kind === 'heading' ? (
+                    <h3>{part.text}</h3>
+                ) : (
+                    <p>
+                        {part.lines.map((line, index) => (
+                            <>
+                                {index > 0 && <br />}
+                                {line}
+                            </>
+                        ))}
+                    </p>
+                ),
+            )}
             {actionHref && (
                 <div class="buttons">
                     <mosaik-button

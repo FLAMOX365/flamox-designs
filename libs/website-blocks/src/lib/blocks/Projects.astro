@@ -56,7 +56,7 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                     <Item aria-label={slides ? project.name : undefined}>
                         <mosaik-card class="card project-card" appearance="outline" role="article">
                             <a class="picture" href={context.href(`project:${project.id}`)} tabindex="-1" aria-hidden="true">
-                                <img {...imageAttributes(project.image, { alt: '' })} />
+                                <img {...imageAttributes(project.image, { alt: '', space: 'card' })} />
                             </a>
                             <div class="project-card-body">
                                 <h3>

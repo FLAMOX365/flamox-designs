@@ -49,10 +49,12 @@ const posts = topic ? all.filter((post) => post.topic === topic) : all;
                 {posts.map((post) => (
                     <mosaik-card class="card post-card" appearance="outline" role="article">
                         <a class="picture" href={context.href(`post:${post.id}`)} tabindex="-1" aria-hidden="true">
-                            <img {...imageAttributes(post.image, { alt: '' })} />
+                            <img {...imageAttributes(post.image, { alt: '', space: 'card' })} />
                         </a>
                         <div class="post-card-body">
-                            <p class="meta">{t('{0}, {1} Minuten Lesezeit', post.topic, post.minutes)}</p>
+                            <p class="meta">
+                                {post.minutes === 1 ? t('{0}, 1 Minute Lesezeit', post.topic) : t('{0}, {1} Minuten Lesezeit', post.topic, post.minutes)}
+                            </p>
                             <h3>
                                 <a href={context.href(`post:${post.id}`)}>{post.name}</a>
                             </h3>

@@ -41,6 +41,15 @@
 .section-head .lead {
     margin-inline: auto;
 }
+/* Everything below a centered heading stands in the middle as well. */
+.block:not(.block-enquiry) .buttons,
+.more-links,
+.site-card .advisor {
+    justify-content: center;
+}
+.site-card .booking {
+    align-self: center;
+}
 .block-hero {
     padding-top: calc(var(--section-space) * 0.6);
     display: flex;
@@ -63,9 +72,11 @@
     aspect-ratio: 2/1;
     border-radius: calc(var(--corner-large) * 1.6);
 }
-.is-color .hero-picture,
-.is-gradient .hero-picture {
-    aspect-ratio: 5/1;
+.block-hero.is-plain .hero-inner {
+    margin-bottom: 0;
+}
+.block-hero.is-plain .hero-text {
+    margin-inline: auto;
 }
 .hero-quick-facts {
     max-width: 1080px;
@@ -186,6 +197,11 @@
 .categories {
     grid-template-columns: 1fr 1fr;
 }
+@media (min-width: 801px) {
+    .categories.count-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
 .manufacturers {
     display: flex;
     flex-wrap: wrap;
@@ -213,6 +229,7 @@
 }
 .review blockquote {
     font: 500 clamp(22px, 2.5vw, 30px)/1.42 var(--heading-font);
+    font-variant-numeric: lining-nums;
 }
 .block-reviews .slider-controls {
     justify-content: center;
@@ -384,6 +401,7 @@
 .product-image img {
     object-fit: cover;
     object-position: 50% 68%;
+    background-position: 50% 68%;
 }
 .product-summary .page-title {
     text-align: center;
@@ -408,6 +426,12 @@
 }
 .product-options .check {
     text-align: left;
+}
+.block-product-description .container {
+    grid-template-columns: 1fr;
+}
+.product-text {
+    justify-items: center;
 }
 .page-product .page-flow,
 .page-site .page-flow {
@@ -534,7 +558,7 @@
         aspect-ratio: 4/3;
     }
 }
-.logo {
+.site-header .logo {
     flex-basis: 100%;
     justify-content: center;
 }
@@ -542,7 +566,7 @@
     flex-basis: min(480px, 86%);
 }
 @media (max-width: 1080px) {
-    .logo {
+    .site-header .logo {
         flex-basis: auto;
     }
 }

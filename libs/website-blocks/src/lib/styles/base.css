@@ -42,6 +42,7 @@
     --title-1: clamp(34px, 4.6vw, 58px);
     --title-2: clamp(26px, 3vw, 38px);
     --title-3: 19px;
+    --sticky-top: calc(var(--header-height, 76px) + 20px);
 }
 html {
     scroll-behavior: smooth;
@@ -55,6 +56,7 @@ body {
         400 16px/1.6 var(--text-font),
         system-ui,
         sans-serif;
+    font-variant-numeric: lining-nums;
     overflow-x: hidden;
 }
 h1,
@@ -144,6 +146,10 @@ button {
     outline-offset: 2px;
     border-radius: 4px;
 }
+/* The next step of a form or the finder begins at its heading, which nobody can operate. */
+h3[tabindex]:focus-visible {
+    outline: none;
+}
 .container {
     max-width: calc(var(--content-width) + 2 * var(--gutter));
     margin-inline: auto;
@@ -169,6 +175,12 @@ button {
 }
 .section-head .lead {
     margin-top: calc(var(--unit) * 1.5);
+}
+@media (min-width: 801px) {
+    .section-head > .chips {
+        flex-shrink: 0;
+        max-width: 60%;
+    }
 }
 .icon {
     width: 20px;
@@ -196,6 +208,24 @@ button {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+/* Without a photo a person shows the initials and a service its symbol. */
+.picture > .stand-in {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: var(--main-soft);
+    color: var(--main-text);
+    font-family: var(--heading-font);
+    font-size: 44px;
+}
+.stand-in .icon {
+    width: 52px;
+    height: 52px;
+}
+.advisor .picture > .stand-in {
+    font-size: 26px;
 }
 .grid {
     display: grid;
@@ -244,9 +274,20 @@ mosaik-form-field {
     --form-field-padding-top: 0px;
     --form-field-padding-bottom: 0px;
 }
-mosaik-form-field::part(label) {
+mosaik-form-field::part(label),
+.field-name {
     font: 500 15.5px/1.5 var(--text-font);
     color: var(--text-strong);
+}
+.named-field {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+}
+.field-name {
+    hyphens: auto;
+    overflow-wrap: anywhere;
 }
 :is(mosaik-checkbox, mosaik-radio) {
     --checkbox-gap: 10px;
@@ -501,6 +542,19 @@ a.chip:hover {
 .prose h2:first-child {
     margin-top: 0;
 }
+.prose h3 {
+    margin-top: 1.7em;
+    font-size: 19px;
+}
+.prose h3:first-child {
+    margin-top: 0;
+}
+.prose h3 + * {
+    margin-top: 0.5em;
+}
+.prose li + li {
+    margin-top: 0.35em;
+}
 .prose ul {
     list-style: disc;
     padding-left: 1.2em;
@@ -518,6 +572,7 @@ a.chip:hover {
 }
 .average-rating strong {
     font: 600 30px/1 var(--heading-font);
+    font-variant-numeric: lining-nums;
     color: var(--text-strong);
 }
 .average-rating span:last-child {
@@ -566,8 +621,11 @@ a.chip:hover {
 }
 /* Jumps end below the header, which stays in place. */
 .block,
-.listing-results {
-    scroll-margin-top: 90px;
+.listing-layout,
+.listing-results,
+.panel[id],
+mosaik-searchbox {
+    scroll-margin-top: calc(var(--sticky-top) - 6px);
 }
 mosaik-form-field,
 .panel h3 {
@@ -576,6 +634,12 @@ mosaik-form-field,
 /* The description of an article keeps its paragraphs and lists. */
 .product-description {
     white-space: pre-line;
+}
+.text-link {
+    color: var(--main-text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 .site-header-inner {
     display: flex;
@@ -589,6 +653,7 @@ mosaik-form-field,
     gap: 10px;
     color: var(--text-strong);
     font: 600 19px/1.1 var(--heading-font);
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.01em;
     white-space: nowrap;
     min-height: 44px;
@@ -742,6 +807,7 @@ summary::-webkit-details-marker {
 }
 .consent::part(bannerHeader) {
     font: 600 19px/1.4 var(--heading-font);
+    font-variant-numeric: lining-nums;
     color: var(--text-strong);
 }
 .consent::part(customize) {
@@ -856,6 +922,17 @@ summary::-webkit-details-marker {
 .compare-check,
 .check {
     min-height: 38px;
+    padding-block: 5px;
+}
+/* It stays in sight, however long the list is, and moves nothing when it appears. */
+.comparison-link {
+    position: fixed;
+    z-index: 40;
+    bottom: 18px;
+    left: 50%;
+    width: max-content;
+    transform: translateX(-50%);
+    box-shadow: 0 6px 24px #0000003d;
 }
 .agreement mosaik-checkbox {
     align-items: flex-start;
@@ -905,11 +982,12 @@ summary::-webkit-details-marker {
 .hero-picture {
     border-radius: 0;
 }
-.hero-color {
-    background: var(--main);
+/* A head without a picture gives the whole width to its text. */
+.block-hero.is-plain {
+    min-height: 0;
 }
-.hero-gradient {
-    background: linear-gradient(130deg, color-mix(in oklab, var(--main) 62%, #000), var(--main) 48%, var(--second));
+.block-hero.is-plain .hero-text {
+    max-width: 860px;
 }
 .quick-facts {
     display: grid;
@@ -950,6 +1028,13 @@ summary::-webkit-details-marker {
 }
 .block-introduction .picture {
     aspect-ratio: 5/4;
+}
+.block-introduction.is-plain .container {
+    grid-template-columns: minmax(0, 1fr);
+}
+.block-call-to-action.is-plain {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
 }
 .side-right .picture {
     order: 2;
@@ -1268,12 +1353,27 @@ tbody th {
     display: grid;
     gap: 8px;
     font: 600 17px var(--heading-font);
+    font-variant-numeric: lining-nums;
 }
-.comparison {
-    min-width: 620px;
+.comparison thead th {
+    min-width: 170px;
+    vertical-align: top;
+}
+/* The names of the details stay in view while the products move sideways. */
+.comparison thead td,
+.comparison tbody th {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
 }
 .comparison tbody th {
     color: var(--text-muted);
+}
+@media (max-width: 800px) {
+    .comparison th,
+    .comparison td {
+        padding-inline: 14px;
+    }
 }
 .gallery {
     display: grid;
@@ -1299,7 +1399,11 @@ tbody th {
     grid-column: span 3 !important;
 }
 .gallery.count-1 figure {
-    grid-column: 1/-1;
+    grid-column: 1/-1 !important;
+}
+/* A single picture takes the whole width and stays low enough to be seen at once. */
+.gallery.count-1 .picture {
+    aspect-ratio: 2/1;
 }
 .gallery figcaption {
     font-size: 15px;
@@ -1386,7 +1490,7 @@ tbody th {
     font-weight: 500;
 }
 .calculator output {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
 }
 .calculator-result {
     background: var(--main-soft);
@@ -1398,9 +1502,9 @@ tbody th {
     gap: 8px;
 }
 .calculator-result strong {
-    font: 600 clamp(34px, 4vw, 48px)/1.1 var(--heading-font);
+    font: 600 clamp(34px, 4vw, 48px)/1.1 var(--text-font);
+    font-variant-numeric: lining-nums tabular-nums;
     color: var(--text-strong);
-    font-variant-numeric: tabular-nums;
 }
 .calculator-result .button {
     margin-top: 12px;
@@ -1567,12 +1671,15 @@ tbody th {
     block-size: auto;
     opacity: 1;
 }
+.listing-intro .lead {
+    margin-top: 10px;
+}
 .filters.is-side {
     display: grid;
     gap: 22px;
 }
 .filters legend,
-.filters .check-list::part(label) {
+.filters.is-side .field-name {
     font-weight: 600;
     color: var(--text-strong);
     margin-bottom: 4px;
@@ -1585,6 +1692,7 @@ tbody th {
     margin-bottom: 18px;
 }
 .listing-bar p {
+    white-space: nowrap;
     color: var(--text-strong);
     font-weight: 500;
 }
@@ -1644,8 +1752,18 @@ tbody th {
     display: grid;
     gap: 14px;
 }
+/* The picture accompanies long choices, so the page never has an empty side. */
+@media (min-width: 801px) {
+    .product-media {
+        position: sticky;
+        top: var(--sticky-top);
+    }
+}
 .product-image {
     aspect-ratio: 1;
+}
+.product-image img {
+    background: 50% 50% / cover no-repeat;
 }
 .product-room {
     aspect-ratio: 16/9;
@@ -1658,10 +1776,14 @@ tbody th {
     font-size: clamp(32px, 3.6vw, 48px);
     margin: 4px 0 12px;
 }
+.product-summary .text-link {
+    display: inline-block;
+    margin-top: 10px;
+}
 .total-price {
-    font: 600 34px/1.2 var(--heading-font);
+    font: 600 34px/1.2 var(--text-font);
     color: var(--text-strong);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
 }
 .product-price .buttons {
     margin-top: 18px;
@@ -1699,7 +1821,13 @@ tbody th {
     cursor: pointer;
 }
 .swatch.is-text {
-    padding-left: 16px;
+    --radio-gap: 0px;
+    gap: 0;
+    padding: 6px 18px;
+}
+/* The border shows the choice. A mark would only repeat it. */
+.swatch.is-text::part(checkmark) {
+    display: none;
 }
 .swatch input {
     position: absolute;
@@ -1714,6 +1842,51 @@ tbody th {
 .swatch[is-checked] {
     border-color: var(--main-text);
     box-shadow: inset 0 0 0 1px var(--main-text);
+    background: var(--main-soft);
+}
+.block-product-description .container {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: clamp(28px, 5vw, 72px);
+    align-items: start;
+}
+.block-product-description .section-head {
+    display: block;
+}
+.filter-list {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+}
+.filter-list .link-button {
+    min-height: 38px;
+    color: var(--main-text);
+}
+.product-text {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+}
+.product-text .prose {
+    max-width: 74ch;
+}
+.product-text .prose > :first-child {
+    margin-top: 0;
+}
+@media (scripting: enabled) {
+    .prose.is-short {
+        max-height: 380px;
+        overflow: clip;
+        mask-image: linear-gradient(#000 calc(100% - 110px), transparent);
+    }
+    mosaik-checkbox-group.is-short > :nth-child(n + 7):not([is-checked]) {
+        display: none;
+    }
+}
+@media (scripting: none) {
+    [data-expands] {
+        display: none;
+    }
 }
 .documents li {
     border-bottom: 1px solid var(--border);
@@ -1755,6 +1928,34 @@ tbody th {
 }
 .locations .button {
     margin-left: auto;
+    flex: none;
+}
+.locations .button::part(button) {
+    white-space: nowrap;
+}
+.block-product-locations:not(.is-half) .locations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    column-gap: clamp(24px, 4vw, 56px);
+}
+/* Beside other blocks there is no room for the address and the button in one line. */
+.block-product-locations.is-half .container {
+    container-type: inline-size;
+}
+.locations li > div {
+    min-width: 0;
+}
+@container (max-width: 420px) {
+    .locations li {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+    .locations li > div {
+        flex: 1 0 70%;
+    }
+    .locations li > .button {
+        margin-left: 34px;
+    }
 }
 .energy-scale {
     display: grid;
@@ -1920,6 +2121,9 @@ tbody th {
 .block-post-details .container > .picture {
     aspect-ratio: 2/1;
 }
+.block-post-details .container + .container {
+    margin-top: calc(var(--unit) * 7);
+}
 .block-post-details .prose {
     font-size: 18px;
 }
@@ -1987,8 +2191,15 @@ tbody th {
 .category-card {
     color: var(--text);
 }
-.categories:where(.count-5, .count-6) {
+.categories:where(.count-3, .count-5, .count-6, .count-9),
+.block-similar-products .grid.count-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.categories:where(.count-1, .count-2) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.filters.is-row:where(.count-7, .count-8) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .advisor {
     display: flex;
@@ -2034,8 +2245,17 @@ tbody th {
 }
 .breadcrumbs .container {
     display: flex;
-    flex-wrap: wrap;
     padding-block: 16px;
+    white-space: nowrap;
+}
+.breadcrumbs .container > * {
+    flex: none;
+}
+/* The heading below repeats a name that is too long for the line. */
+.breadcrumbs [aria-current] {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .breadcrumbs .container > * + *::before {
     content: '/';
@@ -2112,6 +2332,9 @@ tbody th {
     --border: color-mix(in oklab, var(--on-main) 30%, var(--main));
     --surface: color-mix(in oklab, var(--on-main) 9%, var(--main));
     --main-soft: color-mix(in oklab, var(--on-main) 14%, var(--main));
+}
+.block.block.is-gradient {
+    background: linear-gradient(130deg, color-mix(in oklab, var(--main) 62%, #000), var(--main) 48%, var(--second));
 }
 .block.block.tone-main .button:not(.is-outlined, .is-text) {
     --button-background-color: var(--on-main);
@@ -2203,6 +2426,7 @@ tbody th {
     .reviews.count-2,
     .reviews.count-4,
     .sites.count-2,
+    .block-product-description .container,
     .people.count-2 {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -2235,6 +2459,9 @@ tbody th {
     .gallery figure:first-child {
         grid-column: 1/-1 !important;
     }
+    .gallery.count-1 .picture {
+        aspect-ratio: 4/3;
+    }
     .gallery figcaption {
         display: none;
     }
@@ -2259,11 +2486,42 @@ tbody th {
     .footer-company {
         grid-column: 1/-1;
     }
-    .site-footer:not(:has(.footer-nearby)) > .container > div:nth-child(4) {
+    /* The last list has the row to itself, so it uses both columns. */
+    .site-footer > .container:first-child > div:nth-child(4):last-child {
         grid-column: 1/-1;
     }
-    .categories:where(.count-5, .count-6) {
+    .site-footer > .container:first-child > div:nth-child(4):last-child ul {
+        columns: 2;
+        column-gap: 24px;
+    }
+    .site-footer > .container:first-child > div:nth-child(4):last-child li {
+        break-inside: avoid;
+        margin: 0;
+    }
+    .categories[class] {
         grid-template-columns: 1fr 1fr;
+    }
+    .categories:not(.is-flat) > :last-child:nth-child(odd) {
+        grid-column: 1/-1;
+    }
+    .categories:not(.is-flat) > :last-child:nth-child(odd) img {
+        aspect-ratio: 5/2;
+    }
+    .cards.grid[class] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .block-similar-products .count-3 > :last-child {
+        display: none;
+    }
+    .filters.is-row[class] {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .site-footer li + li {
+        margin-top: 4px;
+    }
+    .site-footer li a {
+        line-height: 1.35;
+        padding-block: 5px;
     }
     .site-header-inner {
         min-height: 64px;
@@ -2360,12 +2618,6 @@ tbody th {
     .questions .answer {
         padding-right: 0;
     }
-    .locations li {
-        flex-wrap: wrap;
-    }
-    .locations .button {
-        margin-left: 34px;
-    }
     .consent {
         left: 12px;
         right: 12px;
@@ -2454,13 +2706,37 @@ body > main {
 }
 @media print {
     body > :not(main),
-    main > :not(.product-overview, .page-flow),
-    .page-flow > :not(.block-product-data),
-    .product-overview .buttons,
-    .form-step .step-buttons {
+    .breadcrumbs,
+    .comparison-link,
+    .buttons,
+    .chips,
+    .form-step .step-buttons,
+    .product-overview .text-link,
+    [data-expands],
+    .page-product .page-flow > :not(.block-product-data, .block-product-description) {
         display: none !important;
     }
     .product-overview .product-layout {
         grid-template-columns: 1fr 1fr;
+    }
+    .product-overview .product-layout > * {
+        grid-column: auto;
+    }
+    .prose.is-short {
+        max-height: none;
+        mask-image: none;
+    }
+    /* Paper has no window that pictures and headings could stay in. */
+    .product-media,
+    .product-price,
+    .product-summary,
+    .section-head,
+    .page-title {
+        position: static !important;
+    }
+    .block,
+    .product-overview {
+        padding-block: 16px;
+        min-height: 0;
     }
 }

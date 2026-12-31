@@ -7,6 +7,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
+import { productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'productFinder'>;
@@ -79,7 +80,7 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                         {products.map((product) => (
                             <mosaik-card class="card product-card" appearance="outline" role="article">
                                 <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
-                                    <img {...imageAttributes(product.image, { alt: '' })} />
+                                    <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                                 </a>
                                 {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
                                 {context.isEnabled('finder') && (
@@ -89,7 +90,7 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                                         data-name={product.name}
                                         class="icon-button wish-button"
                                         appearance="outline"
-                                        aria-label={`${product.name} merken`}
+                                        aria-label={t('{0} merken', product.name)}
                                         aria-pressed={false}
                                     >
                                         <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -100,9 +101,7 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                                         <h3>
                                             <a href={context.href(`product:${product.id}`)}>{product.name}</a>
                                         </h3>
-                                        <p class="meta">
-                                            {product.manufacturer}, {product.categoryName}
-                                        </p>
+                                        <p class="meta">{productKind(product)}</p>
                                     </div>
                                     <ul class="facts">
                                         {product.powerKw !== null && (

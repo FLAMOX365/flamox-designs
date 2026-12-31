@@ -25,7 +25,7 @@ const projects = (await context.content.projects()).filter(({ siteId }) => siteI
                 {projects.map((project) => (
                     <mosaik-card class="card project-card" appearance="outline" role="article">
                         <a class="picture" href={context.href(`project:${project.id}`)} tabindex="-1" aria-hidden="true">
-                            <img {...imageAttributes(project.image, { alt: '' })} />
+                            <img {...imageAttributes(project.image, { alt: '', space: 'card' })} />
                         </a>
                         <div class="project-card-body">
                             <h3>

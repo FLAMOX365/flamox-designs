@@ -1,15 +1,17 @@
 ---
 import { ProductConfigurator, selectionValues, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
-import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
 import { MosaikRadio, MosaikRadioGroup } from '@pixel-brewery/mosaik-elements-astro/components/radio';
-import { MosaikSelect, MosaikSelectItem } from '@pixel-brewery/mosaik-elements-astro/components/select';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { blockMarkers } from '../context/blockMarkers.js';
-import { imageAttributes } from '../context/imageAttributes.js';
+import { productKind } from '../context/formatting.js';
+import { imageAttributes, previewStyle } from '../context/imageAttributes.js';
+import { ProductText } from '../context/ProductText.js';
 import { findBlock } from './findBlock.js';
+import NamedField from './NamedField.astro';
+import OptionSelect from './OptionSelect.astro';
 
 /** Images, price and configuration of a product. The address carries the choice, so the server calculates every price and a choice can be shared. */
 interface Props {
@@ -17,11 +19,12 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { t, formatPrice, productPrice } = context.texts;
+const { t, formatPrice, language } = context.texts;
 const { page, product, settings, routes, visit } = context;
 const media = findBlock(page, 'productMedia');
 const price = findBlock(page, 'productPrice');
 const options = findBlock(page, 'productOptions');
+const { introduction, parts } = new ProductText(product.description, language);
 const configuration = product.configuration;
 const configurator = configuration && new ProductConfigurator(configuration);
 const wish = visit.selection;
@@ -43,7 +46,7 @@ const changed = choices.filter(({ name, values: known }) => known.some(({ key })
 const total = product.price === null ? null : ((selection && configurator?.price(selection)) ?? product.price);
 const image = (selection && configurator?.image(selection)) ?? product.image;
 const optionText = ({ label, surcharge }: { label: string; surcharge: number }) =>
-    showsSurcharges && surcharge > 0 ? `${label} (+ ${formatPrice(Math.round(surcharge * vat * 100) / 100)})` : label;
+    showsSurcharges && surcharge > 0 ? `${label} (+\u00a0${formatPrice(Math.round(surcharge * vat * 100) / 100)})` : label;
 const enquiryPage = routes.page('contact', '', { [visitParameters.form]: 'offer', [visitParameters.subject]: product.id, ...(choices.length > 0 && values) });
 const enquiryHref = enquiryPage && `${enquiryPage}#${visitParameters.form}`;
 /* The booking page takes over the product and the choice when the organization allows it there. */
@@ -63,7 +66,7 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
         {media && (
             <div class="product-media" {...blockMarkers(media, context)}>
                 <div class="picture product-image">
-                    <img {...imageAttributes(image, { eager: true })} />
+                    <img {...imageAttributes(image, { eager: true })} style={previewStyle(image)} />
                 </div>
                 {media.properties.room && product.roomImage && (
                     <div class="picture product-room">
@@ -74,11 +77,14 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
         )}
         <div class="product-summary">
             <div class="page-title">
-                <p class="meta">
-                    {product.manufacturer}, {product.categoryName}
-                </p>
+                <p class="meta">{productKind(product)}</p>
                 <h1>{product.name}</h1>
-                <p class="lead product-description">{product.description}</p>
+                {introduction && <p class="lead product-description">{introduction}</p>}
+                {parts.length > 0 && (
+                    <a class="text-link" href="#beschreibung" data-opens="artikeltext">
+                        {t('Ganze Beschreibung')}
+                    </a>
+                )}
             </div>
             {price && (
                 <div class="product-price" {...blockMarkers(price, context)}>
@@ -135,7 +141,7 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                         </p>
                     )}
                     {choices.map((choice) => (
-                        <MosaikFormField class="field" label={choice.label} name={choice.name}>
+                        <NamedField label={choice.label} name={choice.name}>
                             {choice.values.length <= maximumButtons ? (
                                 <MosaikRadioGroup class="swatches" aria-label={choice.label} value={values[choice.name]}>
                                     {choice.values.map((value) => (
@@ -153,13 +159,13 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                                     ))}
                                 </MosaikRadioGroup>
                             ) : (
-                                <MosaikSelect value={values[choice.name]}>
-                                    {choice.values.map((value) => (
-                                        <MosaikSelectItem value={value.key} label={optionText(value)} />
-                                    ))}
-                                </MosaikSelect>
+                                <OptionSelect
+                                    label={choice.label}
+                                    value={values[choice.name] ?? ''}
+                                    options={choice.values.map((value) => ({ value: value.key, label: optionText(value) }))}
+                                />
                             )}
-                        </MosaikFormField>
+                        </NamedField>
                     ))}
                 </form>
             )}

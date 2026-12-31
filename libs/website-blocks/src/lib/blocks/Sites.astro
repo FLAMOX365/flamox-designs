@@ -4,7 +4,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { pick } from '../context/formatting.js';
+import { initials, pick } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'sites'>;
@@ -44,7 +44,7 @@ const cards = sites.map((site) => ({
                 {cards.map(({ site, person, href, phone }) => (
                     <mosaik-card class="card site-card" appearance="outline" role="article">
                         <a class="site-card-image picture" {href} tabindex="-1" aria-hidden="true">
-                            <img {...imageAttributes(site.image, { alt: '' })} />
+                            <img {...imageAttributes(site.image, { alt: '', space: 'card' })} />
                         </a>
                         <div class="site-card-body">
                             <h3>
@@ -52,7 +52,15 @@ const cards = sites.map((site) => ({
                             </h3>
                             {person && (
                                 <div class="advisor">
-                                    <div class="picture">{person.image && <img {...imageAttributes(person.image, { alt: '' })} />}</div>
+                                    <div class="picture">
+                                        {person.image ? (
+                                            <img {...imageAttributes(person.image, { alt: '', space: 'tile' })} />
+                                        ) : (
+                                            <span class="stand-in" aria-hidden="true">
+                                                {initials(person.name)}
+                                            </span>
+                                        )}
+                                    </div>
                                     <p>
                                         <span>{t('Berät dich hier')}</span>
                                         <strong>{person.name}</strong>

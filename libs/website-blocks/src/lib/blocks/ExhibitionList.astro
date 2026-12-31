@@ -2,7 +2,7 @@
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { pick } from '../context/formatting.js';
+import { pick, productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'exhibitionList'>;
@@ -54,14 +54,14 @@ const siteNames = (ids: readonly string[]) =>
                         {items.map((product) => (
                             <article class="product-card">
                                 <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
-                                    <img {...imageAttributes(product.image, { alt: '' })} />
+                                    <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                                 </a>
                                 <div class="product-card-body">
                                     <div class="product-card-title">
                                         <h3>
                                             <a href={context.href(`product:${product.id}`)}>{product.name}</a>
                                         </h3>
-                                        <p class="meta">{bySite ? `${product.manufacturer}, ${product.categoryName}` : siteNames(product.siteIds)}</p>
+                                        <p class="meta">{bySite ? productKind(product) : siteNames(product.siteIds)}</p>
                                     </div>
                                     {versionAt(product, siteId) && <p class="meta">{t('Ausgestellt: {0}', versionAt(product, siteId) ?? '')}</p>}
                                     {properties.until && product.exhibitedUntil && (

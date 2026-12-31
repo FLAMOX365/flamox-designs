@@ -16,9 +16,13 @@ const text = site.description || lead;
 const picture = site.images?.[0] ?? (await context.image(image));
 ---
 
-<section class:list={['block block-site-intro page-head', toneClass(block, context)]} {...blockMarkers(block, context)}>
+<section class:list={['block block-site-intro page-head', !picture && 'is-plain', toneClass(block, context)]} {...blockMarkers(block, context)}>
     <div class="container">
-        <div class="picture">{picture && <img {...imageAttributes(picture, { eager: true })} />}</div>
+        {picture && (
+            <div class="picture">
+                <img {...imageAttributes(picture, { eager: true })} />
+            </div>
+        )}
         <div class="page-title">
             {kicker && <p class="kicker">{kicker}</p>}
             <h1>{site.name}</h1>

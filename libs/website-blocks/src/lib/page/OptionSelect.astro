@@ -1,0 +1,18 @@
+---
+import { MosaikSelect, MosaikSelectItem } from '@pixel-brewery/mosaik-elements-astro/components/select';
+
+/** A select with many options. The page only carries the chosen one as an element, the browser adds the others from their names. */
+interface Props {
+    /** The name of the field, when the form field around it does not show one itself. */
+    readonly label?: string;
+    readonly value: string;
+    readonly options: readonly { readonly value: string; readonly label: string }[];
+}
+
+const { label, value, options } = Astro.props;
+const chosen = options.find((option) => option.value === value) ?? options[0];
+---
+
+<MosaikSelect aria-label={label} value={chosen?.value ?? ''} data-options={JSON.stringify(options.map(({ value, label }) => [value, label]))}>
+    {chosen && <MosaikSelectItem value={chosen.value} label={chosen.label} />}
+</MosaikSelect>

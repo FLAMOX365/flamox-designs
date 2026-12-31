@@ -1,7 +1,7 @@
 ---
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { paragraphs } from '../context/formatting.js';
+import { readTextParts } from '../context/textParts.js';
 
 type Props = IBlockProps<'text'>;
 
@@ -23,17 +23,27 @@ const { kicker, title, lead } = block.properties;
                 </div>
             </header>
         )}
-        <div class="prose">
-            {paragraphs(lead).map((lines) => (
-                <p>
-                    {lines.map((line, index) => (
-                        <>
-                            {index > 0 && <br />}
-                            {line}
-                        </>
-                    ))}
-                </p>
-            ))}
+        <div class:list={['prose', lead.length > 700 && 'is-long']}>
+            {readTextParts(lead).map((part) =>
+                part.kind === 'list' ? (
+                    <ul>
+                        {part.items.map((item) => (
+                            <li>{item}</li>
+                        ))}
+                    </ul>
+                ) : part.kind === 'heading' ? (
+                    <h3>{part.text}</h3>
+                ) : (
+                    <p>
+                        {part.lines.map((line, index) => (
+                            <>
+                                {index > 0 && <br />}
+                                {line}
+                            </>
+                        ))}
+                    </p>
+                ),
+            )}
         </div>
     </div>
 </section>

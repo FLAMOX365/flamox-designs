@@ -1,0 +1,51 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { MosaikCheckbox, MosaikCheckboxGroup } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import NamedField from './NamedField.astro';
+
+/** A filter with check boxes. A long one shows its first values and the chosen ones, the browser adds the others on request. */
+interface Props {
+    readonly context: WebsiteContext;
+    readonly name: string;
+    readonly label: string;
+    readonly chosen: readonly string[];
+    readonly values: readonly { readonly value: string; readonly label: string }[];
+}
+
+const { context, name, label, chosen, values } = Astro.props;
+const { t } = context.texts;
+const shownValues = 6;
+/* A button for one or two more values would need as much room as the values. */
+const isLong = values.length > shownValues + 2;
+const isShown = (value: string, index: number) => !isLong || index < shownValues || chosen.includes(value);
+const id = `filter-${name}`;
+---
+
+<div class="filter-list">
+    <NamedField class="check-list" {label} {name}>
+        <MosaikCheckboxGroup
+            {id}
+            aria-label={label}
+            class:list={[isLong && 'is-short']}
+            orientation="vertical"
+            value={[...chosen]}
+            data-options={isLong ? JSON.stringify(values.map(({ value, label }) => [value, label])) : undefined}
+        >
+            {values.map(({ value, label }, index) => isShown(value, index) && <MosaikCheckbox class="check" {value} {label} />)}
+        </MosaikCheckboxGroup>
+    </NamedField>
+    {isLong && (
+        <MosaikButton
+            data-expands={id}
+            data-more={t('Mehr anzeigen')}
+            data-less={t('Weniger anzeigen')}
+            class="link-button"
+            appearance="plain"
+            type="button"
+            aria-expanded={false}
+        >
+            <span slot="label">{t('Mehr anzeigen')}</span>
+        </MosaikButton>
+    )}
+</div>
