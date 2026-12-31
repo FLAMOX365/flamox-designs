@@ -34,12 +34,24 @@ const filters: readonly ProductFilter[] = [
     'site',
 ];
 const numbers = new Intl.NumberFormat('de-DE');
+/** Large catalogs offer hundreds of choices, most of them for a few products. A list shows only the most useful ones. */
+const maximumChoices = 8;
+/** The part of the found products that has to offer a choice. */
+const usualChoice = 0.1;
+/** A choice with more values is too long to help. It appears as soon as fewer products are left. */
+const maximumChoiceValues = 12;
 
 /** What visitors can choose for the products, for example the color. */
 interface IChoiceGroup {
     readonly name: string;
     readonly label: string;
     readonly values: readonly { readonly value: string; readonly label: string }[];
+}
+
+/** How many products have a filter or choice at all, and how many have each of its values. */
+interface ICount {
+    products: number;
+    readonly values: Map<string, number>;
 }
 
 /**
@@ -84,16 +96,13 @@ export class ProductCatalog {
         /* A filter keeps offering its other values, so its own restriction does not count for them. */
         const own = new Map(restrictions.map(([name]) => [name, this.count(matching(name))]));
         const { skip = 0, take = products.length } = search;
-        const count = (name: string, value: string) => (own.get(name) ?? shared).get(name)?.get(value) ?? 0;
+        const counted = (name: string) => (own.get(name) ?? shared).get(name);
+        const count = (name: string, value: string) => counted(name)?.values.get(value) ?? 0;
         return {
             products: products.sort(this.comparison(search.sort)).slice(skip, skip + take),
             total: products.length,
             options: this.options(count),
-            choices: this.choiceGroups().map(({ name, label, values }) => ({
-                name,
-                label,
-                options: values.map((option) => ({ ...option, count: count(name, option.value) })),
-            })),
+            choices: this.choices(search, products.length, counted),
         };
     }
 
@@ -145,14 +154,40 @@ export class ProductCatalog {
         };
     }
 
+    /** Offers the most common choices of the found products. What the visitor chose always stays, so it can be taken back. */
+    private choices(search: IProductSearch, total: number, counted: (name: string) => Readonly<ICount> | undefined): IProductSearchResult['choices'] {
+        const isNarrowed = search.text.trim() !== '' || Object.values({ ...search.filters, ...search.choices }).some((values) => values.length > 0);
+        if (!isNarrowed) return [];
+        const offers = this.choiceGroups().map(({ name, label, values }) => {
+            const chosen = search.choices?.[name] ?? [];
+            const count = counted(name);
+            const options = values
+                .map((option) => ({ ...option, count: count?.values.get(option.value) ?? 0 }))
+                .filter((option) => option.count > 0 || chosen.includes(option.value));
+            const isLong = options.length > maximumChoiceValues;
+            return {
+                choice: { name, label, options: isLong ? options.filter(({ value }) => chosen.includes(value)) : options },
+                isChosen: chosen.length > 0,
+                isUseful: !isLong && options.length > 1 && (count?.products ?? 0) >= total * usualChoice,
+                products: count?.products ?? 0,
+            };
+        });
+        const useful = offers.filter(({ isChosen, isUseful }) => !isChosen && isUseful).sort((left, right) => right.products - left.products);
+        const chosen = offers.filter(({ isChosen }) => isChosen);
+        const shown = new Set([...chosen, ...useful.slice(0, Math.max(0, maximumChoices - chosen.length))]);
+        return offers.filter((offer) => shown.has(offer)).map(({ choice }) => choice);
+    }
+
     /** Counts products by filter and value. A product counts once for each of its values. */
-    private count(products: readonly IProduct[]): ReadonlyMap<string, ReadonlyMap<string, number>> {
-        const counts = new Map<string, Map<string, number>>();
+    private count(products: readonly IProduct[]): ReadonlyMap<string, Readonly<ICount>> {
+        const counts = new Map<string, ICount>();
         for (const product of products) {
             for (const [name, values] of Object.entries(this.valuesOf(product))) {
-                const group = counts.get(name) ?? new Map<string, number>();
-                counts.set(name, group);
-                for (const value of values) group.set(value, (group.get(value) ?? 0) + 1);
+                if (values.length === 0) continue;
+                const count = counts.get(name) ?? { products: 0, values: new Map<string, number>() };
+                counts.set(name, count);
+                count.products += 1;
+                for (const value of values) count.values.set(value, (count.values.get(value) ?? 0) + 1);
             }
         }
         return counts;

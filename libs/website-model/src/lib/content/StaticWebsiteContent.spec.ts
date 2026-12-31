@@ -173,7 +173,7 @@ describe('StaticWebsiteContent', () => {
         const ids = async (values: object) => (await find(values)).products.map(({ id }) => id);
 
         it('offers what the products let visitors choose, but no choice with a single value', async () => {
-            const { choices } = await find({});
+            const { choices } = await find({ filters: { category: ['kaminofen'] } });
             expect(choices).toEqual([
                 {
                     name: 'b-farbe',
@@ -202,6 +202,58 @@ describe('StaticWebsiteContent', () => {
             expect(await ids({ choices: { 'b-farbe': ['Sand', 'Grau'] } })).toEqual(['Alva', 'Kubo']);
             expect(await ids({ choices: { 'b-farbe': ['Sand', 'Grau'] }, filters: { manufacturer: ['Nordgruppe'] } })).toEqual(['Kubo']);
             expect(await ids({ choices: { 'b-unbekannt': ['Sand'] } })).toEqual([]);
+        });
+
+        describe('in a large catalog', () => {
+            const offers = (...keys: string[]) => ({ configuration: configuration({ base: keys.map((key) => choice(key, key, 'Ja', 'Nein')) }) });
+            const large = (products: readonly IProduct[]) => {
+                const website = new StaticWebsiteContent({ categories: [], sites: [], images: {}, products } as unknown as IWebsiteData);
+                return async (values: object) => (await website.searchProducts({ text: '', filters: {}, sort: 'name', ...values })).choices;
+            };
+            const names = (choices: readonly { readonly name: string }[]) => choices.map(({ name }) => name);
+            const many = (count: number, values: (index: number) => Partial<IProduct>) =>
+                Array.from({ length: count }, (_, index) => product(`Ofen ${index}`, values(index)));
+
+            it('offers no choice before the visitor searches or filters', async () => {
+                const choices = large(many(20, () => offers('farbe')));
+                expect(await choices({})).toEqual([]);
+                expect(await choices({ text: '  ', filters: { category: [] }, choices: { 'b-farbe': [] } })).toEqual([]);
+                expect(names(await choices({ text: 'ofen' }))).toEqual(['b-farbe']);
+                expect(names(await choices({ filters: { category: ['kaminofen'] } }))).toEqual(['b-farbe']);
+            });
+
+            it('offers only what every tenth found product lets visitors choose', async () => {
+                const choices = large(many(40, (index) => offers(...(index < 4 ? ['haeufig'] : []), ...(index < 3 ? ['selten'] : []))));
+                expect(names(await choices({ text: 'ofen' }))).toEqual(['b-haeufig']);
+            });
+
+            it('offers the eight most common choices in the order of the catalog', async () => {
+                const keys = Array.from({ length: 12 }, (_, index) => `wahl-${String(index).padStart(2, '0')}`);
+                const choices = large(many(12, (index) => offers(...keys.filter((_, position) => position >= index))));
+                expect(names(await choices({ text: 'ofen' }))).toEqual(keys.slice(4).map((key) => `b-${key}`));
+            });
+
+            it('keeps what the visitor chose, even when few products offer it', async () => {
+                const keys = Array.from({ length: 9 }, (_, index) => `wahl-${index}`);
+                const choices = large(many(40, (index) => offers(...keys, ...(index === 0 ? ['selten'] : []))));
+                const found = names(await choices({ choices: { 'b-selten': ['Ja'] } }));
+                expect(found).toHaveLength(8);
+                expect(found).toContain('b-selten');
+            });
+
+            it('offers a choice with too many values only when fewer of them are left', async () => {
+                const choices = large(
+                    many(25, (index) => ({
+                        manufacturer: index < 12 ? 'Nordglut' : 'Lohmark',
+                        configuration: configuration({ base: [choice('ausfuehrung', 'Ausführung', `Nummer ${index}`)] }),
+                    })),
+                );
+                expect(await choices({ text: 'ofen' })).toEqual([]);
+                expect((await choices({ filters: { manufacturer: ['Nordglut'] } }))[0]?.options).toHaveLength(12);
+                expect((await choices({ choices: { 'b-ausfuehrung': ['Nummer 3'] } }))[0]?.options).toEqual([
+                    { value: 'Nummer 3', label: 'Nummer 3', count: 1 },
+                ]);
+            });
         });
 
         it('finds a product by the size of one version and by the type of a document', async () => {
