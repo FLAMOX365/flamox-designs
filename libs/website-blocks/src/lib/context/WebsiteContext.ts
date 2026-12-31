@@ -121,7 +121,9 @@ export class WebsiteContext {
     /** The description for search engines. */
     public get description(): string {
         const own = this._record && 'description' in this._record ? this._record.description : undefined;
-        return (own || this.page.description).replace(/\s+/gu, ' ').slice(0, 160);
+        const text = (own || this.page.description).replace(/\s+/gu, ' ').trim();
+        // A search result that ends inside of a word looks broken.
+        return text.length > maximumDescription ? `${text.slice(0, maximumDescription).replace(/\s+\S*$/u, '')} …` : text;
     }
 
     /** The product of a product page. */
@@ -202,13 +204,16 @@ export class WebsiteContext {
         return starterImageUrls[id] ?? (await this.content.image(id));
     }
 
-    /** The image others see when they share the page: that of the record, the chosen one or the first of the page. */
+    /** The image others see when they share the page: that of the record, the chosen one, the first of the page or that of the home page. */
     public async shareImage(): Promise<IImage | undefined> {
         if (this._record?.image && isPhoto(this._record.image)) return this._record.image;
-        const enabled = this.page.blocks.filter((block) => block.enabled);
-        const candidates = [this.page.image, ...enabled.flatMap((block) => Object.values(block.properties))];
+        const home = this.website.pages.find(({ kind }) => kind === 'home');
+        const candidates = [this.page, home].flatMap((page) => [
+            page?.image,
+            ...(page?.blocks.filter((block) => block.enabled) ?? []).flatMap((block) => Object.values(block.properties)),
+        ]);
         for (const id of candidates) {
-            const image = typeof id === 'string' && id ? await this.content.image(id) : undefined;
+            const image = typeof id === 'string' && id ? await this.image(id) : undefined;
             if (image && isPhoto(image)) return image;
         }
         return undefined;
@@ -241,6 +246,9 @@ export class WebsiteContext {
 
     // #endregion
 }
+
+/** Search engines show about this many letters of a description. */
+const maximumDescription = 160;
 
 /** Other services cannot show drawings. */
 function isPhoto({ src }: IImage): boolean {

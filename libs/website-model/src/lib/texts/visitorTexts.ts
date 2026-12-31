@@ -26,7 +26,7 @@ const navigation = {
 } as const satisfies Translations;
 
 const products = {
-    '1 Ofen': ['1 stove', '1 stufa', '1 kachel', '1 піч'],
+    '1 Artikel': ['1 item', '1 articolo', '1 artikel', '1 товар'],
     'Alle {0} Öfen in der Ausstellung': [
         'All {0} stoves on display',
         'Tutte le {0} stufe esposte',
@@ -40,6 +40,10 @@ const products = {
     Bauart: ['Type', 'Tipo', 'Type', 'Тип'],
     Baureihe: ['Series', 'Serie', 'Serie', 'Серія'],
     Breite: ['Width', 'Larghezza', 'Breedte', 'Ширина'],
+    Beschreibung: ['Description', 'Descrizione', 'Beschrijving', 'Опис'],
+    'Ganze Beschreibung': ['Full description', 'Descrizione completa', 'Volledige beschrijving', 'Повний опис'],
+    'Mehr anzeigen': ['Show more', 'Mostra altro', 'Meer tonen', 'Показати більше'],
+    'Weniger anzeigen': ['Show less', 'Mostra meno', 'Minder tonen', 'Показати менше'],
     'Breite, Höhe, Tiefe': ['Width, height, depth', 'Larghezza, altezza, profondità', 'Breedte, hoogte, diepte', 'Ширина, висота, глибина'],
     'Dazu haben wir nichts gefunden': ['We found nothing for this', 'Non abbiamo trovato nulla', 'We hebben hier niets voor gevonden', 'Ми нічого не знайшли'],
     'Diese Kombination gibt es nicht. Wir haben für dich angepasst: {0}.': [
@@ -87,6 +91,7 @@ const products = {
     Sortieren: ['Sort', 'Ordina', 'Sorteren', 'Сортувати'],
     Tiefe: ['Depth', 'Profondità', 'Diepte', 'Глибина'],
     Vergleichen: ['Compare', 'Confronta', 'Vergelijken', 'Порівняти'],
+    'Vergleich ansehen ({0})': ['View comparison ({0})', 'Vedi il confronto ({0})', 'Vergelijking bekijken ({0})', 'Переглянути порівняння ({0})'],
     Wirkungsgrad: ['Efficiency', 'Rendimento', 'Rendement', 'ККД'],
     'Zuletzt geprüft am {0}': ['Last checked on {0}', 'Ultimo controllo: {0}', 'Laatst gecontroleerd op {0}', 'Останню перевірку зроблено: {0}'],
     'ab {0}': ['from {0}', 'da {0}', 'vanaf {0}', 'від {0}'],
@@ -101,7 +106,7 @@ const products = {
         '{0} heeft klasse {1}. De schaal loopt van A++ tot G.',
         '{0} має клас {1}. Шкала від A++ до G.',
     ],
-    '{0} Öfen': ['{0} stoves', '{0} stufe', '{0} kachels', 'Печей: {0}'],
+    '{0} Artikel': ['{0} items', '{0} articoli', '{0} artikelen', 'Товарів: {0}'],
     'Öfen weiter': ['Next stoves', 'Stufe successive', 'Volgende kachels', 'Наступні печі'],
     'Öfen zurück': ['Previous stoves', 'Stufe precedenti', 'Vorige kachels', 'Попередні печі'],
     Öfen: ['Stoves', 'Stufe', 'Kachels', 'Печі'],
@@ -345,7 +350,10 @@ const content = {
     'Stimmen zurück': ['Previous reviews', 'Recensioni precedenti', 'Vorige beoordelingen', 'Попередні відгуки'],
     Stimmen: ['Reviews', 'Recensioni', 'Beoordelingen', 'Відгуки'],
     'Weitere Beiträge': ['More articles', 'Altri articoli', 'Meer artikelen', 'Інші статті'],
+    'aus einer Bewertung': ['from one review', 'da una recensione', 'uit één beoordeling', 'з одного відгуку'],
     'aus {0} Bewertungen': ['from {0} reviews', 'da {0} recensioni', 'uit {0} beoordelingen', 'відгуків: {0}'],
+    '{0} von 5 Sternen': ['{0} out of 5 stars', '{0} stelle su 5', '{0} van 5 sterren', '{0} з 5 зірок'],
+    '{0}, 1 Minute Lesezeit': ['{0}, 1 minute to read', '{0}, 1 minuto di lettura', '{0}, 1 minuut leestijd', '{0}, хвилин читання: 1'],
     '{0}, {1} Minuten Lesezeit': ['{0}, {1} minutes to read', '{0}, {1} minuti di lettura', '{0}, {1} minuten leestijd', '{0}, хвилин читання: {1}'],
 } as const satisfies Translations;
 

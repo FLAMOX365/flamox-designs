@@ -1,0 +1,19 @@
+---
+import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
+
+/** A field whose name comes from the catalog. Such a name may be long, so it wraps, while the label of a Mosaik form field stays in one line. */
+interface Props {
+    readonly label: string;
+    readonly name: string;
+    readonly class?: string;
+}
+
+const { label, name, class: className } = Astro.props;
+---
+
+<div class="named-field">
+    <p class="field-name">{label}</p>
+    <MosaikFormField class:list={['field', className]} {name}>
+        <slot />
+    </MosaikFormField>
+</div>

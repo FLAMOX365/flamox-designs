@@ -2,6 +2,7 @@
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
+import { productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'siteExhibition'>;
@@ -30,16 +31,14 @@ const moreHref = all.length > products.length && context.href('exhibition');
                 {products.map((product) => (
                     <mosaik-card class="card product-card" appearance="outline" role="article">
                         <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
-                            <img {...imageAttributes(product.image, { alt: '' })} />
+                            <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                         </a>
                         <div class="product-card-body">
                             <div class="product-card-title">
                                 <h3>
                                     <a href={context.href(`product:${product.id}`)}>{product.name}</a>
                                 </h3>
-                                <p class="meta">
-                                    {product.manufacturer}, {product.categoryName}
-                                </p>
+                                <p class="meta">{productKind(product)}</p>
                             </div>
                             {versionOf(product) && <p class="meta">{t('Ausgestellt: {0}', versionOf(product) ?? '')}</p>}
                         </div>

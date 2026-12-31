@@ -62,11 +62,11 @@ describe('WebsiteTexts', () => {
     it('uses the own words of a website, also in the browser', () => {
         const texts = WebsiteTexts.of('de', {
             'Berät dich hier': 'Berät Sie hier',
-            '{0} Öfen': '{0} Modelle',
+            '{0} Artikel': '{0} Modelle',
             Merken: ' ',
             'Prüfe deine Eingabe.': 'Prüfen Sie Ihre Eingabe.',
         });
-        expect([texts.t('Berät dich hier'), texts.t('{0} Öfen', 4), texts.t('Merken')]).toEqual(['Berät Sie hier', '4 Modelle', 'Merken']);
+        expect([texts.t('Berät dich hier'), texts.t('{0} Artikel', 4), texts.t('Merken')]).toEqual(['Berät Sie hier', '4 Modelle', 'Merken']);
         expect(JSON.parse(texts.browserTexts ?? '{}')).toEqual({ 'Prüfe deine Eingabe.': 'Prüfen Sie Ihre Eingabe.' });
         expect(WebsiteTexts.of('de').t('Berät dich hier')).toBe('Berät dich hier');
     });

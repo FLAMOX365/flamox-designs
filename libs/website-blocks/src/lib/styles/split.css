@@ -64,9 +64,14 @@
 .hero-quick-facts :is(.icon, strong, span) {
     color: var(--on-main);
 }
-.is-color .hero-picture,
-.is-gradient .hero-picture {
-    background: var(--second);
+.block-hero.is-plain {
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 801px) {
+    .block-hero.is-plain .quick-facts {
+        grid-template-columns: repeat(3, 1fr);
+        column-gap: 28px;
+    }
 }
 .block {
     border-bottom: 1px solid var(--border);
@@ -196,7 +201,21 @@
 }
 .category-card img {
     width: 112px;
+    align-self: stretch;
     aspect-ratio: 1;
+}
+@media (min-width: 801px) {
+    .block-categories .categories.count-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .block-categories .count-3 .category-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .block-categories .count-3 .category-card img {
+        width: 100%;
+        aspect-ratio: 4/3;
+    }
 }
 .manufacturers {
     grid-template-columns: repeat(3, 1fr);
@@ -232,6 +251,7 @@
 }
 .review blockquote {
     font: 500 22px/1.45 var(--heading-font);
+    font-variant-numeric: lining-nums;
 }
 .awards {
     grid-template-columns: 1fr;
@@ -274,6 +294,9 @@
     aspect-ratio: auto;
     min-height: 600px;
     border-radius: 0;
+}
+.block-introduction.is-plain .prose {
+    padding-left: max(var(--gutter), calc((100vw - var(--content-width)) / 2));
 }
 .block-introduction .prose {
     align-self: center;
@@ -547,7 +570,10 @@
         overflow-x: auto;
     }
     .listing-categories .category-card {
-        flex: 0 0 220px;
+        flex: 0 0 auto;
+    }
+    .listing-categories .category-card small {
+        display: none;
     }
     .product-summary,
     .block-post-details .page-title {
@@ -566,8 +592,11 @@
     .manufacturers {
         grid-template-columns: 1fr 1fr;
     }
-    .categories {
+    .categories[class] {
         grid-template-columns: 1fr;
+    }
+    .categories[class] > .category-card:last-child img {
+        aspect-ratio: 1;
     }
     .is-three {
         grid-template-columns: 1fr 1fr !important;

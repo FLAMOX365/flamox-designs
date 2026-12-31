@@ -58,8 +58,12 @@ h2 {
 .section-head > :not(div:first-child) {
     grid-column: 9/13;
 }
-.section-head .chips {
-    align-self: end;
+.section-head .kicker {
+    grid-column: 1/-1;
+    margin-bottom: 0;
+}
+.section-head > .chips:not(div:first-child) {
+    grid-column: 1/-1;
 }
 .section-head .average-rating {
     grid-row: 1;
@@ -67,11 +71,28 @@ h2 {
 .block-hero {
     padding: 0;
 }
+/* The next block starts with its picture. */
+.block-hero:has(+ .block-call-to-action) {
+    padding-bottom: var(--section-space);
+}
 .hero-picture {
     height: min(620px, 66vh);
 }
 .hero-inner {
     margin-top: calc(var(--title-1) * -0.94);
+}
+.block-hero.is-plain .hero-inner {
+    margin-top: 0;
+    padding-top: calc(var(--unit) * 8);
+}
+.block-hero.is-plain .hero-text {
+    max-width: none;
+}
+.block-hero[class*='tone-'] {
+    padding-bottom: calc(var(--unit) * 8);
+}
+.block-hero[class*='tone-'] h1 {
+    background: none;
 }
 .hero-text {
     display: grid;
@@ -132,6 +153,14 @@ h2 {
 }
 .block-introduction {
     padding-bottom: calc(var(--section-space) + 60px);
+}
+.block-introduction.is-plain {
+    padding-bottom: var(--section-space);
+}
+.block-introduction.is-plain .prose {
+    grid-column: 1;
+    padding: 0;
+    margin: 0;
 }
 .block-introduction .prose h2 {
     font-size: clamp(34px, 4.4vw, 62px);
@@ -201,6 +230,7 @@ h2 {
     background: none;
     color: var(--main-text);
     font: 500 64px/1 var(--heading-font);
+    font-variant-numeric: lining-nums;
     width: auto;
     height: auto;
     display: block;
@@ -261,6 +291,14 @@ h2 {
     gap: 0;
     border-top: 1px solid var(--text-strong);
 }
+@media (min-width: 801px) {
+    .categories:is(.count-3, .count-5, .count-6, .count-9) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+.categories.count-2 {
+    grid-template-columns: 1fr 1fr;
+}
 .block-categories .section-head {
     border: 0;
     padding-top: 0;
@@ -283,6 +321,7 @@ h2 {
 }
 .category-card strong {
     font: 500 26px/1.1 var(--heading-font);
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.02em;
     margin-bottom: 4px;
 }
@@ -357,6 +396,7 @@ h2 {
 }
 .review:first-child blockquote {
     font: 500 clamp(28px, 4.2vw, 60px)/1.14 var(--heading-font);
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.03em;
 }
 .reviews.count-3 .review:not(:first-child) {
@@ -394,6 +434,7 @@ h2 {
 }
 .questions mosaik-disclosure::part(summary) {
     font: 500 clamp(20px, 2vw, 28px)/1.25 var(--heading-font);
+    font-variant-numeric: lining-nums;
     padding-block: 22px;
     letter-spacing: -0.015em;
 }
@@ -437,12 +478,21 @@ h2 {
 .block-call-to-action > .picture + .container {
     position: relative;
 }
+.block-call-to-action.is-plain {
+    padding-top: var(--section-space);
+}
+.block-call-to-action.is-plain .container {
+    margin-top: 0;
+}
 .block-text .prose {
+    font-size: 18px;
+    margin-left: 33.3%;
+}
+/* Only a long text has enough lines for two columns. */
+.block-text .prose.is-long {
     columns: 2;
     column-gap: 44px;
     max-width: none;
-    font-size: 18px;
-    margin-left: 33.3%;
 }
 .gallery {
     grid-template-columns: repeat(12, 1fr);
@@ -526,6 +576,9 @@ h2 {
 .listing-intro h1 {
     font-size: clamp(46px, 8vw, 120px);
 }
+.listing-intro .lead {
+    margin: 0;
+}
 .product-listing {
     padding-top: calc(var(--section-space) * 0.6);
 }
@@ -577,6 +630,11 @@ h2 {
 .listing-results :nth-child(5n + 2 of .product-card) {
     grid-column: span 5;
 }
+/* Two cards in the last row share it. */
+.listing-results :nth-child(5n + 3 of .product-card):nth-last-child(2 of .product-card),
+.listing-results :nth-child(5n + 4 of .product-card):nth-last-child(1 of .product-card) {
+    grid-column: span 6;
+}
 .listing-results :nth-child(5n + 1 of .product-card) .product-card-image,
 .listing-results :nth-child(5n + 2 of .product-card) .product-card-image {
     aspect-ratio: auto;
@@ -597,7 +655,7 @@ h2 {
     border-radius: 0;
 }
 .product-summary h1 {
-    font-size: clamp(40px, 5.4vw, 84px);
+    font-size: clamp(34px, 3.6vw, 56px);
 }
 .product-overview {
     padding-top: 36px;
@@ -620,7 +678,7 @@ h2 {
     gap: 28px 24px;
 }
 .page-head h1 {
-    font-size: clamp(46px, 8.4vw, 124px);
+    font-size: clamp(42px, 6.6vw, 100px);
 }
 .page-head .picture {
     grid-column: 1/-1;
@@ -635,14 +693,27 @@ h2 {
 }
 .page-head .page-title h1 {
     grid-column: 1/-1;
+    grid-row: 2;
 }
 .page-head .page-title > p {
     grid-column: 1/8;
+    grid-row: 4;
     margin: 0;
+}
+.page-head .page-title > .kicker {
+    grid-row: 1;
+    margin-bottom: 14px;
+}
+.page-head .page-title > .lead {
+    grid-row: 3;
+    margin-top: 22px;
+}
+.page-head + .block-site-finder {
+    padding-top: 0;
 }
 .page-head .buttons {
     grid-column: 8/13;
-    grid-row: 2;
+    grid-row: 3 / span 2;
     margin: 0;
     justify-content: flex-end;
     align-self: end;
@@ -734,6 +805,7 @@ h2 {
     }
     .block-hero .buttons,
     .call-to-action .buttons {
+        align-self: flex-start;
         justify-content: flex-start;
         margin-top: 22px;
     }
@@ -812,7 +884,7 @@ h2 {
         aspect-ratio: 4/3;
     }
     .questions .answer,
-    .block-text .prose,
+    .block-text .prose[class],
     .block-post-details .prose {
         margin-left: 0;
         columns: 1;
@@ -833,8 +905,14 @@ h2 {
     .listing-intro .lead {
         margin-top: 12px;
     }
+    .listing-categories .category-card {
+        align-items: flex-start;
+    }
     .listing-categories .category-card img {
         display: none;
+    }
+    .section-head .kicker {
+        margin-bottom: 8px;
     }
     .listing-results .grid {
         gap: 26px 14px;
@@ -919,6 +997,13 @@ h2 {
 }
 .hero-picture:has(.image-note) {
     position: relative;
+}
+/* The headline covers the lower edge of the picture. */
+@media (max-width: 1080px) {
+    .hero-picture .image-note {
+        top: 14px;
+        bottom: auto;
+    }
 }
 .hero-picture:has(.image-note) ~ .hero-inner {
     position: relative;

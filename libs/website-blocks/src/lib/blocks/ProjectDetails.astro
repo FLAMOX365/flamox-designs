@@ -5,8 +5,9 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { paragraphs } from '../context/formatting.js';
+import { productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { readTextParts } from '../context/textParts.js';
 
 type Props = IBlockProps<'projectDetails'>;
 
@@ -31,16 +32,26 @@ const [product] = block.properties.product && project.productId ? await context.
             )}
             <p class="lead">{project.description}</p>
             {project.story &&
-                paragraphs(project.story).map((lines) => (
-                    <p>
-                        {lines.map((line, index) => (
-                            <>
-                                {index > 0 && <br />}
-                                {line}
-                            </>
-                        ))}
-                    </p>
-                ))}
+                readTextParts(project.story).map((part) =>
+                    part.kind === 'list' ? (
+                        <ul>
+                            {part.items.map((item) => (
+                                <li>{item}</li>
+                            ))}
+                        </ul>
+                    ) : part.kind === 'heading' ? (
+                        <h3>{part.text}</h3>
+                    ) : (
+                        <p>
+                            {part.lines.map((line, index) => (
+                                <>
+                                    {index > 0 && <br />}
+                                    {line}
+                                </>
+                            ))}
+                        </p>
+                    ),
+                )}
         </div>
         {project.images && project.images.length > 0 && (
             <div class={`gallery count-${project.images.length}`}>
@@ -58,7 +69,7 @@ const [product] = block.properties.product && project.productId ? await context.
                 <h2>{t('Eingebaut wurde')}</h2>
                 <mosaik-card class="card product-card" appearance="outline" role="article">
                     <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
-                        <img {...imageAttributes(product.image, { alt: '' })} />
+                        <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                     </a>
                     {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
                     {context.isEnabled('finder') && (
@@ -68,7 +79,7 @@ const [product] = block.properties.product && project.productId ? await context.
                             data-name={product.name}
                             class="icon-button wish-button"
                             appearance="outline"
-                            aria-label={`${product.name} merken`}
+                            aria-label={t('{0} merken', product.name)}
                             aria-pressed={false}
                         >
                             <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -79,9 +90,7 @@ const [product] = block.properties.product && project.productId ? await context.
                             <h3>
                                 <a href={context.href(`product:${product.id}`)}>{product.name}</a>
                             </h3>
-                            <p class="meta">
-                                {product.manufacturer}, {product.categoryName}
-                            </p>
+                            <p class="meta">{productKind(product)}</p>
                         </div>
                         <ul class="facts">
                             {product.powerKw !== null && (

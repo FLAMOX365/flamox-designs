@@ -4,10 +4,11 @@ import type { FormFieldElement } from '@pixel-brewery/mosaik-elements-foundation
 import {
     emailElementValidator,
     patternElementValidator,
-    requiredElementValidator,
+    RequiredElementValidator,
     requiredTrueElementValidator,
 } from '@pixel-brewery/mosaik-elements-foundation/forms';
 import { browserText } from './browserText.js';
+import { addOptions } from './options.js';
 import { PageRefresher } from './PageRefresher.js';
 
 // #endregion
@@ -22,6 +23,25 @@ const accessors: Readonly<Record<string, () => Promise<FormFieldElement['accesso
     'mosaik-select': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/select')).selectElementValueAccessor,
     'mosaik-textbox': async () => (await import('@pixel-brewery/mosaik-elements-foundation/components/text-box')).textBoxElementValueAccessor,
 };
+
+/** Passing by an empty field is no mistake, so a value is missing only once the visitor wants to send the form. */
+class MissingValueValidator extends RequiredElementValidator {
+    // #region Ctor
+
+    public constructor(host: HTMLElement) {
+        super(host as ConstructorParameters<typeof RequiredElementValidator>[0], () => browserText('Fülle dieses Feld bitte aus.'));
+    }
+
+    // #endregion
+
+    // #region Methods
+
+    public override validate(): ReturnType<RequiredElementValidator['validate']> {
+        return this.host.closest<HTMLFormElement>('form')?.dataset['wasSent'] === undefined ? null : super.validate();
+    }
+
+    // #endregion
+}
 
 /**
  * Connects the Mosaik form fields with their controls and checks forms before they are sent.
@@ -39,6 +59,7 @@ class FormFields {
     }
 
     private connectAll(): void {
+        for (const select of document.querySelectorAll<HTMLElement>('mosaik-select[data-options]')) addOptions(select);
         for (const field of document.querySelectorAll<FormFieldElement>('mosaik-form-field')) void this.connect(field);
     }
 
@@ -57,7 +78,7 @@ class FormFields {
             ...(control.hasAttribute('required') && isCheckbox
                 ? [requiredTrueElementValidator(() => browserText('Bitte stimme zu, damit wir dir antworten dürfen.'))]
                 : []),
-            ...(control.hasAttribute('required') && !isCheckbox ? [requiredElementValidator(() => browserText('Fülle dieses Feld bitte aus.'))] : []),
+            ...(control.hasAttribute('required') && !isCheckbox ? [(host: HTMLElement) => new MissingValueValidator(host)] : []),
             ...(control.getAttribute('type') === 'email' ? [emailElementValidator(() => browserText('Gib eine gültige E-Mail-Adresse ein.'))] : []),
             ...(control.hasAttribute('pattern') ? [patternElementValidator(() => patternMessage)] : []),
         ];
@@ -78,6 +99,7 @@ class FormFields {
     /** Explains all problems and leads to the first one. The page moves only when that field is out of sight. */
     private check(event: SubmitEvent): void {
         if (!(event.target instanceof HTMLFormElement)) return;
+        event.target.dataset['wasSent'] = '';
         const [first] = [...event.target.querySelectorAll<FormFieldElement>('mosaik-form-field')].filter((field) => !field.reportValidity());
         if (!first) return;
         event.preventDefault();

@@ -14,7 +14,7 @@ const sites = pick(context.sites, product.siteIds).map((site) => ({ ...site, exh
 ---
 
 {sites.length > 0 && (
-    <section class:list={['block block-product-locations is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
+    <section class:list={['block block-product-locations', sites.length <= 3 && 'is-half', toneClass(block, context)]} {...blockMarkers(block, context)}>
         <div class="container">
             {block.properties.title && (
                 <header class="section-head">

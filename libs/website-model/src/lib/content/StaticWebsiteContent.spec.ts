@@ -198,6 +198,23 @@ describe('StaticWebsiteContent', () => {
             ]);
         });
 
+        it('offers a choice once when it is basic for some products and an extra for others', async () => {
+            const pipe = choice('rohr', 'Anschluss', 'Oben', 'Hinten');
+            const offers = async (...configurations: Partial<IProductConfiguration>[]) => {
+                const website = new StaticWebsiteContent({
+                    ...({ categories: [], sites: [], images: {} } as unknown as IWebsiteData),
+                    products: configurations.map((values, index) => product(`Ofen ${index}`, { configuration: configuration(values) })),
+                });
+                const search = { text: 'ofen', filters: {}, sort: 'name' } as const;
+                const { choices } = await website.searchProducts(search);
+                const { total } = await website.searchProducts({ ...search, choices: { 'b-rohr': ['Oben'] } });
+                return { names: choices.map(({ name }) => name), counts: choices[0]?.options.map(({ count }) => count), total };
+            };
+            expect(await offers({ base: [pipe] }, { options: [pipe] })).toEqual({ names: ['b-rohr'], counts: [2, 2], total: 2 });
+            expect((await offers({ base: [pipe], options: [pipe] }, { options: [pipe] })).names).toEqual(['b-rohr', 'o-rohr']);
+            expect((await offers({ base: [pipe] }, { options: [{ ...pipe, label: 'Rohrfarbe' }] })).names).toEqual(['b-rohr', 'o-rohr']);
+        });
+
         it('combines the values of one choice with "or" and ignores nothing else', async () => {
             expect(await ids({ choices: { 'b-farbe': ['Sand', 'Grau'] } })).toEqual(['Alva', 'Kubo']);
             expect(await ids({ choices: { 'b-farbe': ['Sand', 'Grau'] }, filters: { manufacturer: ['Nordgruppe'] } })).toEqual(['Kubo']);

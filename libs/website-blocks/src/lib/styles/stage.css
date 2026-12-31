@@ -82,6 +82,17 @@
     --button-foreground-color: #fff;
     --button-border-color: #fffa;
 }
+.block-hero[class*='tone-'] :is(h1, .lead) {
+    color: inherit;
+}
+.block-hero[class*='tone-'] .button.is-outlined {
+    --button-foreground-color: var(--on-main);
+    --button-border-color: color-mix(in oklab, var(--on-main) 55%, transparent);
+}
+.has-quick-facts .image-note {
+    top: 96px;
+    bottom: auto;
+}
 .hero-quick-facts {
     position: relative;
     margin-bottom: -52px;
@@ -118,6 +129,22 @@
     inset: 0;
     aspect-ratio: auto;
     border-radius: 0;
+}
+.block-introduction.is-plain {
+    display: block;
+    min-height: 0;
+    padding-block: var(--section-space);
+    background: none;
+}
+.block-introduction.is-plain .container {
+    max-width: calc(var(--content-width) + 2 * var(--gutter));
+    padding-inline: var(--gutter);
+}
+.block-introduction.is-plain .prose {
+    max-width: 760px;
+    margin: 0;
+    padding: 0;
+    background: none;
 }
 .block-introduction .prose {
     position: relative;
@@ -261,6 +288,7 @@
 }
 .review blockquote {
     font: 500 clamp(23px, 2.9vw, 38px)/1.35 var(--heading-font);
+    font-variant-numeric: lining-nums;
     max-width: 26em;
     letter-spacing: -0.012em;
 }
@@ -275,8 +303,8 @@
 .site-card-image {
     aspect-ratio: 4/3;
 }
-.block-questions .container {
-    max-width: 980px;
+.block-questions .container > * {
+    max-width: 900px;
 }
 .block-call-to-action {
     min-height: 560px;
@@ -430,8 +458,23 @@
     .block-hero {
         min-height: 600px;
     }
+    /* The text covers most of the picture here, so the ground behind it is darker. */
+    .is-image .hero-picture::after,
+    .page-head:has(.picture) .picture::after {
+        background: linear-gradient(to top, #120b08f2, #120b08bf 50%, #120b0880 80%, #120b0859);
+    }
+    .look-image .service > div:last-child {
+        padding-top: 60px;
+        background: linear-gradient(#120b0800, #120b08cc 22%, #120b08e6 55%);
+    }
     .hero-inner {
         padding-block: 110px 32px;
+    }
+    .block-hero:has(.image-note) .hero-inner {
+        padding-bottom: 78px;
+    }
+    .has-quick-facts:has(.image-note) .hero-inner {
+        padding-block: 150px 32px;
     }
     .quick-facts li + li {
         border-left: 0;
@@ -486,5 +529,11 @@
     }
     .listing-layout {
         padding-top: 44px;
+    }
+}
+/* Four in a row leave no single picture for the last one. */
+@media (min-width: 1081px) {
+    .look-image.services:is(.count-4, .count-7, .count-8) {
+        grid-template-columns: repeat(4, 1fr);
     }
 }

@@ -17,6 +17,12 @@ const limits: Readonly<Record<ListName, number>> = { wishlist: 60, comparison: m
  * @remarks Buttons and check boxes with `data-list` and `data-product` fill the lists, `data-list-count` shows the number of entries and a page with `data-shows-lists` follows every change.
  */
 class VisitorLists {
+    // #region Fields
+
+    private _loading = Promise.resolve();
+
+    // #endregion
+
     // #region Methods
 
     public start(): void {
@@ -34,6 +40,8 @@ class VisitorLists {
         window.addEventListener('storage', () => this.update());
         document.addEventListener(PageRefresher.refreshed, () => this.update());
         this.update();
+        // Loading the lists stops the jump to one of them, so it follows afterwards.
+        void this._loading.then(() => document.querySelector('[data-shows-lists]:target')?.scrollIntoView({ behavior: 'instant' }));
     }
 
     private entries(name: ListName): readonly string[] {
@@ -79,6 +87,7 @@ class VisitorLists {
         for (const button of document.querySelectorAll<HTMLElement>('mosaik-button[data-list="wishlist"]')) this.updateButton(button);
         for (const checkbox of document.querySelectorAll<CheckboxElement>('mosaik-checkbox[data-list]')) this.updateCheckbox(checkbox);
         for (const link of document.querySelectorAll<HTMLElement>('[data-list-count]')) this.updateCount(link);
+        for (const link of document.querySelectorAll<HTMLElement>('.comparison-link')) this.updateComparisonLink(link);
         for (const card of document.querySelectorAll<HTMLElement>('[data-remembered]')) this.updateLinks(card);
         if (document.querySelector('[data-shows-lists]')) this.updatePage();
     }
@@ -118,6 +127,14 @@ class VisitorLists {
         if (length) link.append(Object.assign(document.createElement('b'), { slot: 'overlay', textContent: String(length) }));
     }
 
+    /** The comparison is on another page, so the way there appears with the first product. */
+    private updateComparisonLink(link: HTMLElement): void {
+        const { length } = this.entries('comparison');
+        const text = link.querySelector('[slot="label"]');
+        link.hidden = length === 0;
+        if (text) text.textContent = browserText('Vergleich ansehen ({0})', length);
+    }
+
     /** The server renders the lists, so they load again with the current entries. */
     private updatePage(): void {
         const url = new URL(location.href);
@@ -127,7 +144,7 @@ class VisitorLists {
             else url.searchParams.delete(visitParameters[name]);
         }
         const isCurrent = [...url.searchParams].sort().join('&') === [...new URL(location.href).searchParams].sort().join('&');
-        if (!isCurrent) void PageRefresher.shared.load(url, '[data-shows-lists]');
+        if (!isCurrent) this._loading = PageRefresher.shared.load(url, '[data-shows-lists]');
     }
 
     // #endregion

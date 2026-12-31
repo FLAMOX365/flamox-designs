@@ -27,11 +27,19 @@ const services = pick(await context.content.services(), properties.picked);
                 </div>
             </header>
         )}
-        <div class:list={['grid', 'services', `look-${properties.look}`]}>
+        <div class:list={['grid', 'services', `look-${properties.look}`, `count-${services.length}`]}>
             {services.map((service) => (
                 <article class="service">
                     {properties.look === 'image' ? (
-                        <div class="picture">{service.image && <img {...imageAttributes(service.image)} />}</div>
+                        <div class="picture">
+                            {service.image ? (
+                                <img {...imageAttributes(service.image, { space: 'card' })} />
+                            ) : (
+                                <span class="stand-in">
+                                    <mosaik-icon class="icon" icon={service.icon} aria-hidden="true" />
+                                </span>
+                            )}
+                        </div>
                     ) : (
                         <span class="service-icon">
                             <mosaik-icon class="icon" icon={service.icon} aria-hidden="true" />

@@ -142,6 +142,8 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
         const header = find();
         const notice = document.querySelector<HTMLElement>('.site-notice')?.offsetHeight ?? 0;
         document.documentElement.style.setProperty('--notice-height', `${notice}px`);
+        // Whatever stays in view as well keeps its distance from the header.
+        document.documentElement.style.setProperty('--header-height', `${header?.matches('.is-sticky') ? header.offsetHeight : 0}px`);
         header?.classList.toggle('is-stuck', header.matches('.is-over-image.is-sticky') && window.scrollY > Math.max(40, notice));
     }
 

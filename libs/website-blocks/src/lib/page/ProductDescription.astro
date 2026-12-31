@@ -1,0 +1,67 @@
+---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
+import { ProductText } from '../context/ProductText.js';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+
+/** The description of an article below its picture, price and choices. A long one shows its beginning until the visitor asks for more. */
+interface Props {
+    readonly context: WebsiteContext;
+}
+
+const { context } = Astro.props;
+const { t, language } = context.texts;
+const { parts, isLong } = new ProductText(context.product.description, language);
+---
+
+{parts.length > 0 && (
+    <section class="block block-product-description" id="beschreibung">
+        <div class="container">
+            <header class="section-head">
+                <div>
+                    <h2>{t('Beschreibung')}</h2>
+                </div>
+            </header>
+            <div class="product-text">
+                <div id="artikeltext" class:list={['prose', isLong && 'is-short']}>
+                    {parts.map((part) =>
+                        part.kind === 'list' ? (
+                            <ul>
+                                {part.items.map((item) => (
+                                    <li>{item}</li>
+                                ))}
+                            </ul>
+                        ) : part.kind === 'heading' ? (
+                            <h3>{part.text}</h3>
+                        ) : (
+                            <p>
+                                {part.lines.map((line, index) => (
+                                    <>
+                                        {index > 0 && <br />}
+                                        {line}
+                                    </>
+                                ))}
+                            </p>
+                        ),
+                    )}
+                </div>
+                {isLong && (
+                    <MosaikButton
+                        data-expands="artikeltext"
+                        data-more={t('Mehr anzeigen')}
+                        data-less={t('Weniger anzeigen')}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{t('Mehr anzeigen')}</span>
+                    </MosaikButton>
+                )}
+            </div>
+        </div>
+    </section>
+)}
+<script>
+    import '../browser/expansion.js';
+</script>

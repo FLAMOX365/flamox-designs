@@ -42,7 +42,7 @@ const links = new WebsiteNavigation(context).links(properties.links);
             <div class={`categories count-${categories.length}`}>
                 {cards.map(({ category, picture, href }) => (
                     <a class="category-card" {href}>
-                        <img {...imageAttributes(picture, { alt: '' })} />
+                        <img {...imageAttributes(picture, { alt: '', space: 'card' })} />
                         <span>
                             <strong>{category.name}</strong>
                             <small>{category.description}</small>

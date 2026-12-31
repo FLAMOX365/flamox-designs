@@ -12,7 +12,7 @@ type Props = IBlockProps<'productComparison'>;
 const { block, context } = Astro.props;
 const { t, productPrice, formatNumber, productPower, productSize } = context.texts;
 const products = await context.content.products(context.visit.compared);
-const rows: readonly (readonly [name: string, value: (product: IProduct) => string])[] = [
+const details: readonly (readonly [name: string, value: (product: IProduct) => string])[] = [
     [t('Bauart'), (product) => product.categoryName],
     [t('Leistung'), (product) => productPower(product)],
     [t('Wirkungsgrad'), (product) => (product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`)],
@@ -23,9 +23,12 @@ const rows: readonly (readonly [name: string, value: (product: IProduct) => stri
     [t('Ausstattung'), (product) => product.features.join(', ')],
     ...(context.settings.prices ? [[t('Preis'), productPrice] as const] : []),
 ];
+// A detail that none of the products has compares nothing.
+const rows = details.filter(([, value]) => products.some((product) => value(product)));
 ---
 
 <section
+    id="vergleich"
     class:list={['block block-product-comparison', toneClass(block, context)]}
     {...blockMarkers(block, context)}
     data-shows-lists={!context.editing || undefined}
@@ -51,7 +54,7 @@ const rows: readonly (readonly [name: string, value: (product: IProduct) => stri
                             {products.map((product) => (
                                 <th scope="col">
                                     <a href={context.href(`product:${product.id}`)}>
-                                        <img {...imageAttributes(product.image, { alt: '' })} />
+                                        <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                                         <span>{product.name}</span>
                                     </a>
                                     <MosaikButton

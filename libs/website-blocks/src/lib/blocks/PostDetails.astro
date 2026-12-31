@@ -2,8 +2,8 @@
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import { blockMarkers } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
-import { paragraphs } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { readTextParts } from '../context/textParts.js';
 
 type Props = IBlockProps<'postDetails'>;
 
@@ -30,16 +30,26 @@ const others = block.properties.more ? (await context.content.posts()).filter((c
             {post.sections.map((section) => (
                 <>
                     <h2>{section.title}</h2>
-                    {paragraphs(section.text).map((lines) => (
-                        <p>
-                            {lines.map((line, index) => (
-                                <>
-                                    {index > 0 && <br />}
-                                    {line}
-                                </>
-                            ))}
-                        </p>
-                    ))}
+                    {readTextParts(section.text).map((part) =>
+                        part.kind === 'list' ? (
+                            <ul>
+                                {part.items.map((item) => (
+                                    <li>{item}</li>
+                                ))}
+                            </ul>
+                        ) : part.kind === 'heading' ? (
+                            <h3>{part.text}</h3>
+                        ) : (
+                            <p>
+                                {part.lines.map((line, index) => (
+                                    <>
+                                        {index > 0 && <br />}
+                                        {line}
+                                    </>
+                                ))}
+                            </p>
+                        ),
+                    )}
                     {section.points && (
                         <ul>
                             {section.points.map((point) => (
@@ -50,17 +60,23 @@ const others = block.properties.more ? (await context.content.posts()).filter((c
                 </>
             ))}
         </div>
-        {others.length > 0 && (
+    </div>
+    {others.length > 0 && (
+        <div class="container">
             <aside class="more-posts">
                 <h2>{t('Weitere Beiträge')}</h2>
                 <div class="grid posts">
                     {others.map((other) => (
                         <mosaik-card class="card post-card" appearance="outline" role="article">
                             <a class="picture" href={context.href(`post:${other.id}`)} tabindex="-1" aria-hidden="true">
-                                <img {...imageAttributes(other.image, { alt: '' })} />
+                                <img {...imageAttributes(other.image, { alt: '', space: 'card' })} />
                             </a>
                             <div class="post-card-body">
-                                <p class="meta">{t('{0}, {1} Minuten Lesezeit', other.topic, other.minutes)}</p>
+                                <p class="meta">
+                                    {other.minutes === 1
+                                        ? t('{0}, 1 Minute Lesezeit', other.topic)
+                                        : t('{0}, {1} Minuten Lesezeit', other.topic, other.minutes)}
+                                </p>
                                 <h3>
                                     <a href={context.href(`post:${other.id}`)}>{other.name}</a>
                                 </h3>
@@ -70,6 +86,6 @@ const others = block.properties.more ? (await context.content.posts()).filter((c
                     ))}
                 </div>
             </aside>
-        )}
-    </div>
+        </div>
+    )}
 </article>

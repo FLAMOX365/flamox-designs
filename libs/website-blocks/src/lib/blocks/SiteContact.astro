@@ -4,6 +4,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
+import { initials } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
 
 type Props = IBlockProps<'siteContact'>;
@@ -22,7 +23,15 @@ const person = (await context.content.people()).find((candidate) => candidate.id
                 </header>
             )}
             <mosaik-card class="card person-card" appearance="outline" role="article">
-                <div class="picture">{person.image && <img {...imageAttributes(person.image)} />}</div>
+                <div class="picture">
+                    {person.image ? (
+                        <img {...imageAttributes(person.image, { space: 'tile' })} />
+                    ) : (
+                        <span class="stand-in" aria-hidden="true">
+                            {initials(person.name)}
+                        </span>
+                    )}
+                </div>
                 <div class="person-card-body">
                     <h3>{person.name}</h3>
                     <p class="meta">{person.role}</p>
