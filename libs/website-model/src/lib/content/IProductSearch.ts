@@ -67,6 +67,9 @@ export interface IProductSearchResult {
     /** The number of all found products. */
     readonly total: number;
     readonly options: Readonly<Record<ProductFilter, readonly IFilterOption[]>>;
-    /** What the configurations of the products offer, in the order of the catalog. */
+    /**
+     * What the configurations of the found products offer, in the order of the catalog. Without a search or a filter there are
+     * none. Otherwise there are only a few that many of the found products share, and always those the visitor chose.
+     */
     readonly choices: readonly { readonly name: string; readonly label: string; readonly options: readonly IFilterOption[] }[];
 }

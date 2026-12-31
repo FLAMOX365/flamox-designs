@@ -60,6 +60,8 @@ Load each page once: requests of several blocks for the same data are worth a sm
 
 The product list shows 24 products per page, and the address names the page (`seite`). `searchProducts` therefore receives `skip` and `take`: return only this part of the found products, but count all of them in `total` and in the filters. The enquiry form offers a selection of up to 100 products. With more products it offers only the product the visitor comes from, and otherwise asks for the name in the field `model`.
 
+A catalog can offer hundreds of choices, for example colors or door frames, and most of them belong to a few products. `choices` therefore stays empty until the visitor searches or filters. Then it holds at most eight choices, each offered by at least every tenth found product and with 2 to 12 values left. What the visitor chose always stays, so it can be taken back. `StaticWebsiteContent` does this already; an application with its own `searchProducts` has to limit `choices` itself, because the list draws every choice it receives.
+
 ## Configurable products
 
 A product with a `configuration` lets visitors choose its values. The address carries the choice of the visitor and the server calculates the price, so a choice can be shared, remembered and sent with an enquiry. `ProductConfigurator` uses only the published choices, net list prices and rules. It never offers a combination that cannot be built: it changes the other values and tells the visitor about it.

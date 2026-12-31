@@ -43,6 +43,7 @@ export const pageBlocks = {
         fields: {
             picked: new SelectionField({
                 label: 'Sichtbare Filter',
+                hint: 'Was man auswählen kann, erscheint erst nach einer Suche oder einem Filter: höchstens acht Filter, die zu vielen gefundenen Artikeln passen.',
                 optional: true,
                 options: [
                     { value: 'category', label: 'Bauart' },
