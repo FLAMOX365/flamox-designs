@@ -2,7 +2,7 @@
 
 import { maximumComparedProducts, visitParameters } from '@flamox365/website-model';
 import type { CheckboxElement } from '@pixel-brewery/mosaik-elements-foundation/components/check-box';
-import { browserText } from './browserText.js';
+import { label } from './label.js';
 import { PageRefresher } from './PageRefresher.js';
 
 // #endregion
@@ -96,10 +96,10 @@ class VisitorLists {
         const active = this.has(button);
         const text = button.querySelector('[slot="label"]');
         button.setAttribute('aria-pressed', String(active));
-        if (text) text.textContent = browserText(active ? 'Gemerkt' : 'Merken');
+        if (text) text.textContent = label(active ? 'wishlist.saved' : 'wishlist.save');
         else {
             button.classList.toggle('is-active', active);
-            button.setAttribute('aria-label', browserText(active ? '{0} nicht mehr merken' : '{0} merken', button.dataset['name'] ?? ''));
+            button.setAttribute('aria-label', label(active ? 'wishlist.removeItem' : 'wishlist.saveItem', button.dataset['name'] ?? ''));
         }
     }
 
@@ -123,7 +123,7 @@ class VisitorLists {
     private updateCount(link: HTMLElement): void {
         const { length } = this.entries('wishlist');
         link.querySelector('b')?.remove();
-        link.setAttribute('aria-label', length ? browserText('Merkliste, Einträge: {0}', length) : browserText('Merkliste'));
+        link.setAttribute('aria-label', length ? label('wishlist.entries', length) : label('wishlist.title'));
         if (length) link.append(Object.assign(document.createElement('b'), { slot: 'overlay', textContent: String(length) }));
     }
 
@@ -132,7 +132,7 @@ class VisitorLists {
         const { length } = this.entries('comparison');
         const text = link.querySelector('[slot="label"]');
         link.hidden = length === 0;
-        if (text) text.textContent = browserText('Vergleich ansehen ({0})', length);
+        if (text) text.textContent = label('productListing.viewComparison', length);
     }
 
     /** The server renders the lists, so they load again with the current entries. */

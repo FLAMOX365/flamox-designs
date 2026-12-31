@@ -1,28 +1,32 @@
 ---
-import { VideoLink } from '@flamox365/website-model';
+import { formatLabel, VideoLink } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'siteGallery'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { site } = context;
 /* The first own picture already stands at the top of the page. */
-const own = site.images?.slice(1) ?? [];
+const [first, ...own] = site.images?.filter(({ src }) => src) ?? [];
+const cover = first ?? site.image;
 const shared = await Promise.all(block.properties.images.map((id) => context.image(id)));
 const images = own.length > 0 ? own : shared.filter((image) => image !== undefined);
 const video = VideoLink.parse(site.videoUrl ?? '');
+const { isLong, names } = shortList(images.length, 10);
+const id = `bilder-${block.id}`;
 ---
 
 {(images.length > 0 || video) && (
     <section class:list={['block block-site-gallery block-gallery', toneClass(block, context)]} {...blockMarkers(block, context)}>
         <div class="container">
             {images.length > 0 && (
-                <div class={`gallery count-${images.length}`}>
+                <div {id} class:list={['gallery', `count-${images.length}`, names]}>
                     {images.map((image) => (
                         <figure>
                             <div class="picture">
@@ -33,18 +37,32 @@ const video = VideoLink.parse(site.videoUrl ?? '');
                     ))}
                 </div>
             )}
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
             {video && (
-                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={`${t('Video')}: ${site.name}`}>
-                    <div class="picture">
-                        <img {...imageAttributes(site.images?.[0] ?? site.image, { alt: '' })} />
-                    </div>
+                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={`${intl.video.title}: ${site.name}`}>
+                    <div class="picture">{cover.src && <img {...imageAttributes(cover, { alt: '' })} />}</div>
                     <MosaikButton class="video-start" appearance="plain">
                         <span slot="label">
                             <span class="play-button">
                                 <mosaik-icon class="icon" icon="play" aria-hidden="true" />
                             </span>
-                            <span>{t('Video laden')}</span>
-                            <small>{t('Erst dann werden Daten an {0} übertragen.', video.provider)}</small>
+                            <span>{intl.video.load}</span>
+                            <small>{formatLabel(intl.video.notice, video.provider)}</small>
                         </span>
                     </MosaikButton>
                 </div>
@@ -53,5 +71,6 @@ const video = VideoLink.parse(site.videoUrl ?? '');
     </section>
 )}
 <script>
+    import '../browser/expansion.js';
     import '../browser/embeds.js';
 </script>

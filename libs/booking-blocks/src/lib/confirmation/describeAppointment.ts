@@ -1,6 +1,7 @@
 // #region Imports
 
-import { AppointmentTimeText, type BookedAppointmentStatus, type BookingText, type IBookedAppointment } from '@flamox365/booking-model';
+import { AppointmentTimeText, type BookedAppointmentStatus, type BookingIntl, type IBookedAppointment } from '@flamox365/booking-model';
+import { formatLabel } from '@flamox365/design-model';
 import type { IAppointmentConfirmation } from './IAppointmentConfirmation.js';
 
 // #endregion
@@ -20,21 +21,21 @@ const badgeVariants: Readonly<Record<BookedAppointmentStatus, IAppointmentConfir
  * @private
  * @param appointment - The appointment.
  * @param locale - The language in which day and time are written.
- * @param text - Writes the fixed texts.
+ * @param intl - The labels of the booking pages.
  * @returns The texts and the position of the clock hands.
  */
-export function describeAppointment(appointment: IBookedAppointment, locale: string, text: BookingText): IAppointmentConfirmation {
+export function describeAppointment(appointment: IBookedAppointment, locale: string, intl: BookingIntl): IAppointmentConfirmation {
     const { startsAt, endsAt, timeZone, status } = appointment;
     const from = AppointmentTimeText.clock(startsAt, locale, timeZone);
     const [hours = 0, minutes = 0] = AppointmentTimeText.clock(startsAt, 'en-GB', timeZone).split(':').map(Number);
     return {
-        title: text(`confirmation.${status}.title`),
-        text: text(`confirmation.${status}.text`, appointment.advisor.name, appointment.email),
+        title: intl.confirmationTitle[status],
+        text: formatLabel(intl.confirmationText[status], appointment.advisor.name, appointment.email),
         day: AppointmentTimeText.day(startsAt, locale, timeZone),
-        period: text('hours', from, AppointmentTimeText.clock(endsAt, locale, timeZone)),
-        clock: text('confirmation.startsAt', from),
+        period: formatLabel(intl.appointment.hours, from, AppointmentTimeText.clock(endsAt, locale, timeZone)),
+        clock: formatLabel(intl.confirmation.startsAt, from),
         clockValue: (hours % 12) + minutes / 60,
-        badge: text(`status.${status}`),
+        badge: intl.status[status],
         badgeVariant: badgeVariants[status],
     };
 }

@@ -1,5 +1,6 @@
 // #region Imports
 
+import { formatLabel } from '@flamox365/design-model';
 import type { IDocumentFact, IDocumentSection } from '@flamox365/document-model';
 import { boxBlock, columnsBlock, stackBlock } from '../engine/blocks/arrangeBlocks.js';
 import type { IDocumentBlock } from '../engine/blocks/IDocumentBlock.js';
@@ -248,7 +249,7 @@ export class MagazineLayout extends DesignLayout {
         canvas.rect(94, 84, 624, 1, style.emphasis);
         canvas.rect(94, 115, 624, 1, style.emphasis);
         const look = { role: 'italic', isFitted: true } as const;
-        const number = content.number === null ? content.title : this.labels.documentNumber(content.number);
+        const number = content.number === null ? content.title : formatLabel(this.intl.page.documentNumber, content.number);
         this.put(canvas, this.text(number, 12.5, 18, { ...look, color: style.secondText }), 94, 91, 230);
         this.put(canvas, this.text(content.date, 12.5, 18, { ...look, align: 'center' }), 334, 91, 144);
         this.put(canvas, this.text(this.pageLabel(canvas), 12.5, 18, { ...look, align: 'right' }), 488, 91, 230);

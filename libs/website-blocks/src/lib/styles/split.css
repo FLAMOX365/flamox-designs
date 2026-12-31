@@ -337,7 +337,7 @@
     --button-foreground-color: var(--on-second);
 }
 .call-to-action h2 {
-    font-size: clamp(30px, 3.6vw, 48px);
+    font-size: calc(clamp(30px, 3.6vw, 48px) * var(--title-fit, 1));
 }
 .posts {
     grid-template-columns: 1fr;
@@ -391,7 +391,7 @@
     grid-template-columns: repeat(3, 1fr);
 }
 .listing-intro h1 {
-    font-size: 44px;
+    font-size: calc(44px * var(--title-fit, 1));
 }
 .listing-categories .categories {
     grid-template-columns: 1fr;
@@ -481,7 +481,7 @@
     align-self: start;
 }
 .block-post-details .page-title h1 {
-    font-size: 40px;
+    font-size: calc(40px * var(--title-fit, 1));
     margin-top: 8px;
 }
 .block-post-details .container > :not(.page-title) {
@@ -614,5 +614,38 @@
 @media (max-width: 800px) {
     .hero-picture:has(.image-note) {
         position: relative;
+    }
+}
+/* On a tablet the introduction and the categories stand above the articles, only the filters stay beside them. */
+@media (min-width: 801px) and (max-width: 1080px) {
+    .listing-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+    .listing-layout > :is(.listing-intro, .listing-search, .listing-categories) {
+        grid-column: 1/-1;
+    }
+    .listing-results {
+        grid-row: 4/9;
+    }
+    .listing-layout:not(:has(.listing-filter)) .listing-results {
+        grid-column: 1/-1;
+    }
+    .listing-results .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .listing-categories .categories {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .block-categories .categories[class] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .service > div:last-child {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+}
+@media (max-width: 800px) {
+    .people[class] {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

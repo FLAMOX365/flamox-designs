@@ -1,5 +1,6 @@
 // #region Imports
 
+import { formatLabel } from '@flamox365/design-model';
 import type { IDocumentSection } from '@flamox365/document-model';
 import { gridBlock, solidBlock, stackBlock, type IBoxStyle } from '../engine/blocks/arrangeBlocks.js';
 import type { IDocumentBlock } from '../engine/blocks/IDocumentBlock.js';
@@ -161,7 +162,7 @@ export abstract class DesignLayout extends DocumentLayout {
         return stackBlock(14, [
             quote === null
                 ? this.display(area.heading, 17, 23, { align })
-                : this.display(this.labels.quote(quote), own, own * 1.32, { color: this.style.emphasis, isBalanced: true, align }),
+                : this.display(formatLabel(this.intl.reputation.quote, quote), own, own * 1.32, { color: this.style.emphasis, isBalanced: true, align }),
             this.ratingLine(16, align),
         ]);
     }

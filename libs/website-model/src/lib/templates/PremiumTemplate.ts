@@ -11,7 +11,7 @@ export class PremiumTemplate extends WebsiteTemplate {
 
     public readonly id = 'premium';
     public readonly name = 'Premium';
-    public readonly description = 'Wenige große Bilder und viel Ruhe für hochwertige Anlagen.';
+    public readonly description = 'A few large images and lots of calm, for high-end installations.';
 
     // #endregion
 
@@ -28,16 +28,16 @@ export class PremiumTemplate extends WebsiteTemplate {
     protected home(builder: WebsiteBuilder): readonly IBlock[] {
         return [
             builder.block('hero', {
-                title: 'Feuer, das zu deinem Haus gehört',
-                lead: 'Wir entwerfen Kamine zusammen mit dir und deinem Architekten.',
+                title: 'Fire that belongs to your house',
+                lead: 'We design fireplaces together with you and your architect.',
                 image: 'starter:loft',
-                actionLabel: 'Projekte ansehen',
+                actionLabel: 'View projects',
                 actionTarget: 'projects',
                 secondActionLabel: '',
                 quickFacts: false,
             }),
             builder.block('projects', { picked: builder.first('projects', 3) }),
-            builder.block('introduction', { image: 'starter:country-house', title: 'Jeder Kamin beginnt mit einer Zeichnung' }),
+            builder.block('introduction', { image: 'starter:country-house', title: 'Every fireplace starts with a drawing' }),
             builder.block('products', { picked: builder.first('products', 3) }),
             builder.block('reviews', { count: '1', average: false }),
             builder.block('callToAction', { image: 'starter:country-house' }),

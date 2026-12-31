@@ -28,8 +28,11 @@ Both sides exchange messages with `postMessage`. Read them with `parsePreviewMes
 | `website-preview:select` | Website → designer | The user clicked a block                                              |
 | `website-preview:mark`   | Designer → website | Highlights a block and scrolls to it on request                       |
 | `website-preview:load`   | Designer → website | Shows an address with the current draft and keeps the scroll position |
+| `website-preview:names`  | Designer → website | The name of every kind of block in the language of the user           |
 
-Offer `visitorTextGroups` for editing and store the own words in `IWebsite.texts`; `visitorText` names the usual words to show beside them. `isBlankPage` tells whether a page is hidden because it has nothing to show yet.
+The frame around a block shows its name. Answer every `ready` with `names`, for example `{ projects: 'Kundenprojekte' }`; without them the English names appear.
+
+Offer the labels of `websiteTextAreas` for editing and store the own words in `IWebsite.texts`; the labels of a translated `WebsiteIntl` are the usual words to show beside them. `isBlankPage` tells whether a page is hidden because it has nothing to show yet.
 
 Inside the frame, a link to another website, a phone number or a mailbox does nothing, so the designer always shows only this website. Leave `allow-popups` out of the `sandbox` of the frame to keep new windows closed as well.
 

@@ -1,57 +1,44 @@
 // #region Imports
 
 import type { IEmailRenderInput } from '@flamox365/email-blocks';
+import { EmailIntl } from '@flamox365/email-model';
 
 // #endregion
 
 /** An invented email of the invented company of the showcase. */
 export const emailExample: Omit<IEmailRenderInput, 'settings' | 'portalUrl'> = {
     brandColor: null,
-    senderName: 'Ofenhaus Müller',
+    senderName: 'Sample Stoves',
     hasLogo: false,
-    locale: 'de-DE',
-    subject: 'Dein Termin im Studio',
+    subject: 'Your appointment in the studio',
     preheader: '',
     blocks: [
-        { kind: 'HEADING', text: 'Dein Termin im Studio steht' },
-        { kind: 'PARAGRAPH', text: 'Wir freuen uns auf dich. Bring gern ein Foto von dem Platz mit, an dem der Ofen stehen soll.' },
+        { kind: 'HEADING', text: 'Your appointment in the studio is set' },
+        { kind: 'PARAGRAPH', text: 'We look forward to seeing you. Feel free to bring a photo of the place where the stove should stand.' },
         {
             kind: 'FACTS',
             facts: [
-                { label: 'Tag', value: 'Donnerstag, 14. Januar 2027' },
-                { label: 'Uhrzeit', value: '10:30 Uhr' },
-                { label: 'Ort', value: 'Musterstraße 12, 12345 Musterstadt' },
+                { label: 'Day', value: 'Thursday, 14 January 2027' },
+                { label: 'Time', value: '10:30' },
+                { label: 'Place', value: '12 Sample Street, 12345 Sampletown' },
             ],
         },
-        { kind: 'BUTTON', label: 'Termin ansehen', url: 'https://www.example.com' },
-        { kind: 'SIGNATURE', text: 'Bis bald\nOfenhaus Müller', lines: [] },
+        { kind: 'BUTTON', label: 'Show appointment', url: 'https://www.example.com' },
+        { kind: 'SIGNATURE', text: 'See you soon\nSample Stoves', lines: [] },
     ],
     areas: {
-        contact: { userId: 1, name: 'Jana Petersen', role: 'Beratung und Planung', phone: '030 1234567', email: 'info@example.com', hasPortrait: false },
-        steps: ['Beratung im Studio', 'Aufmaß bei dir zu Hause', 'Montage an einem Tag'],
+        contact: { userId: 1, name: 'Jana Petersen', role: 'Advice and planning', phone: '030 1234567', email: 'info@example.com', hasPortrait: false },
+        steps: ['Advice in the studio', 'Measuring at your home', 'Installation in one day'],
         rating: { average: 4.8, answerCount: 128 },
-        quote: 'Von der Beratung bis zur Montage hat alles gepasst.',
+        quote: 'Everything was right, from the advice to the installation.',
         awards: [],
         place: {
-            name: 'Ofenhaus Müller',
-            addressLines: ['Musterstraße 12', '12345 Musterstadt'],
+            name: 'Sample Stoves',
+            addressLines: ['12 Sample Street', '12345 Sampletown'],
             routeUrl: 'https://www.example.com/route',
-            openingHours: ['Mo–Fr 9–18 Uhr'],
+            openingHours: ['Mon–Fri 9–18'],
         },
         social: [{ label: 'Instagram', url: 'https://www.example.com/instagram' }],
     },
-    labels: {
-        contact: 'Deine Ansprechpartnerin',
-        writeEmail: 'E-Mail schreiben',
-        steps: 'So geht’s weiter',
-        voices: 'Das sagen unsere Kunden',
-        rating: '{0} von 5',
-        ratingCount: 'aus {1} Bewertungen',
-        quote: '„{0}“',
-        quoteSource: 'Aus unserer Kundenumfrage',
-        awards: 'Ausgezeichnet',
-        place: 'So findest du uns',
-        route: 'Route planen',
-        openingHours: 'Öffnungszeiten',
-    },
+    intl: new EmailIntl(),
 };

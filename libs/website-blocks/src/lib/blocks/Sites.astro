@@ -1,4 +1,5 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
@@ -6,11 +7,12 @@ import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { initials, pick } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'sites'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { properties } = block;
 const sites = pick(context.sites, properties.picked);
 const people = properties.person ? await context.content.people() : [];
@@ -22,6 +24,8 @@ const cards = sites.map((site) => ({
     href: context.href(`site:${site.id}`),
     phone: context.routes.href('phone', { phone: site.phone, email: '' }),
 }));
+const { isLong, names } = shortList(sites.length, 6);
+const id = `standorte-${block.id}`;
 ---
 
 {sites.length > 0 && (
@@ -40,7 +44,7 @@ const cards = sites.map((site) => ({
                     </div>
                 </header>
             )}
-            <div class={`grid sites count-${sites.length}`}>
+            <div {id} class:list={['grid sites', `count-${sites.length}`, names]}>
                 {cards.map(({ site, person, href, phone }) => (
                     <mosaik-card class="card site-card" appearance="outline" role="article">
                         <a class="site-card-image picture" {href} tabindex="-1" aria-hidden="true">
@@ -53,7 +57,7 @@ const cards = sites.map((site) => ({
                             {person && (
                                 <div class="advisor">
                                     <div class="picture">
-                                        {person.image ? (
+                                        {person.image?.src ? (
                                             <img {...imageAttributes(person.image, { alt: '', space: 'tile' })} />
                                         ) : (
                                             <span class="stand-in" aria-hidden="true">
@@ -62,7 +66,7 @@ const cards = sites.map((site) => ({
                                         )}
                                     </div>
                                     <p>
-                                        <span>{t('Berät dich hier')}</span>
+                                        <span>{intl.sites.advisor}</span>
                                         <strong>{person.name}</strong>
                                     </p>
                                 </div>
@@ -98,7 +102,7 @@ const cards = sites.map((site) => ({
                             {properties.area && site.area.length > 0 && <p class="nearby-places">{site.area.join(' · ')}</p>}
                             {properties.booking && context.href('booking') && (
                                 <mosaik-button class="button booking" variant="primary" appearance="solid" href={context.href('booking')}>
-                                    <span slot="label">{t('Termin buchen')}</span>
+                                    <span slot="label">{intl.contactWays.book}</span>
                                 </mosaik-button>
                             )}
                             <div class="link-list">
@@ -111,7 +115,7 @@ const cards = sites.map((site) => ({
                                 {href && (
                                     <a class="icon-link" {href}>
                                         <mosaik-icon class="icon" icon="arrow-right" aria-hidden="true" />
-                                        {t('Zum Standort')}
+                                        {intl.sites.open}
                                     </a>
                                 )}
                             </div>
@@ -119,9 +123,26 @@ const cards = sites.map((site) => ({
                     </mosaik-card>
                 ))}
             </div>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
         </div>
     </section>
 )}
 <script>
+    import '../browser/expansion.js';
     import '../browser/VisitorLists.js';
 </script>

@@ -163,7 +163,7 @@ export class ArchLayout extends DocumentLayout {
         this.put(
             canvas,
             stackBlock(4, [
-                this.text(`${this.labels.coverLead} ${content.title}`, 84, 90, {
+                this.text(`${this.intl.cover.lead} ${content.title}`, 84, 90, {
                     role: 'display',
                     spacing: -2.6,
                     align: 'center',

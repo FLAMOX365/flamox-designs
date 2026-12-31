@@ -5,6 +5,8 @@ import type { IFieldAvailability } from './IFieldAvailability.js';
 import type { IFieldContext } from './IFieldContext.js';
 import type { IFieldRequirement } from './IFieldRequirement.js';
 import type { IWebsiteReferences } from './IWebsiteReferences.js';
+import type { MissingContent } from './MissingContent.js';
+import type { StarterTexts } from '../templates/StarterTexts.js';
 
 // #endregion
 
@@ -64,6 +66,16 @@ export abstract class Field<TValue = unknown> {
     public abstract createValue(references: IWebsiteReferences): TValue;
 
     /**
+     * Writes the texts of an initial value in the language of the website.
+     *
+     * @param value - The value that a new block starts with.
+     * @param _texts - The starter texts in the language of the website.
+     */
+    public translate(value: TValue, _texts: StarterTexts): TValue {
+        return value;
+    }
+
+    /**
      * Tells whether the setting can currently have an effect.
      *
      * @param properties - All values of the block.
@@ -73,20 +85,20 @@ export abstract class Field<TValue = unknown> {
         const { ignoredBy, reason, page, prices, property, equals } = this.requires ?? {};
         if (ignoredBy?.includes(website.settings.design)) return { available: false, reason };
         const required = page ? website.pages.find((candidate) => candidate.id === page) : undefined;
-        if (required && !required.enabled) return { available: false, reason: `Dafür muss die Seite „${required.name}“ eingeschaltet sein.` };
-        if (prices && !website.settings.prices) return { available: false, reason: 'Dafür müssen die Preise eingeschaltet sein.' };
+        if (required && !required.enabled) return { available: false, reason: 'The page “{0}” has to be turned on for this.', page: required.name };
+        if (prices && !website.settings.prices) return { available: false, reason: 'Prices need to be turned on for this.' };
         if (property && (equals === undefined ? !properties[property] : properties[property] !== equals)) return { available: false };
         return { available: true };
     }
 
     /**
-     * Explains what the user has to do when the value is missing.
+     * Tells what the block needs when the value is missing.
      *
      * @param _value - The stored value.
      * @param _references - The records the organization offers, as far as they are known.
      * @returns Nothing for a complete or optional value.
      */
-    public missing(_value: unknown, _references?: IWebsiteReferences): string | undefined {
+    public missing(_value: unknown, _references?: IWebsiteReferences): MissingContent | undefined {
         return undefined;
     }
 

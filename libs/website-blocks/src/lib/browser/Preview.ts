@@ -36,9 +36,9 @@ class SectionFrame {
 
     // #region Methods
 
-    public show(section: HTMLElement | null): void {
+    public show(section: HTMLElement | null, name = ''): void {
         this._section = section;
-        this._element.dataset['name'] = section?.dataset['name'] ?? '';
+        this._element.dataset['name'] = name;
         this.place();
     }
 
@@ -71,6 +71,7 @@ class Preview {
     private readonly _selected = new SectionFrame('selected');
     private readonly _hovered = new SectionFrame('hovered');
     private _selectedBlockId: string | null = null;
+    private _names: Readonly<Record<string, string>> = {};
 
     // #endregion
 
@@ -107,6 +108,10 @@ class Preview {
         if (event.source !== window.parent || event.origin !== this._parentOrigin) return;
         const message = parsePreviewMessage(event.data);
         if (message?.type === 'website-preview:mark') this.mark(message.blockId, message.scroll);
+        if (message?.type === 'website-preview:names') {
+            this._names = message.names;
+            this.mark(this._selectedBlockId, false);
+        }
         if (message?.type === 'website-preview:load') {
             const url = new URL(message.url, location.href);
             if (url.origin === location.origin) void PageRefresher.shared.load(url);
@@ -142,20 +147,24 @@ class Preview {
     private hover(target: EventTarget | null): void {
         const block = this.block(target);
         const shown = block === this._selected.section ? null : block;
-        if (shown !== this._hovered.section) this._hovered.show(shown);
+        if (shown !== this._hovered.section) this._hovered.show(shown, this.nameOf(shown));
     }
 
     private mark(blockId: string | null, scroll: boolean): void {
         this._selectedBlockId = blockId;
         const block = [...document.querySelectorAll<HTMLElement>('[data-block]')].find(({ dataset }) => dataset['block'] === blockId) ?? null;
         this._hovered.show(null);
-        this._selected.show(block);
+        this._selected.show(block, this.nameOf(block));
         if (scroll) block?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     private place(): void {
         this._selected.place();
         this._hovered.place();
+    }
+
+    private nameOf(block: HTMLElement | null): string | undefined {
+        return this._names[block?.dataset['type'] ?? ''] ?? block?.dataset['name'];
     }
 
     private block(target: EventTarget | null): HTMLElement | null {

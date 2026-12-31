@@ -13,5 +13,5 @@ const settings = normalizeBookingDesign(bookingDesignSettingsSchema.parse({ ...d
 - `bookingDesignSettingsSchema` validates the look. Design and font are plain texts from [`@flamox365/design-model`](../design-model/README.md), so a new design needs no change in an API contract.
 - `bookingDesignChoices` and `bookingDesignLimits` describe what an editor offers.
 - `IBookingPage` and `IAppointmentPage` hold everything the pages show, `IBookingForm` holds the answers of the customer.
-- `bookingTextKeys` names every fixed text of the pages. The package contains no texts, the application translates them.
+- `BookingIntl` holds every fixed text of the pages in English. The application assigns its translations.
 - `createBookingSample` fills a page with invented content for previews; `bookingSampleViews` lists the pages it can show, from the first step to the confirmation.

@@ -1,5 +1,5 @@
 ---
-import { ProductConfigurator, visitParameters } from '@flamox365/website-model';
+import { formatLabel, ProductConfigurator, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
@@ -13,8 +13,8 @@ import type { IBlockProps } from '../context/blockProps.js';
 type Props = IBlockProps<'enquiry'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
-const names = { offer: t('Angebot'), availability: t('Verfügbarkeit'), service: t('Service'), general: t('Allgemeine Frage') } as const;
+const { intl } = context;
+const names = { offer: intl.enquiry.offer, availability: intl.enquiry.availability, service: intl.enquiry.service, general: intl.enquiry.general } as const;
 const { properties } = block;
 const { visit, routes, page } = context;
 const forms = properties.forms.filter((form): form is keyof typeof names => form in names);
@@ -27,7 +27,7 @@ const offered = withProduct ? await context.content.searchProducts({ text: '', f
 const offersAll = offered !== undefined && offered.total <= maximumOffered;
 const products = offersAll ? offered.products : chosen ? [chosen] : [];
 const productOptions = [
-    ...(current === 'offer' || !offersAll ? [{ value: '', label: t('Noch offen') }] : []),
+    ...(current === 'offer' || !offersAll ? [{ value: '', label: intl.enquiry.undecided }] : []),
     ...products.map((product) => ({ value: product.id, label: product.name })),
 ];
 const siteOptions = context.sites.map((site) => ({ value: site.id, label: site.name }));
@@ -65,10 +65,10 @@ const privacyHref = context.href('privacy');
                 {visit.isSent ? (
                     <div class="empty-state is-success" role="status">
                         <mosaik-icon class="icon" icon="checkmarkCircle" aria-hidden="true" />
-                        <h3>{t('Danke, deine Anfrage ist da')}</h3>
-                        <p>{t('Wir melden uns so schnell wie möglich.')}</p>
+                        <h3>{intl.enquiry.sent}</h3>
+                        <p>{intl.enquiry.sentHint}</p>
                         <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={here()}>
-                            <span slot="label">{t('Noch eine Anfrage schreiben')}</span>
+                            <span slot="label">{intl.enquiry.another}</span>
                         </mosaik-button>
                     </div>
                 ) : (
@@ -79,12 +79,12 @@ const privacyHref = context.href('privacy');
                         {chosen && choice.length > 0 && (
                             <>
                                 <input type="hidden" name="choice" value={`${chosen.name} – ${choice.join(', ')}`.slice(0, 1000)} />
-                                <p class="meta">{t('Deine Auswahl für {0}: {1}', chosen.name, choice.join(', '))}</p>
+                                <p class="meta">{formatLabel(intl.enquiry.selection, chosen.name, choice.join(', '))}</p>
                             </>
                         )}
                         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="decoy" />
                         {forms.length > 1 && (
-                            <div class="chips" role="group" aria-label={t('Art der Anfrage')}>
+                            <div class="chips" role="group" aria-label={intl.enquiry.kind}>
                                 {forms.map((form) => (
                                     <a
                                         class:list={['chip', form === current && 'is-active']}
@@ -109,57 +109,57 @@ const privacyHref = context.href('privacy');
                                     </style>
                                 </noscript>
                                 <fieldset class="form-step">
-                                    <legend>{t('Schritt 1 von 3: Dein Ofen')}</legend>
+                                    <legend>{intl.enquiry.stepStove}</legend>
                                     <div class="fields">
-                                        <MosaikFormField class="field" label={t('Worum geht es?')} name="topic">
+                                        <MosaikFormField class="field" label={intl.enquiry.topic} name="topic">
                                             <MosaikSelect value="maintenance">
-                                                <MosaikSelectItem value="maintenance" label={t('Wartung')} />
-                                                <MosaikSelectItem value="part" label={t('Ersatzteil')} />
-                                                <MosaikSelectItem value="fault" label={t('Störung')} />
+                                                <MosaikSelectItem value="maintenance" label={intl.enquiry.maintenance} />
+                                                <MosaikSelectItem value="part" label={intl.enquiry.sparePart} />
+                                                <MosaikSelectItem value="fault" label={intl.enquiry.fault} />
                                             </MosaikSelect>
                                         </MosaikFormField>
-                                        <MosaikFormField class="field" label={t('Modell deines Ofens')} name="model">
+                                        <MosaikFormField class="field" label={intl.enquiry.model} name="model">
                                             <MosaikTextbox type="text" autocomplete value="" maxlength={200} />
                                         </MosaikFormField>
                                     </div>
                                     <div class="buttons step-buttons">
                                         <MosaikButton class="button" variant="primary" appearance="solid" type="button" data-step="1">
-                                            <span slot="label">{t('Weiter')}</span>
+                                            <span slot="label">{intl.enquiry.next}</span>
                                         </MosaikButton>
                                     </div>
                                 </fieldset>
                                 <fieldset class="form-step" hidden>
-                                    <legend>{t('Schritt 2 von 3: Dein Anliegen')}</legend>
-                                    <MosaikFormField class="field" label={t('Was ist passiert?')} name="message" required>
+                                    <legend>{intl.enquiry.stepRequest}</legend>
+                                    <MosaikFormField class="field" label={intl.enquiry.problem} name="message" required>
                                         <MosaikTextbox type="text" multiline multilineRows={4} autocomplete required value="" maxlength={5000} />
                                     </MosaikFormField>
                                     <div class="buttons step-buttons">
                                         <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button" data-step="-1">
-                                            <span slot="label">{t('Zurück')}</span>
+                                            <span slot="label">{intl.enquiry.back}</span>
                                         </MosaikButton>
                                         <MosaikButton class="button" variant="primary" appearance="solid" type="button" data-step="1">
-                                            <span slot="label">{t('Weiter')}</span>
+                                            <span slot="label">{intl.enquiry.next}</span>
                                         </MosaikButton>
                                     </div>
                                 </fieldset>
                                 <fieldset class="form-step" hidden>
-                                    <legend>{t('Schritt 3 von 3: So erreichen wir dich')}</legend>
+                                    <legend>{intl.enquiry.stepContact}</legend>
                                     <div class="fields">
-                                        <MosaikFormField class="field" label={t('Dein Name')} name="name" required>
+                                        <MosaikFormField class="field" label={intl.enquiry.name} name="name" required>
                                             <MosaikTextbox type="text" autocomplete required value="" maxlength={200} />
                                         </MosaikFormField>
-                                        <MosaikFormField class="field" label={t('E-Mail')} name="email" required>
+                                        <MosaikFormField class="field" label={intl.enquiry.email} name="email" required>
                                             <MosaikTextbox type="email" autocomplete keyboard="email" required value="" maxlength={200} />
                                         </MosaikFormField>
                                     </div>
                                     <MosaikFormField class="agreement" name="agreement" required>
                                         <MosaikCheckbox required>
                                             <span slot="label">
-                                                {t('Ihr dürft meine Angaben nutzen, um mir zu antworten.')}
+                                                {intl.enquiry.agreement}
                                                 {privacyHref && (
                                                     <>
                                                         {' '}
-                                                        {t('Mehr dazu im')} <a href={privacyHref}>{t('Datenschutz')}</a>.
+                                                        {intl.enquiry.privacyLead} <a href={privacyHref}>{intl.privacy.title}</a>.
                                                     </>
                                                 )}
                                             </span>
@@ -173,10 +173,10 @@ const privacyHref = context.href('privacy');
                                             type="button"
                                             data-step="-1"
                                         >
-                                            <span slot="label">{t('Zurück')}</span>
+                                            <span slot="label">{intl.enquiry.back}</span>
                                         </MosaikButton>
                                         <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
-                                            <span slot="label">{t('Anfrage senden')}</span>
+                                            <span slot="label">{intl.enquiry.send}</span>
                                         </MosaikButton>
                                     </div>
                                 </fieldset>
@@ -186,7 +186,7 @@ const privacyHref = context.href('privacy');
                                 <div class="fields">
                                     {withProduct &&
                                         (offersAll || chosen ? (
-                                            <MosaikFormField class="field" label={t('Welcher Ofen?')} name="product">
+                                            <MosaikFormField class="field" label={intl.enquiry.stove} name="product">
                                                 <MosaikSelect value={chosen?.id ?? productOptions[0]?.value ?? ''}>
                                                     {productOptions.map(({ value, label }) => (
                                                         <MosaikSelectItem {value} {label} />
@@ -194,17 +194,17 @@ const privacyHref = context.href('privacy');
                                                 </MosaikSelect>
                                             </MosaikFormField>
                                         ) : (
-                                            <MosaikFormField class="field" label={t('Welcher Ofen?')} name="model">
+                                            <MosaikFormField class="field" label={intl.enquiry.stove} name="model">
                                                 <MosaikTextbox type="text" autocomplete value="" maxlength={200} />
                                             </MosaikFormField>
                                         ))}
                                     {current === 'offer' && (
-                                        <MosaikFormField class="field" label={t('Postleitzahl')} name="postcode">
+                                        <MosaikFormField class="field" label={intl.enquiry.postcode} name="postcode">
                                             <MosaikTextbox type="text" autocomplete value="" maxlength={10} />
                                         </MosaikFormField>
                                     )}
                                     {current === 'availability' && (
-                                        <MosaikFormField class="field" label={t('An welchem Standort?')} name="site">
+                                        <MosaikFormField class="field" label={intl.enquiry.site} name="site">
                                             <MosaikSelect value={siteOptions[0]?.value ?? ''}>
                                                 {siteOptions.map(({ value, label }) => (
                                                     <MosaikSelectItem {value} {label} />
@@ -212,31 +212,31 @@ const privacyHref = context.href('privacy');
                                             </MosaikSelect>
                                         </MosaikFormField>
                                     )}
-                                    <MosaikFormField class="field" label={t('Dein Name')} name="name" required>
+                                    <MosaikFormField class="field" label={intl.enquiry.name} name="name" required>
                                         <MosaikTextbox type="text" autocomplete required value="" maxlength={200} />
                                     </MosaikFormField>
-                                    <MosaikFormField class="field" label={t('E-Mail')} name="email" required>
+                                    <MosaikFormField class="field" label={intl.enquiry.email} name="email" required>
                                         <MosaikTextbox type="email" autocomplete keyboard="email" required value="" maxlength={200} />
                                     </MosaikFormField>
                                 </div>
-                                <MosaikFormField class="field" label={t('Deine Nachricht')} name="message" required>
+                                <MosaikFormField class="field" label={intl.enquiry.message} name="message" required>
                                     <MosaikTextbox type="text" multiline multilineRows={4} autocomplete required value="" maxlength={5000} />
                                 </MosaikFormField>
                                 <MosaikFormField class="agreement" name="agreement" required>
                                     <MosaikCheckbox required>
                                         <span slot="label">
-                                            {t('Ihr dürft meine Angaben nutzen, um mir zu antworten.')}
+                                            {intl.enquiry.agreement}
                                             {privacyHref && (
                                                 <>
                                                     {' '}
-                                                    {t('Mehr dazu im')} <a href={privacyHref}>{t('Datenschutz')}</a>.
+                                                    {intl.enquiry.privacyLead} <a href={privacyHref}>{intl.privacy.title}</a>.
                                                 </>
                                             )}
                                         </span>
                                     </MosaikCheckbox>
                                 </MosaikFormField>
                                 <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
-                                    <span slot="label">{t('Anfrage senden')}</span>
+                                    <span slot="label">{intl.enquiry.send}</span>
                                 </MosaikButton>
                             </>
                         )}

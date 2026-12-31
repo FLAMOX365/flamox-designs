@@ -1,5 +1,5 @@
 ---
-import { finderQuestions, visitParameters } from '@flamox365/website-model';
+import { finderQuestions, formatLabel, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/badge';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
@@ -13,11 +13,13 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'productFinder'>;
 
 const { block, context } = Astro.props;
-const { t, productPrice, formatNumber } = context.texts;
+const { intl } = context;
+const { productPrice, formatNumber } = context.texts;
 const { page, visit, routes } = context;
 const { answers } = visit;
 const step = answers.length;
 const question = finderQuestions[step];
+const chosen = finderQuestions.flatMap((entry, index) => entry.answers[answers[index] ?? -1] ?? []).map((answer) => intl.productFinder[answer]);
 const products = question ? [] : await context.content.recommendProducts(answers, 3);
 const link = (values: readonly number[]) => routes.page(page.id, visit.recordId, { [visitParameters.answer]: values.map(String) });
 ---
@@ -46,17 +48,17 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                         aria-valuemin="1"
                         aria-valuemax={finderQuestions.length}
                         aria-valuenow={step + 1}
-                        aria-label={t('Frage {0} von {1}', step + 1, finderQuestions.length)}
+                        aria-label={formatLabel(intl.productFinder.progress, step + 1, finderQuestions.length)}
                     >
                         {finderQuestions.map((_, index) => (
                             <i class:list={[index <= step && 'is-active']} />
                         ))}
                     </div>
-                    <h3>{t(question.question)}</h3>
+                    <h3>{intl.productFinder[question.question]}</h3>
                     <div class="options">
                         {question.answers.map((answer, index) => (
                             <mosaik-button class="option" appearance="outline" icon-position="after" href={`${link([...answers, index])}#ofenfinder`}>
-                                <span slot="label">{t(answer)}</span>
+                                <span slot="label">{intl.productFinder[answer]}</span>
                                 <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
                             </mosaik-button>
                         ))}
@@ -69,20 +71,20 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                         disabled={step ? undefined : ''}
                     >
                         <mosaik-icon class="icon" slot="icon" icon="arrow-left" aria-hidden="true" />
-                        <span slot="label">{t('Zurück')}</span>
+                        <span slot="label">{intl.enquiry.back}</span>
                     </mosaik-button>
                 </div>
             ) : (
                 <div class="finder is-done">
-                    <h3>{t('Diese Öfen passen gut')}</h3>
-                    <p class="meta">{answers.map((answer, index) => finderQuestions[index]?.answers[answer]).join(', ')}</p>
+                    <h3>{intl.productFinder.matches}</h3>
+                    <p class="meta">{chosen.join(', ')}</p>
                     <div class="grid cards is-three">
                         {products.map((product) => (
                             <mosaik-card class="card product-card" appearance="outline" role="article">
                                 <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
                                     <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                                 </a>
-                                {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
+                                {product.isNew && <mosaik-badge class="new-badge" label={intl.productCard.isNew} />}
                                 {context.isEnabled('finder') && (
                                     <MosaikButton
                                         data-list="wishlist"
@@ -90,7 +92,7 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                                         data-name={product.name}
                                         class="icon-button wish-button"
                                         appearance="outline"
-                                        aria-label={t('{0} merken', product.name)}
+                                        aria-label={formatLabel(intl.wishlist.saveItem, product.name)}
                                         aria-pressed={false}
                                     >
                                         <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -120,7 +122,7 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                                     <div class="product-card-footer">
                                         {context.settings.prices && <p class="price">{productPrice(product)}</p>}
                                         {product.energyLabel && (
-                                            <span class="energy-class" title={t('Energieeffizienzklasse {0}', product.energyLabel)}>
+                                            <span class="energy-class" title={formatLabel(intl.productCard.energyClass, product.energyLabel)}>
                                                 {product.energyLabel}
                                             </span>
                                         )}
@@ -130,7 +132,7 @@ const link = (values: readonly number[]) => routes.page(page.id, visit.recordId,
                         ))}
                     </div>
                     <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={`${link([])}#ofenfinder`}>
-                        <span slot="label">{t('Noch einmal von vorn')}</span>
+                        <span slot="label">{intl.productFinder.restart}</span>
                     </mosaik-button>
                 </div>
             )}

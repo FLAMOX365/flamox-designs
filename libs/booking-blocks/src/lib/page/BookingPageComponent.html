@@ -1,4 +1,4 @@
-@let t = text();
+@let labels = intl();
 @let current = page();
 @let fields = form();
 <!-- An own theme scope keeps the font and corners of the page from replacing the theme of the portal around it. -->
@@ -25,7 +25,7 @@
                     <mosaik-select
                         [attr.test-id]="'booking-topic'"
                         [formField]="fields.topicId"
-                        [label]="t('topic.label')"
+                        [label]="labels.topic.label"
                         [required]="true"
                         [dropDownMaxHeight]="'320px'"
                         [variant]="'primary'"
@@ -82,10 +82,14 @@
                                     @switch (current.state) {
                                         @case ('unavailable') {
                                             <div part="center" [attr.test-id]="'booking-unavailable'">
-                                                <mosaik-error-state [icon]="'errorState'" [header]="t('unavailable.title')" [content]="t('unavailable.text')">
+                                                <mosaik-error-state
+                                                    [icon]="'errorState'"
+                                                    [header]="labels.page.unavailableTitle"
+                                                    [content]="labels.page.unavailableText"
+                                                >
                                                     <mosaik-button
                                                         slot="actions"
-                                                        [label]="t('actions.retry')"
+                                                        [label]="labels.actions.retry"
                                                         [appearance]="'plain'"
                                                         [variant]="'primary'"
                                                         (click)="retry.emit()"
@@ -108,7 +112,7 @@
                                                         }
                                                         @if (booked.preparation.length > 0) {
                                                             <div part="preparation" [attr.test-id]="'booking-preparation'">
-                                                                <mosaik-text [text]="t('confirmation.preparation')" [mosaikTypography]="'subtitle2'" />
+                                                                <mosaik-text [text]="labels.confirmation.preparation" [mosaikTypography]="'subtitle2'" />
                                                                 <ul>
                                                                     @for (item of booked.preparation; track $index) {
                                                                         <li><mosaik-text [text]="item" [wrap]="true" /></li>
@@ -118,7 +122,7 @@
                                                         }
                                                         <mosaik-text
                                                             [mosaikTypography]="'body2'"
-                                                            [text]="t('confirmation.changeHint')"
+                                                            [text]="labels.confirmation.changeHint"
                                                             [readonly]="true"
                                                             [wrap]="true"
                                                             [alignment]="'center'"
@@ -127,7 +131,7 @@
                                                             <mosaik-button
                                                                 [attr.test-id]="'booking-add-to-calendar'"
                                                                 [iconName]="'calendar'"
-                                                                [label]="t('actions.addToCalendar')"
+                                                                [label]="labels.actions.addToCalendar"
                                                                 [appearance]="'outline'"
                                                                 (click)="addToCalendar.emit()"
                                                             />
@@ -135,7 +139,7 @@
                                                                 <mosaik-button
                                                                     [attr.test-id]="'booking-plan-route'"
                                                                     [iconName]="'map'"
-                                                                    [label]="t('actions.planRoute')"
+                                                                    [label]="labels.actions.planRoute"
                                                                     [appearance]="'outline'"
                                                                     (click)="planRoute.emit()"
                                                                 />
@@ -144,14 +148,14 @@
                                                                 <mosaik-button
                                                                     [attr.test-id]="'booking-reschedule'"
                                                                     [iconName]="'edit'"
-                                                                    [label]="t('actions.reschedule')"
+                                                                    [label]="labels.actions.reschedule"
                                                                     [appearance]="'outline'"
                                                                     (click)="reschedule.emit()"
                                                                 />
                                                             }
                                                             <mosaik-button
                                                                 [attr.test-id]="'booking-restart'"
-                                                                [label]="t('actions.restart')"
+                                                                [label]="labels.actions.restart"
                                                                 [appearance]="'plain'"
                                                                 (click)="restart.emit()"
                                                             />
@@ -170,7 +174,7 @@
                                                             <mosaik-choice-group
                                                                 part="topics"
                                                                 [attr.test-id]="'booking-topics'"
-                                                                [attr.aria-label]="t('topic.label')"
+                                                                [attr.aria-label]="labels.topic.label"
                                                                 [formField]="fields.topicId"
                                                                 [name]="'booking-topic'"
                                                                 [orientation]="'vertical'"
@@ -207,7 +211,7 @@
                                                                         part="subhead"
                                                                         role="heading"
                                                                         aria-level="3"
-                                                                        [text]="t('advisor.label')"
+                                                                        [text]="labels.advisor.label"
                                                                         [wrap]="true"
                                                                     />
                                                                     <mosaik-text
@@ -216,8 +220,8 @@
                                                                         [mosaikTypography]="'body2'"
                                                                         [text]="
                                                                             faces.hasPrevious || faces.hasNext
-                                                                                ? t(
-                                                                                      'advisor.range',
+                                                                                ? formatLabel(
+                                                                                      labels.advisor.range,
                                                                                       faces.range().first,
                                                                                       faces.range().last,
                                                                                       faces.range().count
@@ -231,7 +235,7 @@
                                                                     <mosaik-button
                                                                         part="round"
                                                                         [attr.test-id]="'booking-advisors-previous'"
-                                                                        [attr.aria-label]="t('advisor.previous')"
+                                                                        [attr.aria-label]="labels.advisor.previous"
                                                                         [iconName]="'chevronLeft'"
                                                                         [appearance]="'outline'"
                                                                         [disabled]="!faces.hasPrevious"
@@ -240,7 +244,7 @@
                                                                     <mosaik-button
                                                                         part="round"
                                                                         [attr.test-id]="'booking-advisors-next'"
-                                                                        [attr.aria-label]="t('advisor.next')"
+                                                                        [attr.aria-label]="labels.advisor.next"
                                                                         [iconName]="'chevronRight'"
                                                                         [appearance]="'outline'"
                                                                         [disabled]="!faces.hasNext"
@@ -258,7 +262,7 @@
                                                                 <mosaik-choice-group
                                                                     part="faces-row"
                                                                     [attr.test-id]="'booking-advisors'"
-                                                                    [attr.aria-label]="t('advisor.label')"
+                                                                    [attr.aria-label]="labels.advisor.label"
                                                                     [formField]="fields.advisorId"
                                                                     [name]="'booking-advisor'"
                                                                     [orientation]="'horizontal'"
@@ -269,7 +273,7 @@
                                                                         <mosaik-choice
                                                                             part="face"
                                                                             [attr.test-id]="'booking-advisor-any'"
-                                                                            [attr.aria-label]="t('anybody.label')"
+                                                                            [attr.aria-label]="labels.advisor.anybody"
                                                                             [value]="anybody"
                                                                             [appearance]="'outline'"
                                                                             [variant]="'primary'"
@@ -286,10 +290,10 @@
                                                                                         }
                                                                                     </div>
                                                                                 }
-                                                                                <mosaik-text part="face-name" [text]="t('anybody.label')" />
+                                                                                <mosaik-text part="face-name" [text]="labels.advisor.anybody" />
                                                                                 <mosaik-text
                                                                                     part="face-name face-note"
-                                                                                    [text]="t('anybody.hint')"
+                                                                                    [text]="labels.advisor.anybodyHint"
                                                                                     [readonly]="true"
                                                                                 />
                                                                             </div>
@@ -316,7 +320,7 @@
                                                                                 <mosaik-text part="face-name" [text]="advisor.name" />
                                                                                 <mosaik-text
                                                                                     part="face-name face-note"
-                                                                                    [text]="advisor.role ?? t('advisor.role')"
+                                                                                    [text]="advisor.role ?? labels.advisor.role"
                                                                                     [readonly]="true"
                                                                                 />
                                                                             </div>
@@ -342,7 +346,7 @@
                                                                     <mosaik-text [mosaikTypography]="'subtitle1'" [text]="person.name" [wrap]="true" />
                                                                     <mosaik-text
                                                                         [mosaikTypography]="'body2'"
-                                                                        [text]="person.role ?? t('advisor.role')"
+                                                                        [text]="person.role ?? labels.advisor.role"
                                                                         [readonly]="true"
                                                                         [wrap]="true"
                                                                     />
@@ -360,8 +364,8 @@
                                                                 [appearance]="'soft'"
                                                                 [icon]="'info'"
                                                                 [fit]="'width'"
-                                                                [header]="t('taken.title')"
-                                                                [content]="t('taken.text')"
+                                                                [header]="labels.slots.takenTitle"
+                                                                [content]="labels.slots.takenText"
                                                             />
                                                         }
                                                         @if (current.slots === 'loading') {
@@ -370,12 +374,12 @@
                                                             <div part="center low">
                                                                 <mosaik-error-state
                                                                     [icon]="'errorState'"
-                                                                    [header]="t('slots.failed.title')"
-                                                                    [content]="t('slots.failed.text')"
+                                                                    [header]="labels.slots.failedTitle"
+                                                                    [content]="labels.slots.failedText"
                                                                 >
                                                                     <mosaik-button
                                                                         slot="actions"
-                                                                        [label]="t('actions.retry')"
+                                                                        [label]="labels.actions.retry"
                                                                         [appearance]="'plain'"
                                                                         [variant]="'primary'"
                                                                         (click)="retrySlots.emit()"
@@ -386,8 +390,14 @@
                                                             <div part="center low" [attr.test-id]="'booking-nothing-free'">
                                                                 <mosaik-empty-state
                                                                     [icon]="'emptyState'"
-                                                                    [header]="advisor() ? t('slots.empty.advisor', advisor()!.name) : t('slots.empty.anybody')"
-                                                                    [content]="t(advisor() && !isPersonal() ? 'slots.empty.advisorText' : 'slots.empty.text')"
+                                                                    [header]="
+                                                                        advisor()
+                                                                            ? formatLabel(labels.slots.emptyAdvisor, advisor()!.name)
+                                                                            : labels.slots.emptyAnybody
+                                                                    "
+                                                                    [content]="
+                                                                        advisor() && !isPersonal() ? labels.slots.emptyAdvisorText : labels.slots.emptyText
+                                                                    "
                                                                 />
                                                             </div>
                                                         } @else {
@@ -403,18 +413,18 @@
                                                     </div>
                                                 }
                                                 @case ('contact') {
-                                                    <form part="step" [attr.aria-label]="t('steps.contact.name')">
+                                                    <form part="step" [attr.aria-label]="labels.stepName.contact">
                                                         <div part="fields">
                                                             <mosaik-form-field [fieldState]="fields.salutation()">
                                                                 <mosaik-select
                                                                     [attr.test-id]="'booking-salutation'"
                                                                     [formField]="fields.salutation"
-                                                                    [label]="t('fields.salutation')"
+                                                                    [label]="labels.form.salutation"
                                                                     [required]="true"
                                                                     [variant]="'primary'"
                                                                 >
-                                                                    @for (salutation of salutations; track salutation.id) {
-                                                                        <mosaik-select-item [value]="salutation.id" [label]="t(salutation.name)" />
+                                                                    @for (salutation of salutations; track salutation) {
+                                                                        <mosaik-select-item [value]="salutation" [label]="labels.salutation[salutation]" />
                                                                     }
                                                                 </mosaik-select>
                                                             </mosaik-form-field>
@@ -425,7 +435,7 @@
                                                                     [formField]="fields.firstName"
                                                                     [name]="'given-name'"
                                                                     [autocomplete]="true"
-                                                                    [label]="t('fields.firstName')"
+                                                                    [label]="labels.form.firstName"
                                                                     [required]="true"
                                                                     [maxlength]="limits.name"
                                                                     [variant]="'primary'"
@@ -437,7 +447,7 @@
                                                                     [formField]="fields.lastName"
                                                                     [name]="'family-name'"
                                                                     [autocomplete]="true"
-                                                                    [label]="t('fields.lastName')"
+                                                                    [label]="labels.form.lastName"
                                                                     [required]="true"
                                                                     [maxlength]="limits.name"
                                                                     [variant]="'primary'"
@@ -450,7 +460,7 @@
                                                                     [name]="'email'"
                                                                     [type]="'email'"
                                                                     [autocomplete]="true"
-                                                                    [label]="t('fields.email')"
+                                                                    [label]="labels.form.email"
                                                                     [required]="true"
                                                                     [maxlength]="limits.email"
                                                                     [variant]="'primary'"
@@ -463,7 +473,7 @@
                                                                     [name]="'tel'"
                                                                     [type]="'tel'"
                                                                     [autocomplete]="true"
-                                                                    [label]="t('fields.phone')"
+                                                                    [label]="labels.form.phone"
                                                                     [required]="true"
                                                                     [maxlength]="limits.phone"
                                                                     [variant]="'primary'"
@@ -475,7 +485,7 @@
                                                                         [attr.test-id]="'booking-street'"
                                                                         [formField]="fields.street"
                                                                         [name]="'street'"
-                                                                        [label]="t('fields.street')"
+                                                                        [label]="labels.form.street"
                                                                         [required]="true"
                                                                         [maxlength]="limits.street"
                                                                         [variant]="'primary'"
@@ -486,7 +496,7 @@
                                                                         [attr.test-id]="'booking-street-number'"
                                                                         [formField]="fields.streetNumber"
                                                                         [name]="'street-number'"
-                                                                        [label]="t('fields.streetNumber')"
+                                                                        [label]="labels.form.streetNumber"
                                                                         [required]="true"
                                                                         [maxlength]="limits.streetNumber"
                                                                         [variant]="'primary'"
@@ -497,7 +507,7 @@
                                                                         [attr.test-id]="'booking-postal-code'"
                                                                         [formField]="fields.postalCode"
                                                                         [name]="'postal-code'"
-                                                                        [label]="t('fields.postalCode')"
+                                                                        [label]="labels.form.postalCode"
                                                                         [required]="true"
                                                                         [maxlength]="limits.postalCode"
                                                                         [variant]="'primary'"
@@ -508,7 +518,7 @@
                                                                         [attr.test-id]="'booking-city'"
                                                                         [formField]="fields.city"
                                                                         [name]="'city'"
-                                                                        [label]="t('fields.city')"
+                                                                        [label]="labels.form.city"
                                                                         [required]="true"
                                                                         [maxlength]="limits.city"
                                                                         [variant]="'primary'"
@@ -518,7 +528,7 @@
                                                         </div>
                                                         @if (current.products.length > 0) {
                                                             <div part="products" [attr.test-id]="'booking-products'">
-                                                                <mosaik-text [mosaikTypography]="'body2Strong'" [text]="t('products')" />
+                                                                <mosaik-text [mosaikTypography]="'body2Strong'" [text]="labels.form.products" />
                                                                 <div part="product-list">
                                                                     @for (product of current.products; track $index) {
                                                                         <div part="product">
@@ -540,7 +550,7 @@
                                                                 <mosaik-textbox
                                                                     [attr.test-id]="'booking-product'"
                                                                     [formField]="fields.product"
-                                                                    [label]="t('product')"
+                                                                    [label]="labels.form.product"
                                                                     [maxlength]="limits.product"
                                                                     [variant]="'primary'"
                                                                 />
@@ -550,14 +560,19 @@
                                                             <mosaik-textbox
                                                                 [attr.test-id]="'booking-message'"
                                                                 [formField]="fields.message"
-                                                                [label]="t('fields.message')"
+                                                                [label]="labels.form.message"
                                                                 [multiline]="true"
                                                                 [multilineRows]="3"
                                                                 [maxlength]="limits.message"
                                                                 [variant]="'primary'"
                                                             />
                                                         </mosaik-form-field>
-                                                        <mosaik-text [mosaikTypography]="'body2'" [text]="t('privacy')" [readonly]="true" [wrap]="true" />
+                                                        <mosaik-text
+                                                            [mosaikTypography]="'body2'"
+                                                            [text]="labels.form.privacy"
+                                                            [readonly]="true"
+                                                            [wrap]="true"
+                                                        />
                                                         <mosaik-text
                                                             part="message"
                                                             aria-live="polite"
@@ -592,7 +607,7 @@
                                         <mosaik-button
                                             part="action"
                                             [attr.test-id]="'booking-back'"
-                                            [label]="t('actions.back')"
+                                            [label]="labels.actions.back"
                                             [appearance]="'outline'"
                                             [disabled]="stepNumber() === 1 || current.isSubmitting"
                                             (click)="back.emit()"
@@ -602,7 +617,7 @@
                                                 <mosaik-button
                                                     part="action"
                                                     [attr.test-id]="'booking-next'"
-                                                    [label]="t('actions.toTime')"
+                                                    [label]="labels.actions.toTime"
                                                     [appearance]="'solid'"
                                                     [variant]="'primary'"
                                                     (click)="next.emit()"
@@ -613,7 +628,7 @@
                                                     <mosaik-button
                                                         part="action"
                                                         [attr.test-id]="'booking-other-advisor'"
-                                                        [label]="t('actions.otherAdvisor')"
+                                                        [label]="labels.actions.otherAdvisor"
                                                         [appearance]="'solid'"
                                                         [variant]="'primary'"
                                                         (click)="back.emit()"
@@ -622,7 +637,7 @@
                                                     <mosaik-button
                                                         part="action"
                                                         [attr.test-id]="'booking-take-time'"
-                                                        [label]="t('actions.toContact')"
+                                                        [label]="labels.actions.toContact"
                                                         [appearance]="'solid'"
                                                         [variant]="'primary'"
                                                         [disabled]="fields.startsAt().value() === ''"
@@ -634,7 +649,7 @@
                                                 <mosaik-button
                                                     part="action"
                                                     [attr.test-id]="'booking-submit'"
-                                                    [label]="t(topic()?.requiresConfirmation ? 'actions.request' : 'actions.book')"
+                                                    [label]="topic()?.requiresConfirmation ? labels.actions.request : labels.actions.book"
                                                     [appearance]="'solid'"
                                                     [variant]="'primary'"
                                                     [isBusy]="current.isSubmitting"

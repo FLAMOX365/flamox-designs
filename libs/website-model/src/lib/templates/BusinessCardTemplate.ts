@@ -10,8 +10,8 @@ export class BusinessCardTemplate extends WebsiteTemplate {
     // #region Fields
 
     public readonly id = 'business-card';
-    public readonly name = 'Visitenkarte';
-    public readonly description = 'Eine kurze Seite mit dem Nötigsten, schnell fertig.';
+    public readonly name = 'Business card';
+    public readonly description = 'A short page with the essentials, quickly done.';
 
     // #endregion
 
@@ -28,10 +28,10 @@ export class BusinessCardTemplate extends WebsiteTemplate {
     protected home(builder: WebsiteBuilder): readonly IBlock[] {
         return [
             builder.block('hero', {
-                title: 'Dein Ofenbauer in der Nähe',
-                lead: 'Beratung, Einbau und Wartung. Ruf einfach an.',
+                title: 'Your stove builder nearby',
+                lead: 'Advice, installation and service. Just give us a call.',
                 image: 'starter:building',
-                actionLabel: 'Anrufen',
+                actionLabel: 'Call',
                 actionTarget: 'phone',
             }),
             builder.block('services', { picked: builder.first('services', 3) }),

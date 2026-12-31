@@ -1,4 +1,5 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { visitParameters } from '@flamox365/website-model';
 import { WebsiteNavigation } from '../context/WebsiteNavigation.js';
@@ -6,11 +7,12 @@ import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { pick } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'categories'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { properties } = block;
 const categories = pick(context.categories, properties.picked);
 const cards = categories.map((category) => ({
@@ -21,6 +23,8 @@ const cards = categories.map((category) => ({
 const actionHref = properties.actionLabel && context.href(properties.actionTarget);
 const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
 const links = new WebsiteNavigation(context).links(properties.links);
+const { isLong, names } = shortList(categories.length, 12);
+const id = `bauarten-${block.id}`;
 ---
 
 {categories.length > 0 && context.isEnabled('products') && (
@@ -39,18 +43,34 @@ const links = new WebsiteNavigation(context).links(properties.links);
                     </div>
                 </header>
             )}
-            <div class={`categories count-${categories.length}`}>
+            <div {id} class:list={['categories', `count-${categories.length}`, names]}>
                 {cards.map(({ category, picture, href }) => (
                     <a class="category-card" {href}>
                         <img {...imageAttributes(picture, { alt: '', space: 'card' })} />
                         <span>
                             <strong>{category.name}</strong>
                             <small>{category.description}</small>
-                            <b class="category-action">{t('Modelle entdecken')}</b>
+                            <b class="category-action">{intl.products.discover}</b>
                         </span>
                     </a>
                 ))}
             </div>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
             {links.length > 0 && (
                 <p class="more-links">
                     {links.map((link) => (
@@ -85,3 +105,6 @@ const links = new WebsiteNavigation(context).links(properties.links);
         </div>
     </section>
 )}
+<script>
+    import '../browser/expansion.js';
+</script>

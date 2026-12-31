@@ -1,14 +1,15 @@
 // #region Imports
 
 import { Component, computed, inject, input, linkedSignal, model } from '@angular/core';
-import { AppointmentTimeText, type BookingTextKey, type IBookingDay } from '@flamox365/booking-model';
+import { AppointmentTimeText, type IBookingDay } from '@flamox365/booking-model';
+import { formatLabel } from '@flamox365/design-model';
 import { TypographyDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/directives';
 import { IconNameDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/icon';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
 import { CalendarComponent } from '@pixel-brewery/mosaik-elements-angular/components/calendar';
 import { TextComponent } from '@pixel-brewery/mosaik-elements-angular/components/text';
 import type { IDateChangedEventDetail } from '@pixel-brewery/mosaik-elements-foundation/controls';
-import { BookingTextService } from '../texts/BookingTextService.js';
+import { BOOKING_INTL } from '../intl/BOOKING_INTL.js';
 import { calendarDay } from './calendarDay.js';
 
 // #endregion
@@ -28,7 +29,7 @@ interface ISlotCell {
 }
 
 interface ISlotGroup {
-    readonly labelKey: BookingTextKey;
+    readonly label: string;
     readonly slots: ReadonlyArray<{ readonly startsAt: string; readonly label: string }>;
 }
 
@@ -110,7 +111,8 @@ export class SlotPickerComponent {
      */
     public readonly day = model('');
 
-    protected readonly text = inject(BookingTextService).text;
+    protected readonly formatLabel = formatLabel;
+    protected readonly intl = inject(BOOKING_INTL);
     protected readonly bookableDays = computed(() => this.days().filter((day) => day.startsAt.length > 0));
     protected readonly selectedDay = linkedSignal<readonly IBookingDay[], string>({
         source: this.bookableDays,
@@ -135,8 +137,8 @@ export class SlotPickerComponent {
             isMorning: AppointmentTimeText.hour(startsAt, this.timeZone()) < NOON,
         }));
         const groups: readonly ISlotGroup[] = [
-            { labelKey: 'slots.morning', slots: slots.filter((slot) => slot.isMorning) },
-            { labelKey: 'slots.afternoon', slots: slots.filter((slot) => !slot.isMorning) },
+            { label: this.intl().slots.morning, slots: slots.filter((slot) => slot.isMorning) },
+            { label: this.intl().slots.afternoon, slots: slots.filter((slot) => !slot.isMorning) },
         ];
         return groups.filter((group) => group.slots.length > 0);
     });

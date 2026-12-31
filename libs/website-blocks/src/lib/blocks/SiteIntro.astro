@@ -4,16 +4,17 @@ import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
 
 type Props = IBlockProps<'siteIntro'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { site } = context;
 const { kicker, lead, image } = block.properties;
 const phone = context.routes.href('phone', { phone: site.phone, email: '' });
 const text = site.description || lead;
-const picture = site.images?.[0] ?? (await context.image(image));
+const picture = site.images?.find(({ src }) => src) ?? (await context.image(image));
 ---
 
 <section class:list={['block block-site-intro page-head', !picture && 'is-plain', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -25,7 +26,7 @@ const picture = site.images?.[0] ?? (await context.image(image));
         )}
         <div class="page-title">
             {kicker && <p class="kicker">{kicker}</p>}
-            <h1>{site.name}</h1>
+            <h1 class:list={[isLongTitle(site.name) && 'is-long']}>{site.name}</h1>
             {text && <p class="lead">{text}</p>}
             <p>
                 {site.street}, {site.postcode} {site.place ?? site.name}
@@ -33,7 +34,7 @@ const picture = site.images?.[0] ?? (await context.image(image));
             <div class="buttons">
                 {context.href('booking') && (
                     <mosaik-button class="button" variant="primary" appearance="solid" href={context.href('booking')}>
-                        <span slot="label">{t('Termin vereinbaren')}</span>
+                        <span slot="label">{intl.contactWays.makeAppointment}</span>
                     </mosaik-button>
                 )}
                 {phone && (

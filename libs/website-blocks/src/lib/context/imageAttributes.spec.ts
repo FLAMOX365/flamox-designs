@@ -17,6 +17,12 @@ describe('imageAttributes', () => {
     it('names no space for an image with a single file', () => {
         expect(imageAttributes({ src: '/ofen.webp', alt: 'Ofen' }, { space: 'tile' }).sizes).toBeUndefined();
     });
+
+    it('stands in for a missing picture with a drawing that nobody has to read out', () => {
+        const { src, alt } = imageAttributes({ src: '', alt: 'Ofen' }, { eager: true });
+        expect(src).toMatch(/^data:image\/svg\+xml,/u);
+        expect(alt).toBe('');
+    });
 });
 
 describe('previewStyle', () => {

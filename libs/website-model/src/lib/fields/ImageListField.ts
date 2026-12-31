@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { Field, type IFieldOptions } from './Field.js';
+import type { MissingContent } from './MissingContent.js';
 
 // #endregion
 
@@ -44,8 +45,8 @@ export class ImageListField extends Field<string[]> {
         return [...this._value];
     }
 
-    public override missing(value: unknown): string | undefined {
-        return this.optional || (Array.isArray(value) && value.length) ? undefined : 'Wähle mindestens ein Bild aus.';
+    public override missing(value: unknown): MissingContent | undefined {
+        return this.optional || (Array.isArray(value) && value.length) ? undefined : 'picture';
     }
 
     // #endregion

@@ -20,7 +20,11 @@ The library shows a booking, it does not book. The application loads the data, c
 
 The contract of the pages, the settings and the names of all fixed texts live in [`@flamox365/booking-model`](../booking-model/README.md).
 
-The library contains no translations. It asks the Mosaik `TranslateService` for `loc.booking.<key>`; the application provides these texts in its languages. `bookingTextKeys` lists every key.
+Its texts are the labels of `BookingIntl`, in English. The application provides `BOOKING_INTL` with its translations as a signal, so the page follows a change of the language:
+
+```ts
+{ provide: BOOKING_INTL, useFactory: () => computed(() => new BookingIntl(locale()).translate((label) => translate(label))) }
+```
 
 The application provides a Mosaik theme, loads the fonts of `@flamox365/design-model` and registers these icons: `arrowLeft`, `buildingRetail`, `calendar`, `calendarToday`, `chat`, `chevronLeft`, `chevronRight`, `edit`, `emptyState`, `errorState`, `info`, `mail`, `map`, `person`, `quote`, `star`, `successState` and the symbols of its awards. Addresses of pictures arrive complete.
 

@@ -6,7 +6,7 @@ import type { IBlockProps } from '../context/blockProps.js';
 type Props = IBlockProps<'comparisonTable'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { properties } = block;
 ---
 
@@ -28,7 +28,7 @@ const { properties } = block;
             <table>
                 <thead>
                     <tr>
-                        <th scope="col">{t('Leistungen')}</th>
+                        <th scope="col">{intl.comparisonTable.services}</th>
                         <th scope="col">{properties.firstColumn}</th>
                         <th scope="col">{properties.secondColumn}</th>
                     </tr>
@@ -39,13 +39,13 @@ const { properties } = block;
                             <th scope="row">{row.name}</th>
                             {[row.first, row.second].map((value) => (
                                 <td>
-                                    {value === 'Ja' ? (
+                                    {value === intl.comparisonTable.yes ? (
                                         <span class="value-yes">
                                             <mosaik-icon class="icon" icon="checkmark" aria-hidden="true" />
-                                            {t('Ja')}
+                                            {intl.comparisonTable.yes}
                                         </span>
-                                    ) : value === 'Nein' ? (
-                                        <span class="value-no">{t('Nein')}</span>
+                                    ) : value === intl.comparisonTable.no ? (
+                                        <span class="value-no">{intl.comparisonTable.no}</span>
                                     ) : (
                                         value
                                     )}

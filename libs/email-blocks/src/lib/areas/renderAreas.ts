@@ -1,20 +1,19 @@
 // #region Imports
 
-import { type IMailAreas, toMailImageCid } from '@flamox365/email-model';
+import { formatLabel } from '@flamox365/design-model';
+import { type EmailIntl, type IMailAreas, toMailImageCid } from '@flamox365/email-model';
 import { columns, escapeHtml, row, shrinkTable, stack, table } from '../html/emailHtml.js';
 import { font, headingFont } from '../html/emailText.js';
 import { verticalPadding } from '../html/verticalPadding.js';
 import type { IEmailAreaStyle } from '../models/IEmailAreaStyle.js';
 import type { IEmailRenderContext } from '../models/IEmailRenderContext.js';
-import type { IEmailAreaLabels } from './IEmailAreaLabels.js';
 
 // #endregion
 
 /** What every area needs besides its content. */
 interface IEmailAreaInput {
     readonly areas: IMailAreas;
-    readonly labels: IEmailAreaLabels;
-    readonly locale: string;
+    readonly intl: EmailIntl;
     readonly context: IEmailRenderContext;
 }
 
@@ -83,20 +82,20 @@ function award(context: IEmailRenderContext, title: string, logoId: string | nul
     );
 }
 
-const renderContact: AreaRenderer = ({ areas: { contact }, labels, context }) => {
+const renderContact: AreaRenderer = ({ areas: { contact }, intl, context }) => {
     if (contact === null) return '';
     const reach = [
         contact.phone === null ? '' : link(context, `tel:${contact.phone.replace(/[^\d+]/gu, '')}`, contact.phone),
-        contact.email === null ? '' : link(context, `mailto:${contact.email}`, labels.writeEmail),
+        contact.email === null ? '' : link(context, `mailto:${contact.email}`, intl.contact.write),
     ]
         .filter(Boolean)
         .join(' &nbsp; ');
     const lines = [strong(context, contact.name), escapeHtml(contact.role ?? ''), reach].filter(Boolean).join('<br>');
-    if (!contact.hasPortrait) return box(context, labels.contact, text(context, lines));
+    if (!contact.hasPortrait) return box(context, intl.contact.title, text(context, lines));
     const portrait = `<img src="cid:${toMailImageCid({ kind: 'PORTRAIT', userId: contact.userId })}" alt="${escapeHtml(contact.name)}" width="${PORTRAIT_SIZE}" height="${PORTRAIT_SIZE}" style="display:block;width:${PORTRAIT_SIZE}px;height:${PORTRAIT_SIZE}px;border-radius:50%">`;
     return box(
         context,
-        labels.contact,
+        intl.contact.title,
         shrinkTable(
             `<tr><td width="${PORTRAIT_SIZE + 22}" valign="middle" style="width:${PORTRAIT_SIZE + 22}px">${portrait}</td><td valign="middle">${text(context, lines, 'left')}</td></tr>`,
             context.area.align,
@@ -104,12 +103,12 @@ const renderContact: AreaRenderer = ({ areas: { contact }, labels, context }) =>
     );
 };
 
-const renderSteps: AreaRenderer = ({ areas: { steps }, labels, context }) => {
+const renderSteps: AreaRenderer = ({ areas: { steps }, intl, context }) => {
     if (steps.length === 0) return '';
     const cell = context.paint.attributes({ text: 'text' }, `padding:0 0 8px;${areaFont(context)};text-align:left`);
     return box(
         context,
-        labels.steps,
+        intl.steps.title,
         table(
             steps
                 .map((step, index) => `<tr><td width="30" valign="top"${cell}>${index + 1}.</td><td valign="top"${cell}>${escapeHtml(step)}</td></tr>`)
@@ -119,50 +118,50 @@ const renderSteps: AreaRenderer = ({ areas: { steps }, labels, context }) => {
 };
 
 /** Rating and comment share one area, because both come from the customer survey. */
-const renderVoices: AreaRenderer = ({ areas: { rating, quote }, labels, locale, context }) => {
+const renderVoices: AreaRenderer = ({ areas: { rating, quote }, intl, context }) => {
     if (rating === null && quote === null) return '';
     const format = (value: number, digits: number): string =>
-        new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+        new Intl.NumberFormat(intl.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
     const parts: string[] = [];
     if (rating !== null) {
         const filled = Math.round(rating.average);
         const stars = `<span aria-hidden="true" style="color:${STAR_COLOR};font-size:22px;letter-spacing:2px">${'★'.repeat(filled)}${'☆'.repeat(5 - filled)}</span>`;
-        const average = strong(context, labels.rating.replace('{0}', format(rating.average, 1)));
-        parts.push(text(context, `${stars} &nbsp;${average} ${escapeHtml(labels.ratingCount.replace('{1}', format(rating.answerCount, 0)))}`));
+        const average = strong(context, formatLabel(intl.reputation.rating, format(rating.average, 1)));
+        parts.push(text(context, `${stars} &nbsp;${average} ${escapeHtml(formatLabel(intl.reputation.ratingCount, format(rating.answerCount, 0)))}`));
     }
     if (quote !== null) {
         const { textSize, align, hasQuoteLine } = context.area;
         const css = `margin:0;${headingFont(context, textSize + 3, textSize + 14)};text-align:${align}`;
-        const words = `<p${context.paint.attributes({ text: 'title' }, css)}>${escapeHtml(labels.quote.replace('{0}', () => quote))}</p>`;
-        const comment = words + text(context, escapeHtml(labels.quoteSource));
+        const words = `<p${context.paint.attributes({ text: 'title' }, css)}>${escapeHtml(formatLabel(intl.reputation.quote, quote))}</p>`;
+        const comment = words + text(context, escapeHtml(intl.reputation.quoteSource));
         parts.push(hasQuoteLine ? table(row(comment, context.paint.attributes({ border: 'second' }, 'border-left:2px solid;padding-left:22px'))) : comment);
     }
-    return box(context, labels.voices, stack(parts, context.space(18)));
+    return box(context, intl.reputation.title, stack(parts, context.space(18)));
 };
 
-const renderAwards: AreaRenderer = ({ areas: { awards }, labels, context }) =>
+const renderAwards: AreaRenderer = ({ areas: { awards }, intl, context }) =>
     awards.length === 0
         ? ''
         : box(
               context,
-              labels.awards,
+              intl.awards.title,
               stack(
                   awards.map(({ title, logoId }) => award(context, title, logoId)),
                   16,
               ),
           );
 
-const renderPlace: AreaRenderer = ({ areas: { place }, labels, context }) => {
+const renderPlace: AreaRenderer = ({ areas: { place }, intl, context }) => {
     if (place === null) return '';
     const address = text(
         context,
-        [strong(context, place.name), ...place.addressLines.map(escapeHtml), link(context, place.routeUrl, labels.route)].join('<br>'),
+        [strong(context, place.name), ...place.addressLines.map(escapeHtml), link(context, place.routeUrl, intl.place.route)].join('<br>'),
     );
-    if (place.openingHours.length === 0) return box(context, labels.place, address);
-    const hours = text(context, [strong(context, labels.openingHours), ...place.openingHours.map(escapeHtml)].join('<br>'));
+    if (place.openingHours.length === 0) return box(context, intl.place.title, address);
+    const hours = text(context, [strong(context, intl.place.openingHours), ...place.openingHours.map(escapeHtml)].join('<br>'));
     return box(
         context,
-        labels.place,
+        intl.place.title,
         columns(
             `<tr><td class="stack" width="50%" valign="top" style="width:50%">${address}</td><td class="gap" width="24" style="width:24px;font-size:0">&nbsp;</td><td class="stack" width="50%" valign="top" style="width:50%">${hours}</td></tr>`,
         ),

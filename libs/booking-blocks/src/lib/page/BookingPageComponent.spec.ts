@@ -3,18 +3,10 @@
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
-import {
-    type BookingSampleView,
-    bookingTextKeys,
-    createBookingSample,
-    defaultBookingDesign,
-    type IBookingForm,
-    type IBookingPage,
-} from '@flamox365/booking-model';
+import { BookingIntl, type BookingSampleView, createBookingSample, defaultBookingDesign, type IBookingForm, type IBookingPage } from '@flamox365/booking-model';
 import { designs } from '@flamox365/design-model';
 import { provideTheme } from '@pixel-brewery/mosaik-elements-angular/cdk/theme';
 import { provideTranslationRegistry } from '@pixel-brewery/mosaik-elements-angular/cdk/translate';
-import { TranslateService } from '@pixel-brewery/mosaik-elements-angular/runtime';
 import { JoyTheme } from '@pixel-brewery/mosaik-themes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The published package, because only its build has compiled templates.
 const packageUrl = `${import.meta.dirname}/../../../../../dist/libs/booking-blocks/fesm2022/flamox365-booking-blocks.mjs`;
-const { BookingPageComponent }: typeof import('../../index.js') = await import(packageUrl);
+const { BOOKING_INTL, BookingPageComponent }: typeof import('../../index.js') = await import(packageUrl);
 
 const brand = { name: 'Demo', logoUrl: null, primaryColor: '#0a5c36' };
 const answers: IBookingForm = {
@@ -43,7 +35,7 @@ const answers: IBookingForm = {
     message: '',
 };
 const createPage = (design: string, change: Partial<IBookingPage> = {}): IBookingPage => ({
-    ...createBookingSample({ settings: { ...defaultBookingDesign, design }, imageUrl: null }, brand, 'en', (key) => key),
+    ...createBookingSample({ settings: { ...defaultBookingDesign, design }, imageUrl: null }, brand, 'en', new BookingIntl()),
     ...change,
 });
 
@@ -83,7 +75,7 @@ describe('BookingPageComponent', () => {
         ['booked', 'appointment-confirmation', 'booking-progress'],
     ])('draws the page %s from the sample', (view, shown, hidden) => {
         const design = { settings: defaultBookingDesign, imageUrl: null };
-        const { find } = render(createBookingSample(design, brand, 'en', (key) => key, view));
+        const { find } = render(createBookingSample(design, brand, 'en', new BookingIntl(), view));
 
         expect(find(shown)).not.toBeNull();
         expect(find(hidden)).toBeNull();
@@ -122,19 +114,17 @@ describe('BookingPageComponent', () => {
         expect(isLocked((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[part="body"]'))).toBe(false);
     });
 
-    it('asks the application for every text and follows a change of the language', () => {
-        const translate = TestBed.inject(TranslateService);
-        translate.addTranslations('en', Object.fromEntries(bookingTextKeys.map((key) => [`loc.booking.${key}`, `english ${key} {0}`])));
-        translate.addTranslations('nl', Object.fromEntries(bookingTextKeys.map((key) => [`loc.booking.${key}`, `dutch ${key} {0}`])));
-        translate.currentLanguage = 'en';
+    it('speaks English until the application gives its labels, and follows a change of the language', () => {
+        const intl = signal(new BookingIntl());
+        TestBed.overrideProvider(BOOKING_INTL, { useValue: intl });
         const { fixture, find } = render(createPage('stage'));
         const progress = () => (find('booking-progress') as unknown as { readonly text: string }).text;
 
-        expect(progress()).toBe('english steps.progress 1');
+        expect(progress()).toMatch(/^Step 1 of \d: Advice$/u);
 
-        translate.currentLanguage = 'nl';
+        intl.set(new BookingIntl('nl').assign({ 'page.progress': 'Stap {0} van {1}: {2}', 'stepName.topic': 'Advies' }));
         fixture.detectChanges();
 
-        expect(progress()).toBe('dutch steps.progress 1');
+        expect(progress()).toMatch(/^Stap 1 van \d: Advies$/u);
     });
 });

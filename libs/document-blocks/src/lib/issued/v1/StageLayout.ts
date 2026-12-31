@@ -136,7 +136,7 @@ export class StageLayout extends DocumentLayout {
             186,
             278,
         );
-        this.put(canvas, this.text(`${this.labels.coverLead} ${this.content.title}`, 104, 108, { role: 'display', spacing: -5, isFitted: true }), 94, 410, 606);
+        this.put(canvas, this.text(`${this.intl.cover.lead} ${this.content.title}`, 104, 108, { role: 'display', spacing: -5, isFitted: true }), 94, 410, 606);
         this.put(canvas, this.text(cover.project, 21, 30, { color: this.style.mute }), 94, 532, 460);
         if (this.images.picture) {
             canvas.cover(this.images.picture, boxShape(0, 660, 794, 463));

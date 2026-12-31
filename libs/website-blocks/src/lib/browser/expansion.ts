@@ -32,7 +32,8 @@ document.addEventListener('click', ({ target }) => {
         const isOpen = button.getAttribute('aria-expanded') !== 'true';
         const content = toggle(button, isOpen);
         // Without the long content the visitor would suddenly see a completely different part of the page.
-        if (!isOpen && content && content.getBoundingClientRect().top < 0) content.closest('.block-product-description, .filter-list')?.scrollIntoView();
+        if (!isOpen && content && content.getBoundingClientRect().top < 0)
+            (content.closest('.filter-list, .group') ?? content.closest('.block, .site-footer'))?.scrollIntoView();
         return;
     }
     // A link to a text leads to the whole text.

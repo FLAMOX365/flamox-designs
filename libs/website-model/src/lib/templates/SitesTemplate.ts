@@ -10,8 +10,8 @@ export class SitesTemplate extends WebsiteTemplate {
     // #region Fields
 
     public readonly id = 'sites';
-    public readonly name = 'Mehrere Standorte';
-    public readonly description = 'Standorte zuerst, jeder mit eigener Seite und Ansprechperson.';
+    public readonly name = 'Several locations';
+    public readonly description = 'Locations first, each with its own page and contact person.';
 
     // #endregion
 
@@ -20,12 +20,12 @@ export class SitesTemplate extends WebsiteTemplate {
     protected home(builder: WebsiteBuilder): readonly IBlock[] {
         return [
             builder.block('hero', {
-                title: 'Immer in deiner Nähe',
-                lead: 'Finde das nächste Studio und sieh gleich, welche Öfen dort stehen.',
+                title: 'Always close to you',
+                lead: 'Find the nearest studio and see right away which stoves are there.',
                 image: 'starter:building',
-                actionLabel: 'Standort finden',
+                actionLabel: 'Find a location',
                 actionTarget: 'sites',
-                secondActionLabel: 'Öfen ansehen',
+                secondActionLabel: 'View stoves',
                 secondActionTarget: 'products',
             }),
             builder.block('sites'),

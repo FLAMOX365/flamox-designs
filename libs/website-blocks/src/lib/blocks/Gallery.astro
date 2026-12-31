@@ -1,12 +1,17 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'gallery'>;
 
 const { block, context } = Astro.props;
+const { intl } = context;
 const images = (await Promise.all(block.properties.images.map((id) => context.image(id)))).filter((image) => image !== undefined);
+const { isLong, names } = shortList(images.length, 10);
+const id = `bilder-${block.id}`;
 ---
 
 <section class:list={['block block-gallery', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -23,7 +28,7 @@ const images = (await Promise.all(block.properties.images.map((id) => context.im
                 </div>
             </header>
         )}
-        <div class={`gallery count-${images.length}`}>
+        <div {id} class:list={['gallery', `count-${images.length}`, names]}>
             {images.map((image) => (
                 <figure>
                     <div class="picture">
@@ -33,5 +38,24 @@ const images = (await Promise.all(block.properties.images.map((id) => context.im
                 </figure>
             ))}
         </div>
+        {isLong && (
+            <div class="more">
+                <MosaikButton
+                    data-expands={id}
+                    data-more={intl.expansion.showMore}
+                    data-less={intl.expansion.showLess}
+                    class="button is-outlined"
+                    variant="primary"
+                    appearance="outline"
+                    type="button"
+                    aria-expanded={false}
+                >
+                    <span slot="label">{intl.expansion.showMore}</span>
+                </MosaikButton>
+            </div>
+        )}
     </div>
 </section>
+<script>
+    import '../browser/expansion.js';
+</script>

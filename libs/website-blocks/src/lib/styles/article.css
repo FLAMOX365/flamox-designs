@@ -266,7 +266,7 @@
     padding: 36px;
 }
 .call-to-action h2 {
-    font-size: 34px;
+    font-size: calc(34px * var(--title-fit, 1));
 }
 .posts {
     grid-template-columns: repeat(4, 1fr);
@@ -324,7 +324,7 @@
     grid-column: 1/-1;
 }
 .listing-intro h1 {
-    font-size: 36px;
+    font-size: calc(36px * var(--title-fit, 1));
 }
 .listing-intro .lead {
     font-size: 16px;
@@ -376,7 +376,7 @@
     gap: 20px;
 }
 .product-summary h1 {
-    font-size: 36px;
+    font-size: calc(36px * var(--title-fit, 1));
 }
 .product-room {
     aspect-ratio: 21/9;
@@ -585,5 +585,11 @@ body:has(.page-products) .site-header .header-search {
 @media (min-width: 1081px) {
     .look-image.services:is(.count-4, .count-7, .count-8) {
         grid-template-columns: repeat(4, 1fr);
+    }
+}
+@media (min-width: 801px) and (max-width: 1080px) {
+    .categories[class],
+    .listing-results .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

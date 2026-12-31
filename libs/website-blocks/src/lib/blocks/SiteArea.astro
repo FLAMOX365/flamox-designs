@@ -1,15 +1,20 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikMap } from '@pixel-brewery/mosaik-elements-astro/components/map';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'siteArea'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { site } = context;
 const { latitude, longitude } = site;
 const hasMap = block.properties.map && latitude !== undefined && longitude !== undefined;
+const { isLong, names } = shortList(site.area.length, 24);
+const id = `orte-${block.id}`;
 ---
 
 {(site.area.length > 0 || hasMap) && (
@@ -22,16 +27,32 @@ const hasMap = block.properties.map && latitude !== undefined && longitude !== u
                     </header>
                 )}
                 {site.area.length > 0 && (
-                    <ul class="chips">
+                    <ul {id} class:list={['chips', names]}>
                         {site.area.map((place) => (
                             <li class="chip">{place}</li>
                         ))}
                     </ul>
                 )}
+                {isLong && (
+                    <div class="more">
+                        <MosaikButton
+                            data-expands={id}
+                            data-more={intl.expansion.showMore}
+                            data-less={intl.expansion.showLess}
+                            class="button is-outlined"
+                            variant="primary"
+                            appearance="outline"
+                            type="button"
+                            aria-expanded={false}
+                        >
+                            <span slot="label">{intl.expansion.showMore}</span>
+                        </MosaikButton>
+                    </div>
+                )}
                 {hasMap && (
                     <div class="map">
                         <MosaikMap
-                            label={t('Karte mit {0}', site.name)}
+                            label={formatLabel(intl.map.withPlaces, site.name)}
                             {latitude}
                             {longitude}
                             zoom={10}
@@ -44,5 +65,6 @@ const hasMap = block.properties.map && latitude !== undefined && longitude !== u
     </section>
 )}
 <script>
+    import '../browser/expansion.js';
     import '../browser/maps.js';
 </script>

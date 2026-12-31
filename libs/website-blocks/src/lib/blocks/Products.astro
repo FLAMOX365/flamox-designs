@@ -1,5 +1,5 @@
 ---
-import { visitParameters } from '@flamox365/website-model';
+import { formatLabel, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikCarousel, MosaikCarouselItem } from '@pixel-brewery/mosaik-elements-astro/components/carousel';
 import '@pixel-brewery/mosaik-elements-foundation/components/badge';
@@ -14,7 +14,8 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'products'>;
 
 const { block, context } = Astro.props;
-const { t, productPrice, formatNumber } = context.texts;
+const { intl } = context;
+const { productPrice, formatNumber } = context.texts;
 const { properties } = block;
 const { source } = properties;
 /* All products of a group: the list filters brands by name, not by identifier. */
@@ -54,10 +55,10 @@ const actionHref = properties.actionLabel && target;
                 </div>
                 {slides && products.length > 2 && (
                     <div class="slider-controls">
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={t('Öfen zurück')}>
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={intl.products.previous}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-left" aria-hidden="true" />
                         </MosaikButton>
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={t('Öfen weiter')}>
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={intl.products.next}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
                         </MosaikButton>
                     </div>
@@ -68,7 +69,7 @@ const actionHref = properties.actionLabel && target;
                 drag={slides ? 'follow' : undefined}
                 pageSize={context.settings.design === 'stage' ? 0 : undefined}
                 slideAlignment={slides && context.settings.design === 'focus' ? 'center' : undefined}
-                aria-label={slides ? t('Öfen') : undefined}
+                aria-label={slides ? intl.products.title : undefined}
             >
                 {products.map((product) => (
                     <Item aria-label={slides ? product.name : undefined}>
@@ -76,7 +77,7 @@ const actionHref = properties.actionLabel && target;
                             <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
                                 <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                             </a>
-                            {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
+                            {product.isNew && <mosaik-badge class="new-badge" label={intl.productCard.isNew} />}
                             {context.isEnabled('finder') && (
                                 <MosaikButton
                                     data-list="wishlist"
@@ -84,7 +85,7 @@ const actionHref = properties.actionLabel && target;
                                     data-name={product.name}
                                     class="icon-button wish-button"
                                     appearance="outline"
-                                    aria-label={t('{0} merken', product.name)}
+                                    aria-label={formatLabel(intl.wishlist.saveItem, product.name)}
                                     aria-pressed={false}
                                 >
                                     <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -114,7 +115,7 @@ const actionHref = properties.actionLabel && target;
                                 <div class="product-card-footer">
                                     {context.settings.prices && <p class="price">{productPrice(product)}</p>}
                                     {product.energyLabel && (
-                                        <span class="energy-class" title={t('Energieeffizienzklasse {0}', product.energyLabel)}>
+                                        <span class="energy-class" title={formatLabel(intl.productCard.energyClass, product.energyLabel)}>
                                             {product.energyLabel}
                                         </span>
                                     )}

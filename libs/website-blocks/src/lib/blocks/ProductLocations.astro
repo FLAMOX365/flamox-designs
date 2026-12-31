@@ -1,4 +1,5 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
@@ -8,7 +9,7 @@ import { pick } from '../context/formatting.js';
 type Props = IBlockProps<'productLocations'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { product } = context;
 const sites = pick(context.sites, product.siteIds).map((site) => ({ ...site, exhibit: product.exhibits?.find(({ siteId }) => siteId === site.id) }));
 ---
@@ -30,12 +31,12 @@ const sites = pick(context.sites, product.siteIds).map((site) => ({ ...site, exh
                                 <a href={context.href(`site:${site.id}`)}>{site.name}</a>
                             </strong>
                             <span>{site.street}</span>
-                            {site.exhibit?.version && <span>{t('Ausgestellt: {0}', site.exhibit.version)}</span>}
-                            {site.exhibit?.checkedOn && <span>{t('Zuletzt geprüft am {0}', site.exhibit.checkedOn)}</span>}
+                            {site.exhibit?.version && <span>{formatLabel(intl.productLocations.onDisplay, site.exhibit.version)}</span>}
+                            {site.exhibit?.checkedOn && <span>{formatLabel(intl.productLocations.lastChecked, site.exhibit.checkedOn)}</span>}
                         </div>
                         {context.href('booking') && (
                             <mosaik-button class="button is-text" variant="primary" appearance="plain" href={context.href('booking')}>
-                                <span slot="label">{t('Termin vereinbaren')}</span>
+                                <span slot="label">{intl.contactWays.makeAppointment}</span>
                             </mosaik-button>
                         )}
                     </li>

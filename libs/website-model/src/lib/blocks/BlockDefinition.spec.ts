@@ -15,8 +15,16 @@ describe('BlockDefinition', () => {
     it.each(types)('creates valid settings for a new block of the type %s', (type) => {
         const definition = blockDefinition(type);
         const properties = definition.createProperties();
-        expect(definition.schema.parse(properties)).toEqual(properties);
-        expect(definition.schema.parse({})).toEqual(properties);
+        expect(definition.createSchema().parse(properties)).toEqual(properties);
+        expect(definition.createSchema().parse({})).toEqual(properties);
+    });
+
+    it('starts with texts in the language of the website', () => {
+        const { process, questions } = blockDefinitions;
+        const texts = { 'How it works': 'So läuft es ab', Quote: 'Angebot', 'Do I need a chimney?': 'Brauche ich einen Schornstein?' };
+        const { title, lead, steps } = process.createProperties({}, texts);
+        expect([title, lead, steps[2]?.name]).toEqual(['So läuft es ab', 'From your first visit to your first fire.', 'Angebot']);
+        expect(questions.createSchema(texts).parse({}).questions[0]?.question).toBe('Brauche ich einen Schornstein?');
     });
 
     it('explains why a design ignores a setting', () => {
@@ -25,7 +33,7 @@ describe('BlockDefinition', () => {
         expect(field?.availability({}, website()).available).toBe(true);
         expect(field?.availability({}, website({ design: 'focus' }))).toEqual({
             available: false,
-            reason: 'Im Design „Fokus“ steht das Bild immer über dem Text.',
+            reason: 'In the “Focus” design, the image is always above the text.',
         });
     });
 
@@ -36,8 +44,20 @@ describe('BlockDefinition', () => {
         expect(unselected.picked).toEqual([]);
         expect(guide.emptyReason(unselected, website())).toBeUndefined();
         expect(guide.emptyReason(unselected, website(), { posts })).toBeUndefined();
-        expect(guide.emptyReason(unselected, website(), { posts: [] })).toBe('Dafür ist noch nichts angelegt.');
-        expect(products.emptyReason({ ...products.createProperties(), source: 'picked' }, website())).toBe('Wähle mindestens einen Eintrag aus.');
+        expect(guide.emptyReason(unselected, website(), { posts: [] })).toBe('records');
+        expect(products.emptyReason({ ...products.createProperties(), source: 'picked' }, website())).toBe('choice');
+    });
+
+    it('names the property that is missing, and never asks for a choice where there is nothing to choose from', () => {
+        const { introduction, products, video } = blockDefinitions;
+        const picked = { ...products.createProperties(), source: 'picked' };
+        expect(products.findMissing(picked, website(), { products: [{ value: 'linea', label: 'Linea' }] })).toEqual({
+            property: 'picked',
+            reason: 'choice',
+        });
+        expect(products.findMissing(picked, website(), { products: [] })).toEqual({ property: 'picked', reason: 'records' });
+        expect(video.findMissing(video.createProperties(), website())?.property).toBe('videoUrl');
+        expect(introduction.findMissing(introduction.createProperties(), website())).toBeUndefined();
     });
 
     it('turns off a setting while the setting it belongs to is off', () => {

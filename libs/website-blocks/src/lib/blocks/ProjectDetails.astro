@@ -1,4 +1,5 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/badge';
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
@@ -7,23 +8,31 @@ import { blockMarkers } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
+import { shortList } from '../context/shortList.js';
 import { readTextParts } from '../context/textParts.js';
 
 type Props = IBlockProps<'projectDetails'>;
 
 const { block, context } = Astro.props;
-const { t, productPrice, formatNumber } = context.texts;
+const { intl } = context;
+const { productPrice, formatNumber } = context.texts;
 const { project } = context;
 const [product] = block.properties.product && project.productId ? await context.content.products([project.productId]) : [];
+const images = project.images?.filter(({ src }) => src) ?? [];
+const { isLong, names } = shortList(images.length, 10);
+const id = `bilder-${block.id}`;
 ---
 
 <article class="block block-project-details" {...blockMarkers(block, context)}>
     <div class="container">
-        <div class="picture">
-            <img {...imageAttributes(project.image, { eager: true })} />
-        </div>
+        {project.image.src && (
+            <div class="picture">
+                <img {...imageAttributes(project.image, { eager: true })} />
+            </div>
+        )}
         <div class="page-title">
-            <h1>{project.name}</h1>
+            <h1 class:list={[isLongTitle(project.name) && 'is-long']}>{project.name}</h1>
             {block.properties.place && project.place && (
                 <p class="meta">
                     <mosaik-icon class="icon" icon="location" aria-hidden="true" />
@@ -53,9 +62,9 @@ const [product] = block.properties.product && project.productId ? await context.
                     ),
                 )}
         </div>
-        {project.images && project.images.length > 0 && (
-            <div class={`gallery count-${project.images.length}`}>
-                {project.images.map((image) => (
+        {images.length > 0 && (
+            <div {id} class:list={['gallery', `count-${images.length}`, names]}>
+                {images.map((image) => (
                     <figure>
                         <div class="picture">
                             <img {...imageAttributes(image)} />
@@ -64,14 +73,30 @@ const [product] = block.properties.product && project.productId ? await context.
                 ))}
             </div>
         )}
+        {isLong && (
+            <div class="more">
+                <MosaikButton
+                    data-expands={id}
+                    data-more={intl.expansion.showMore}
+                    data-less={intl.expansion.showLess}
+                    class="button is-outlined"
+                    variant="primary"
+                    appearance="outline"
+                    type="button"
+                    aria-expanded={false}
+                >
+                    <span slot="label">{intl.expansion.showMore}</span>
+                </MosaikButton>
+            </div>
+        )}
         {product && (
             <div class="installed-product">
-                <h2>{t('Eingebaut wurde')}</h2>
+                <h2>{intl.projectDetails.installed}</h2>
                 <mosaik-card class="card product-card" appearance="outline" role="article">
                     <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
                         <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                     </a>
-                    {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
+                    {product.isNew && <mosaik-badge class="new-badge" label={intl.productCard.isNew} />}
                     {context.isEnabled('finder') && (
                         <MosaikButton
                             data-list="wishlist"
@@ -79,7 +104,7 @@ const [product] = block.properties.product && project.productId ? await context.
                             data-name={product.name}
                             class="icon-button wish-button"
                             appearance="outline"
-                            aria-label={t('{0} merken', product.name)}
+                            aria-label={formatLabel(intl.wishlist.saveItem, product.name)}
                             aria-pressed={false}
                         >
                             <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -109,7 +134,7 @@ const [product] = block.properties.product && project.productId ? await context.
                         <div class="product-card-footer">
                             {context.settings.prices && <p class="price">{productPrice(product)}</p>}
                             {product.energyLabel && (
-                                <span class="energy-class" title={t('Energieeffizienzklasse {0}', product.energyLabel)}>
+                                <span class="energy-class" title={formatLabel(intl.productCard.energyClass, product.energyLabel)}>
                                     {product.energyLabel}
                                 </span>
                             )}
@@ -121,6 +146,7 @@ const [product] = block.properties.product && project.productId ? await context.
     </div>
 </article>
 <script>
+    import '../browser/expansion.js';
     import '@pixel-brewery/mosaik-elements-foundation/components/badge';
     import '../browser/VisitorLists.js';
 </script>

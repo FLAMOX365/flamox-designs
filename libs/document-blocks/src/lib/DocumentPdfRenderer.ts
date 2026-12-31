@@ -1,6 +1,6 @@
 // #region Imports
 
-import type { IDocumentContent, IDocumentLabels, SealedDocumentDesign } from '@flamox365/document-model';
+import type { IDocumentContent, DocumentIntl, SealedDocumentDesign } from '@flamox365/document-model';
 import { PDFDocument } from 'pdf-lib';
 import { createDocumentDrawing } from './designs/createDocumentDrawing.js';
 import { DocumentCanvas } from './engine/DocumentCanvas.js';
@@ -56,19 +56,19 @@ export class DocumentPdfRenderer {
      * @public
      * @param content - Everything the document says.
      * @param design - The design the document was issued with.
-     * @param labels - The finished wording around the content in the language of the document.
+     * @param intl - The labels around the content in the language of the document.
      * @param picture - The head picture the design refers to as PNG or JPEG file; `null` prints the design without it.
      * @returns The PDF file.
      * @throws A RangeError for an unknown design or drawing and an `UnprintableCharacterError` when an exact text contains a character no font knows.
      */
-    public async render(content: IDocumentContent, design: SealedDocumentDesign, labels: IDocumentLabels, picture: Uint8Array | null = null): Promise<Buffer> {
+    public async render(content: IDocumentContent, design: SealedDocumentDesign, intl: DocumentIntl, picture: Uint8Array | null = null): Promise<Buffer> {
         const drawing = design.schemaVersion === 1 ? createIssuedDrawing(design) : createDocumentDrawing(design);
         const document = await PDFDocument.create();
         const fonts = await DocumentFontSet.open(this._files, drawing.typeface, content.isExact === true, drawing.hasNarrowHyphen);
         const layout = drawing.create({
             content,
             design,
-            labels,
+            intl,
             style: drawing.style,
             images: await embedDesignImages(document, design, picture, attachmentsOf(content)),
             type: new Typesetter(fonts),

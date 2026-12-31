@@ -1,15 +1,20 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { pick } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'services'>;
 
 const { block, context } = Astro.props;
+const { intl } = context;
 const { properties } = block;
 const services = pick(await context.content.services(), properties.picked);
+const { isLong, names } = shortList(services.length, 6);
+const id = `leistungen-${block.id}`;
 ---
 
 <section class:list={['block block-services', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -27,12 +32,12 @@ const services = pick(await context.content.services(), properties.picked);
                 </div>
             </header>
         )}
-        <div class:list={['grid', 'services', `look-${properties.look}`, `count-${services.length}`]}>
+        <div {id} class:list={['grid', 'services', `look-${properties.look}`, `count-${services.length}`, names]}>
             {services.map((service) => (
                 <article class="service">
                     {properties.look === 'image' ? (
                         <div class="picture">
-                            {service.image ? (
+                            {service.image?.src ? (
                                 <img {...imageAttributes(service.image, { space: 'card' })} />
                             ) : (
                                 <span class="stand-in">
@@ -52,5 +57,24 @@ const services = pick(await context.content.services(), properties.picked);
                 </article>
             ))}
         </div>
+        {isLong && (
+            <div class="more">
+                <MosaikButton
+                    data-expands={id}
+                    data-more={intl.expansion.showMore}
+                    data-less={intl.expansion.showLess}
+                    class="button is-outlined"
+                    variant="primary"
+                    appearance="outline"
+                    type="button"
+                    aria-expanded={false}
+                >
+                    <span slot="label">{intl.expansion.showMore}</span>
+                </MosaikButton>
+            </div>
+        )}
     </div>
 </section>
+<script>
+    import '../browser/expansion.js';
+</script>

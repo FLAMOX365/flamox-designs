@@ -1,5 +1,6 @@
 // #region Imports
 
+import { formatLabel } from '@flamox365/design-model';
 import type { IDocumentFact, IDocumentPayment, IDocumentSection } from '@flamox365/document-model';
 import { boxBlock, solidBlock, stackBlock } from '../engine/blocks/arrangeBlocks.js';
 import type { IBlockLayout, IDocumentBlock } from '../engine/blocks/IDocumentBlock.js';
@@ -153,7 +154,7 @@ export class SplitLayout extends DesignLayout {
         }
         this.drawLogo(canvas, 94, 50, 210, 62);
         this.drawAddress(canvas);
-        const title = [this.labels.coverLead, content.title].map((text) => this.display(text, 64, 68, { isFitted: true }));
+        const title = [this.intl.cover.lead, content.title].map((text) => this.display(text, 64, 68, { isFitted: true }));
         this.put(canvas, stackBlock(0, title), 94, 420, 306);
         canvas.rect(94, 576, 306, 1, style.strong);
         this.put(canvas, this.text(cover.project, 20, 29, { keepsWords: true }), 94, 596, 306);
@@ -245,7 +246,9 @@ export class SplitLayout extends DesignLayout {
      * @returns The block.
      */
     protected override paymentBlock(payment: IDocumentPayment): IDocumentBlock {
-        return this.codeInSide() === null ? super.paymentBlock(payment) : this.paragraph(this.labels.payment.sentence(payment));
+        return this.codeInSide() === null
+            ? super.paymentBlock(payment)
+            : this.paragraph(formatLabel(this.intl.payment.sentence, payment.iban, payment.beneficiaryName, payment.remittance));
     }
 
     /** Finds the transfer whose code stands in the column of the first page. */
@@ -277,7 +280,7 @@ export class SplitLayout extends DesignLayout {
 
     private summary(payment: IDocumentPayment | null): IDocumentBlock {
         const color = this.style.onFill;
-        const { shortHeading, shortInstruction } = this.labels.payment;
+        const { shortHeading, shortInstruction } = this.intl.payment;
         return stackBlock(22, [
             this.sideFacts(this.content.facts),
             payment === null

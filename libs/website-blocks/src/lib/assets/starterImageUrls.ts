@@ -1,6 +1,6 @@
 // #region Imports
 
-import type { IImage, StarterImageId } from '@flamox365/website-model';
+import { PicturesIntl, type IImage, type StarterImageId } from '@flamox365/website-model';
 import buildingSmallUrl from './starter/building-small.webp?url&no-inline';
 import buildingUrl from './starter/building.webp?url&no-inline';
 import countryHouseSmallUrl from './starter/country-house-small.webp?url&no-inline';
@@ -28,27 +28,35 @@ import woodUrl from './starter/wood.webp?url&no-inline';
 
 // #endregion
 
-/** Small screens load the half-size file. */
-const picture = (src: string, small: string, alt: string): IImage => ({ src, srcset: `${small} 768w, ${src} 1536w`, alt, width: 1536, height: 1024 });
-
-const images: Readonly<Record<StarterImageId, IImage>> = {
-    'starter:building': picture(buildingUrl, buildingSmallUrl, 'Ofengeschäft am Abend mit erleuchteten Schaufenstern'),
-    'starter:country-house': picture(countryHouseUrl, countryHouseSmallUrl, 'Gemauerter Kamin im Landhaus'),
-    'starter:dark-stone': picture(darkStoneUrl, darkStoneSmallUrl, 'Breiter Kamin in einer Wand aus dunklem Stein'),
-    'starter:day': picture(dayUrl, daySmallUrl, 'Specksteinofen in einem hellen Wohnraum'),
-    'starter:evening': picture(eveningUrl, eveningSmallUrl, 'Abend am Kaminofen'),
-    'starter:exhibition': picture(exhibitionUrl, exhibitionSmallUrl, 'Ausstellung mit mehreren Öfen'),
-    'starter:flame': picture(flameUrl, flameSmallUrl, 'Feuer aus der Nähe'),
-    'starter:loft': picture(loftUrl, loftSmallUrl, 'Loft mit Panoramafeuer'),
-    'starter:new-building': picture(newBuildingUrl, newBuildingSmallUrl, 'Weißer Pelletofen im Neubau'),
-    'starter:plan': picture(planUrl, planSmallUrl, 'Grundriss mit eingezeichnetem Ofen'),
-    'starter:reading': picture(readingUrl, readingSmallUrl, 'Leseabend am Kaminofen'),
-    'starter:wood': picture(woodUrl, woodSmallUrl, 'Gestapeltes Holz'),
+/** The file, its half-size version for small screens and the label that describes the image. */
+const files: Readonly<Record<StarterImageId, readonly [src: string, small: string, label: Exclude<keyof PicturesIntl, 'locale' | 'changes'>]>> = {
+    'starter:building': [buildingUrl, buildingSmallUrl, 'building'],
+    'starter:country-house': [countryHouseUrl, countryHouseSmallUrl, 'countryHouse'],
+    'starter:dark-stone': [darkStoneUrl, darkStoneSmallUrl, 'darkStone'],
+    'starter:day': [dayUrl, daySmallUrl, 'day'],
+    'starter:evening': [eveningUrl, eveningSmallUrl, 'evening'],
+    'starter:exhibition': [exhibitionUrl, exhibitionSmallUrl, 'exhibition'],
+    'starter:flame': [flameUrl, flameSmallUrl, 'flame'],
+    'starter:loft': [loftUrl, loftSmallUrl, 'loft'],
+    'starter:new-building': [newBuildingUrl, newBuildingSmallUrl, 'newBuilding'],
+    'starter:plan': [planUrl, planSmallUrl, 'plan'],
+    'starter:reading': [readingUrl, readingSmallUrl, 'reading'],
+    'starter:wood': [woodUrl, woodSmallUrl, 'wood'],
 };
+
+/** Finds the images of a new website, described in the language of the labels. */
+export function starterPictures(intl: PicturesIntl): Readonly<Partial<Record<string, IImage>>> {
+    return Object.fromEntries(
+        Object.entries(files).map(([id, [src, small, label]]) => [
+            id,
+            { src, srcset: `${small} 768w, ${src} 1536w`, alt: intl[label], width: 1536, height: 1024 },
+        ]),
+    );
+}
 
 /**
  * The images of a new website by their identifier, for example for the image selection of the designer.
  *
  * @public
  */
-export const starterImageUrls: Readonly<Partial<Record<string, IImage>>> = images;
+export const starterImageUrls = starterPictures(new PicturesIntl());

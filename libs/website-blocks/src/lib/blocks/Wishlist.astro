@@ -1,4 +1,5 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/badge';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
@@ -12,12 +13,10 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'wishlist'>;
 
 const { block, context } = Astro.props;
-const { t, productPrice, formatNumber } = context.texts;
+const { intl } = context;
+const { productPrice, formatNumber } = context.texts;
 const products = await context.content.products(context.visit.wishes);
-const hint =
-    context.wishIcon === 'heart'
-        ? t('Tippe bei einem Ofen auf das Herz, dann findest du ihn hier wieder.')
-        : t('Tippe bei einem Ofen auf das Lesezeichen, dann findest du ihn hier wieder.');
+const hint = context.wishIcon === 'heart' ? intl.wishlist.heartHint : intl.wishlist.bookmarkHint;
 ---
 
 <section
@@ -45,7 +44,7 @@ const hint =
                         <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
                             <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                         </a>
-                        {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
+                        {product.isNew && <mosaik-badge class="new-badge" label={intl.productCard.isNew} />}
                         {context.isEnabled('finder') && (
                             <MosaikButton
                                 data-list="wishlist"
@@ -53,7 +52,7 @@ const hint =
                                 data-name={product.name}
                                 class="icon-button wish-button"
                                 appearance="outline"
-                                aria-label={t('{0} merken', product.name)}
+                                aria-label={formatLabel(intl.wishlist.saveItem, product.name)}
                                 aria-pressed={false}
                             >
                                 <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -83,7 +82,7 @@ const hint =
                             <div class="product-card-footer">
                                 {context.settings.prices && <p class="price">{productPrice(product)}</p>}
                                 {product.energyLabel && (
-                                    <span class="energy-class" title={t('Energieeffizienzklasse {0}', product.energyLabel)}>
+                                    <span class="energy-class" title={formatLabel(intl.productCard.energyClass, product.energyLabel)}>
                                         {product.energyLabel}
                                     </span>
                                 )}
@@ -95,11 +94,11 @@ const hint =
         ) : (
             <div class="empty-state">
                 <mosaik-icon class="icon" icon={context.wishIcon} aria-hidden="true" />
-                <h3>{t('Deine Merkliste ist leer')}</h3>
+                <h3>{intl.wishlist.empty}</h3>
                 <p>{hint}</p>
                 {context.href('products') && (
                     <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href('products')}>
-                        <span slot="label">{t('Öfen ansehen')}</span>
+                        <span slot="label">{intl.wishlist.viewProducts}</span>
                     </mosaik-button>
                 )}
             </div>

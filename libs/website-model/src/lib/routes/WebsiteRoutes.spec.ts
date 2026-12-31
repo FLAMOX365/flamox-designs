@@ -38,11 +38,11 @@ describe('WebsiteRoutes', () => {
     it('never leads to a page without anything to show, but still finds it for the designer', () => {
         const empty = new WebsiteRoutes(website, { references: { projects: [], people: [], posts: [{ value: 'holz', label: 'Holz lagern' }] } });
         expect([empty.href('projects'), empty.href('team'), empty.isBlank('projects')]).toEqual([undefined, undefined, true]);
-        expect([empty.isBlank('home'), empty.isBlank('imprint'), empty.isBlank('project'), empty.href('guide')]).toEqual([false, false, false, '/ratgeber']);
+        expect([empty.isBlank('home'), empty.isBlank('imprint'), empty.isBlank('project'), empty.href('guide')]).toEqual([false, false, false, '/guide']);
         const withoutExhibits = new WebsiteRoutes(website, { references: { products: [{ value: 'a', label: 'A' }], exhibits: [], sites: [] } });
         expect(['products', 'exhibition', 'sites', 'contact'].map((id) => withoutExhibits.isBlank(id))).toEqual([false, true, true, false]);
-        expect(resolve(empty, '/projekte')?.page.id).toBe('projects');
-        expect(new WebsiteRoutes(website).href('projects')).toBe('/projekte');
+        expect(resolve(empty, '/projects')?.page.id).toBe('projects');
+        expect(new WebsiteRoutes(website).href('projects')).toBe('/projects');
     });
 
     it('never leads to a disabled page', () => {
@@ -70,7 +70,7 @@ describe('WebsiteRoutes', () => {
         expect(new WebsiteRoutes(website).href(target)).toBeUndefined();
     });
 
-    it.each(['/%E0%A4%A', '/oefen/alva/mehr', '/unbekannt'])('knows no page at %s', (address) => {
+    it.each(['/%E0%A4%A', '/stoves/alva/more', '/unknown'])('knows no page at %s', (address) => {
         expect(resolve(new WebsiteRoutes(website), address)).toBeUndefined();
     });
 });

@@ -10,8 +10,8 @@ export class CraftTemplate extends WebsiteTemplate {
     // #region Fields
 
     public readonly id = 'craft';
-    public readonly name = 'Handwerk und Montage';
-    public readonly description = 'Für Betriebe, die vor allem einbauen, sanieren und warten.';
+    public readonly name = 'Craft and installation';
+    public readonly description = 'For businesses that mainly install, renovate and maintain.';
 
     // #endregion
 
@@ -28,12 +28,12 @@ export class CraftTemplate extends WebsiteTemplate {
     protected home(builder: WebsiteBuilder): readonly IBlock[] {
         return [
             builder.block('hero', {
-                title: 'Wir bauen deinen Kamin',
-                lead: 'Planung, Schornstein, Einbau und Wartung aus einer Hand.',
+                title: 'We build your fireplace',
+                lead: 'Planning, chimney, installation and service from one source.',
                 image: 'starter:country-house',
-                actionLabel: 'Angebot anfragen',
+                actionLabel: 'Request a quote',
                 actionTarget: 'contact',
-                secondActionLabel: 'Projekte ansehen',
+                secondActionLabel: 'View projects',
                 secondActionTarget: 'projects',
             }),
             builder.block('services', { look: 'image' }),

@@ -10,8 +10,8 @@ export class StudioTemplate extends WebsiteTemplate {
     // #region Fields
 
     public readonly id = 'studio';
-    public readonly name = 'Kaminstudio';
-    public readonly description = 'Der komplette Auftritt: Öfen, Ausstellung, Projekte und Ratgeber.';
+    public readonly name = 'Fireplace studio';
+    public readonly description = 'The complete website: stoves, showroom, projects and guide.';
 
     // #endregion
 

@@ -1,4 +1,4 @@
-@let t = text();
+@let labels = intl();
 <div part="root">
     <mosaik-success-state
         part="seal"
@@ -16,7 +16,7 @@
                 <div part="tile">
                     <div part="tile-icon"><mosaik-icon [icon]="'calendar'" [variant]="'primary'" /></div>
                     <div part="tile-text">
-                        <mosaik-text [mosaikTypography]="'body2'" [text]="t('confirmation.day')" [readonly]="true" />
+                        <mosaik-text [mosaikTypography]="'body2'" [text]="labels.confirmation.day" [readonly]="true" />
                         <mosaik-text [mosaikTypography]="'subtitle2'" [text]="confirmation().day" [wrap]="true" />
                     </div>
                 </div>
@@ -46,7 +46,7 @@
                         <mosaik-gauge-hub [radius]="12" />
                     </mosaik-gauge>
                     <div part="tile-text">
-                        <mosaik-text [mosaikTypography]="'body2'" [text]="t('confirmation.time')" [readonly]="true" />
+                        <mosaik-text [mosaikTypography]="'body2'" [text]="labels.confirmation.time" [readonly]="true" />
                         <mosaik-text
                             [attr.test-id]="'appointment-confirmation-period'"
                             [mosaikTypography]="'subtitle2'"

@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { context, name, label, chosen, values } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const shownValues = 6;
 /* A button for one or two more values would need as much room as the values. */
 const isLong = values.length > shownValues + 2;
@@ -38,14 +38,14 @@ const id = `filter-${name}`;
     {isLong && (
         <MosaikButton
             data-expands={id}
-            data-more={t('Mehr anzeigen')}
-            data-less={t('Weniger anzeigen')}
+            data-more={intl.expansion.showMore}
+            data-less={intl.expansion.showLess}
             class="link-button"
             appearance="plain"
             type="button"
             aria-expanded={false}
         >
-            <span slot="label">{t('Mehr anzeigen')}</span>
+            <span slot="label">{intl.expansion.showMore}</span>
         </MosaikButton>
     )}
 </div>

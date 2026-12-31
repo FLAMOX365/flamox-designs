@@ -20,7 +20,7 @@ import { sampleVideoUrl } from './products.js';
 // #endregion
 
 const format = new WebsiteFormat();
-const appearances: Readonly<Record<string, IWebsiteSettings['appearance']>> = { hell: 'light', dunkel: 'dark', system: 'system' };
+const appearances: Readonly<Record<string, IWebsiteSettings['appearance']>> = { light: 'light', dark: 'dark', system: 'system' };
 
 /** One template in one design, served below `/<template>/<design>`. */
 export class ShowcaseWebsite {
@@ -37,19 +37,19 @@ export class ShowcaseWebsite {
     private constructor(template: WebsiteTemplate, design: DesignId, parameters: Readonly<Record<string, string>>) {
         let count = 0;
         const { look } = template;
-        const appearance = appearances[parameters['modus'] ?? ''];
+        const appearance = appearances[parameters['mode'] ?? ''];
         const website = template.create({
             companyName: sampleData.company.name,
             references: sampleReferences,
-            settings: { ...look, design, ...(appearance && { appearance }), ...(parameters['preise'] && { prices: parameters['preise'] === 'an' }) },
+            settings: { ...look, design, ...(appearance && { appearance }), ...(parameters['prices'] && { prices: parameters['prices'] === 'on' }) },
             createId: () => `block-${++count}`,
         });
-        this.website = format.parse(ShowcaseWebsite.fill(website, parameters['messen']));
+        this.website = format.parse(ShowcaseWebsite.fill(website, parameters['measure']));
         this.routes = new WebsiteRoutes(this.website, {
             basePath: `/${template.id}/${design}`,
-            bookingUrl: '/termin',
-            enquiryUrl: '/anfrage',
-            postcodeUrl: '/postleitzahl',
+            bookingUrl: '/appointment',
+            enquiryUrl: '/enquiry',
+            postcodeUrl: '/postcode',
             parameters,
             references: sampleReferences,
         });
@@ -69,7 +69,7 @@ export class ShowcaseWebsite {
         const template = websiteTemplates.find((candidate) => candidate.id === templateId);
         const design = designs.find((candidate) => candidate.id === designId);
         const parameters = Object.fromEntries(
-            ['modus', 'preise', 'vorschau', 'messen'].flatMap((name) => (url.searchParams.has(name) ? [[name, url.searchParams.get(name) ?? '']] : [])),
+            ['mode', 'prices', 'preview', 'measure'].flatMap((name) => (url.searchParams.has(name) ? [[name, url.searchParams.get(name) ?? '']] : [])),
         );
         return template && design && new ShowcaseWebsite(template, design.id, parameters);
     }
@@ -88,7 +88,7 @@ export class ShowcaseWebsite {
             pages: website.pages.map((page) => ({ ...page, blocks: page.blocks.map(fillBlock) })),
             globals: {
                 ...website.globals,
-                consent: { ...consent, properties: { ...consent.properties, measure: measuring !== undefined, advertising: measuring === 'alles' } },
+                consent: { ...consent, properties: { ...consent.properties, measure: measuring !== undefined, advertising: measuring === 'all' } },
             },
         };
     }
@@ -100,7 +100,7 @@ export class ShowcaseWebsite {
      */
     public async context(url: URL): Promise<WebsiteContext | undefined> {
         const visit = this.routes.resolve(url);
-        const editing: IWebsiteEditing | undefined = this.routes.parameters['vorschau'] ? { parentOrigin: url.origin } : undefined;
+        const editing: IWebsiteEditing | undefined = this.routes.parameters['preview'] ? { parentOrigin: url.origin } : undefined;
         return visit && WebsiteContext.load({ website: this.website, content: this._content, routes: this.routes, visit, editing });
     }
 

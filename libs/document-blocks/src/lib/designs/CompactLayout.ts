@@ -174,7 +174,7 @@ export class CompactLayout extends DesignLayout {
         this.drawBand(canvas);
         this.drawAddress(canvas);
         canvas.fill(boxShape(tileLeft, tileTop, tileWidth, 330, radii), style.fill);
-        const title = [this.labels.coverLead, content.title].map((text) => this.display(text, 48, 52, { color: style.onFill, isFitted: true }));
+        const title = [this.intl.cover.lead, content.title].map((text) => this.display(text, 48, 52, { color: style.onFill, isFitted: true }));
         this.put(canvas, stackBlock(0, title), tileLeft + inset, tileTop + 24, width);
         const project = this.text(cover.project, 15, 22, { keepsWords: true, role: 'strong', color: style.onFill }).layout(width);
         project.paint(canvas, tileLeft + inset, tileTop + 306 - project.height);

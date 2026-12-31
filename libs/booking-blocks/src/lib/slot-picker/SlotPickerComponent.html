@@ -1,4 +1,4 @@
-@let t = text();
+@let labels = intl();
 @if (layout() === 'week') {
     <div part="week">
         <div part="week-head">
@@ -14,7 +14,7 @@
                 <mosaik-button
                     part="round"
                     [attr.test-id]="'appointment-slot-previous-week'"
-                    [attr.aria-label]="t('slots.previousWeek')"
+                    [attr.aria-label]="labels.slots.previousWeek"
                     [iconName]="'chevronLeft'"
                     [appearance]="'outline'"
                     [disabled]="disabled() || week() === 0"
@@ -23,7 +23,7 @@
                 <mosaik-button
                     part="round"
                     [attr.test-id]="'appointment-slot-next-week'"
-                    [attr.aria-label]="t('slots.nextWeek')"
+                    [attr.aria-label]="labels.slots.nextWeek"
                     [iconName]="'chevronRight'"
                     [appearance]="'outline'"
                     [disabled]="disabled() || week() >= weekCount() - 1"
@@ -31,7 +31,7 @@
                 />
             </div>
         </div>
-        <div part="days" role="group" [attr.aria-label]="t('slots.day')">
+        <div part="days" role="group" [attr.aria-label]="labels.slots.day">
             @for (day of weekDays(); track $index) {
                 <mosaik-button
                     part="day"
@@ -60,7 +60,7 @@
             aria-live="polite"
             [attr.test-id]="'appointment-slot-day'"
             [changeEffect]="'roll'"
-            [text]="dayLabel() ? t('slots.freeOn', dayLabel()) : ''"
+            [text]="dayLabel() ? formatLabel(labels.slots.freeOn, dayLabel()) : ''"
         />
         <div part="cells" role="group" [attr.aria-label]="dayLabel()">
             @for (cell of slotCells(); track cell.key) {
@@ -87,7 +87,7 @@
         <mosaik-calendar
             part="calendar"
             [attr.test-id]="'appointment-slot-calendar'"
-            [attr.aria-label]="t('slots.day')"
+            [attr.aria-label]="labels.slots.day"
             [value]="calendarValue()"
             [displayDate]="calendarValue()"
             [minDate]="firstDay()"
@@ -113,10 +113,10 @@
                 [wrap]="true"
             />
             <div part="slots">
-                @for (group of groups(); track group.labelKey) {
+                @for (group of groups(); track group.label) {
                     <div part="group">
-                        <mosaik-text [mosaikTypography]="'body2'" [text]="t(group.labelKey)" [readonly]="true" />
-                        <div part="times" role="group" [attr.aria-label]="t(group.labelKey)">
+                        <mosaik-text [mosaikTypography]="'body2'" [text]="group.label" [readonly]="true" />
+                        <div part="times" role="group" [attr.aria-label]="group.label">
                             @for (slot of group.slots; track slot.startsAt) {
                                 <mosaik-button
                                     [attr.test-id]="'appointment-slot-' + slot.label"

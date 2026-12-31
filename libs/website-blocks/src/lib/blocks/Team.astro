@@ -1,4 +1,5 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
@@ -6,13 +7,16 @@ import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { initials, pick } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'team'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { properties } = block;
 const people = pick(await context.content.people(), properties.picked);
+const { isLong, names } = shortList(people.length, 6);
+const id = `team-${block.id}`;
 ---
 
 {people.length > 0 && (
@@ -31,11 +35,11 @@ const people = pick(await context.content.people(), properties.picked);
                     </div>
                 </header>
             )}
-            <div class={`grid people count-${people.length}`}>
+            <div {id} class:list={['grid people', `count-${people.length}`, names]}>
                 {people.map((person) => (
                     <mosaik-card class="card person-card" appearance="outline" role="article">
                         <div class="picture">
-                            {person.image ? (
+                            {person.image?.src ? (
                                 <img {...imageAttributes(person.image, { space: 'card' })} />
                             ) : (
                                 <span class="stand-in" aria-hidden="true">
@@ -50,13 +54,32 @@ const people = pick(await context.content.people(), properties.picked);
                             {properties.booking && (person.bookingUrl ?? context.href('booking')) && (
                                 <mosaik-button class="button is-text" variant="primary" appearance="plain" href={person.bookingUrl ?? context.href('booking')}>
                                     <mosaik-icon class="icon" slot="icon" icon="calendarDay" aria-hidden="true" />
-                                    <span slot="label">{t('Termin vereinbaren')}</span>
+                                    <span slot="label">{intl.contactWays.makeAppointment}</span>
                                 </mosaik-button>
                             )}
                         </div>
                     </mosaik-card>
                 ))}
             </div>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
         </div>
     </section>
 )}
+<script>
+    import '../browser/expansion.js';
+</script>

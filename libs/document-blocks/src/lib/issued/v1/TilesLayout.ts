@@ -184,7 +184,7 @@ export class TilesLayout extends DocumentLayout {
         this.drawAddress(canvas);
         canvas.fill(boxShape(452, 154, 266, 330, radii), style.fill);
         const title = { role: 'display', spacing: -2, color: style.onFill, isFitted: true } as const;
-        this.put(canvas, stackBlock(0, [this.text(this.labels.coverLead, 50, 52, title), this.text(content.title, 50, 52, title)]), 470, 178, 230);
+        this.put(canvas, stackBlock(0, [this.text(this.intl.cover.lead, 50, 52, title), this.text(content.title, 50, 52, title)]), 470, 178, 230);
         const project = this.text(cover.project, 15, 22, {
             keepsWords: true,
             role: 'strong',

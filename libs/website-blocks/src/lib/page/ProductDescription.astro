@@ -9,8 +9,8 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { t, language } = context.texts;
-const { parts, isLong } = new ProductText(context.product.description, language);
+const { intl } = context;
+const { parts, isLong } = new ProductText(context.product.description, intl.locale);
 ---
 
 {parts.length > 0 && (
@@ -18,7 +18,7 @@ const { parts, isLong } = new ProductText(context.product.description, language)
         <div class="container">
             <header class="section-head">
                 <div>
-                    <h2>{t('Beschreibung')}</h2>
+                    <h2>{intl.productDescription.title}</h2>
                 </div>
             </header>
             <div class="product-text">
@@ -47,15 +47,15 @@ const { parts, isLong } = new ProductText(context.product.description, language)
                 {isLong && (
                     <MosaikButton
                         data-expands="artikeltext"
-                        data-more={t('Mehr anzeigen')}
-                        data-less={t('Weniger anzeigen')}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
                         class="button is-outlined"
                         variant="primary"
                         appearance="outline"
                         type="button"
                         aria-expanded={false}
                     >
-                        <span slot="label">{t('Mehr anzeigen')}</span>
+                        <span slot="label">{intl.expansion.showMore}</span>
                     </MosaikButton>
                 )}
             </div>

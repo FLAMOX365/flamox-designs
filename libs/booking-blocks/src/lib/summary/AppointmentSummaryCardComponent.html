@@ -1,6 +1,6 @@
-@let t = text();
+@let labels = intl();
 @let current = appointment();
-<mosaik-card role="complementary" [attr.aria-label]="t('appointment.summary')">
+<mosaik-card role="complementary" [attr.aria-label]="labels.appointment.summary">
     <mosaik-card-content part="content">
         <div part="head">
             <div part="photo"><flamox-advisor-photo [name]="current.advisor.name" [avatarUrl]="current.advisor.avatarUrl" /></div>
@@ -12,7 +12,7 @@
                     [text]="current.advisor.name"
                     [wrap]="true"
                 />
-                <mosaik-text part="role" [mosaikTypography]="'body2'" [text]="current.advisor.role ?? t('advisor.role')" [readonly]="true" [wrap]="true" />
+                <mosaik-text part="role" [mosaikTypography]="'body2'" [text]="current.advisor.role ?? labels.advisor.role" [readonly]="true" [wrap]="true" />
             </div>
         </div>
         <div part="notice">
@@ -31,7 +31,7 @@
             </div>
             <div part="line">
                 <mosaik-icon [icon]="'map'" [variant]="'primary'" />
-                <mosaik-text [mosaikTypography]="'body1'" [text]="current.address ?? t('place.customer')" [wrap]="true" />
+                <mosaik-text [mosaikTypography]="'body1'" [text]="current.address ?? labels.appointment.atCustomer" [wrap]="true" />
             </div>
         </div>
     </mosaik-card-content>

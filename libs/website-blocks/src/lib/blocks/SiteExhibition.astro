@@ -1,4 +1,5 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
@@ -8,7 +9,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'siteExhibition'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { site } = context;
 const all = await context.content.exhibitedProducts([site.id]);
 const products = all.slice(0, Number(block.properties.count));
@@ -40,14 +41,14 @@ const moreHref = all.length > products.length && context.href('exhibition');
                                 </h3>
                                 <p class="meta">{productKind(product)}</p>
                             </div>
-                            {versionOf(product) && <p class="meta">{t('Ausgestellt: {0}', versionOf(product) ?? '')}</p>}
+                            {versionOf(product) && <p class="meta">{formatLabel(intl.productLocations.onDisplay, versionOf(product) ?? '')}</p>}
                         </div>
                     </mosaik-card>
                 ))}
             </div>
             {moreHref && (
                 <p class="more">
-                    <a href={moreHref}>{t('Alle {0} Öfen in der Ausstellung', all.length)}</a>
+                    <a href={moreHref}>{formatLabel(intl.siteExhibition.showAll, all.length)}</a>
                 </p>
             )}
         </div>

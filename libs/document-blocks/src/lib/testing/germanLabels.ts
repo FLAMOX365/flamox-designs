@@ -1,55 +1,47 @@
 // #region Imports
 
-import type { IDocumentLabels } from '@flamox365/document-model';
+import { DocumentIntl } from '@flamox365/document-model';
 
 // #endregion
 
 /**
- * The wording of the issued documents in the fixture. The package itself brings no texts, so the application passes its own.
+ * The German labels of the documents in the fixture. The sealed files of issued documents contain them.
  *
  * @public
  */
-export const germanLabels: IDocumentLabels = {
-    locale: 'de-DE',
-    position: 'Pos.',
-    service: 'Leistung',
-    quantity: 'Menge',
-    unitPrice: 'Einzelpreis',
-    amount: 'Gesamt',
-    placeAndDate: 'Ort, Datum',
-    coverLead: 'Ihr',
-    areas: {
-        CONTACT: 'Ihr Ansprechpartner',
-        STEPS: 'So geht’s weiter',
-        REPUTATION: 'Das sagen unsere Kunden',
-        PLACE: 'So finden Sie uns',
-        AWARDS: 'Ausgezeichnet',
-    },
-    payment: {
-        heading: 'Bequem per QR-Code bezahlen',
-        instruction: 'Scannen Sie den Code mit Ihrer Banking-App. Betrag und Verwendungszweck sind schon ausgefüllt.',
-        reference: 'Verwendungszweck',
-        shortHeading: 'Per QR-Code bezahlen',
-        shortInstruction: 'Einfach mit der Banking-App scannen.',
-        codeInstruction: 'Code mit der Banking-App scannen.',
-        shortReference: 'Zweck',
-        sentence: ({ iban, beneficiaryName, remittance }) =>
-            `Bitte überweisen Sie den Betrag auf das Konto ${iban} (${beneficiaryName}) und geben Sie als Verwendungszweck ${remittance} an.`,
-    },
-    issued: {
-        number: 'Nummer',
-        contact: 'Ansprechpartner',
-        payment: 'Zahlung',
-        agreement: 'Was wir vereinbaren',
-        greeting: 'Guten Tag',
-        author: (name) => `Zusammengestellt von ${name}`,
-        introduction: (title, project) => `auf den nächsten Seiten finden Sie Ihr persönliches ${title}: ${project}.`,
-    },
-    page: (number, count) => `Seite ${number} von ${count}`,
-    carriedFrom: (page) => `Übertrag von Seite ${page}`,
-    carriedTo: (page) => `Übertrag auf Seite ${page}`,
-    documentNumber: (number) => `Nr. ${number}`,
-    quote: (words) => `„${words}“`,
-    ratingAverage: (average) => `${average} von 5`,
-    ratingCount: (count) => `aus ${count} Bewertungen`,
-};
+export const germanLabels = new DocumentIntl('de-DE').assign({
+    'page.number': 'Seite {0} von {1}',
+    'page.documentNumber': 'Nr. {0}',
+    'cover.lead': 'Ihr',
+    'positions.position': 'Pos.',
+    'positions.service': 'Leistung',
+    'positions.quantity': 'Menge',
+    'positions.unitPrice': 'Einzelpreis',
+    'positions.amount': 'Gesamt',
+    'positions.carriedFrom': 'Übertrag von Seite {0}',
+    'positions.carriedTo': 'Übertrag auf Seite {0}',
+    'signature.placeAndDate': 'Ort, Datum',
+    'contact.title': 'Ihr Ansprechpartner',
+    'steps.title': 'So geht’s weiter',
+    'reputation.title': 'Das sagen unsere Kunden',
+    'reputation.quote': '„{0}“',
+    'reputation.rating': '{0} von 5',
+    'reputation.ratingCount': 'aus {0} Bewertungen',
+    'place.title': 'So finden Sie uns',
+    'awards.title': 'Ausgezeichnet',
+    'payment.heading': 'Bequem per QR-Code bezahlen',
+    'payment.instruction': 'Scannen Sie den Code mit Ihrer Banking-App. Betrag und Verwendungszweck sind schon ausgefüllt.',
+    'payment.reference': 'Verwendungszweck',
+    'payment.shortHeading': 'Per QR-Code bezahlen',
+    'payment.shortInstruction': 'Einfach mit der Banking-App scannen.',
+    'payment.codeInstruction': 'Code mit der Banking-App scannen.',
+    'payment.shortReference': 'Zweck',
+    'payment.sentence': 'Bitte überweisen Sie den Betrag auf das Konto {0} ({1}) und geben Sie als Verwendungszweck {2} an.',
+    'issued.number': 'Nummer',
+    'issued.contact': 'Ansprechpartner',
+    'issued.payment': 'Zahlung',
+    'issued.agreement': 'Was wir vereinbaren',
+    'issued.greeting': 'Guten Tag',
+    'issued.author': 'Zusammengestellt von {0}',
+    'issued.introduction': 'auf den nächsten Seiten finden Sie Ihr persönliches {0}: {1}.',
+});

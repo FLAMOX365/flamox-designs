@@ -4,6 +4,7 @@ import { blockDefinition, type BlockProperties, type BlockType } from '../blocks
 import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
 import type { IBlock, IPage } from '../website/IWebsite.js';
 import { pageDefinitions, type IPageDefinition } from '../website/pageDefinitions.js';
+import type { StarterTexts } from './StarterTexts.js';
 
 // #endregion
 
@@ -15,6 +16,8 @@ import { pageDefinitions, type IPageDefinition } from '../website/pageDefinition
 export interface IFreePageOptions {
     readonly id: string;
     readonly name: string;
+    /** The address below the website. */
+    readonly slug: string;
     readonly description: string;
     readonly inMenu?: boolean;
     readonly blocks: readonly IBlock[];
@@ -31,15 +34,22 @@ export class WebsiteBuilder {
     private readonly _companyName: string;
     private readonly _references: IWebsiteReferences;
     private readonly _createId: () => string;
+    private readonly _texts: StarterTexts;
 
     // #endregion
 
     // #region Ctor
 
-    constructor(companyName: string, references: IWebsiteReferences = {}, createId: () => string = () => globalThis.crypto.randomUUID()) {
+    constructor(
+        companyName: string,
+        references: IWebsiteReferences = {},
+        createId: () => string = () => globalThis.crypto.randomUUID(),
+        texts: StarterTexts = {},
+    ) {
         this._companyName = companyName;
         this._references = references;
         this._createId = createId;
+        this._texts = texts;
     }
 
     // #endregion
@@ -48,13 +58,14 @@ export class WebsiteBuilder {
 
     /** Creates a block. Properties that are not given keep their initial value. */
     public block<TType extends BlockType>(type: TType, properties: Partial<BlockProperties<TType>> = {}, enabled = true): IBlock<TType> {
-        const initial = blockDefinition(type).createProperties(this._references);
-        return { id: this._createId(), type, enabled, properties: { ...initial, ...properties } as BlockProperties<TType> };
+        const definition = blockDefinition(type);
+        const initial = { ...definition.createProperties(this._references), ...properties };
+        return { id: this._createId(), type, enabled, properties: definition.translate(initial, this._texts) as BlockProperties<TType> };
     }
 
     /** Creates an additional page that accepts any free block. */
     public freePage(options: IFreePageOptions): IPage {
-        return this.page({ ...options, kind: 'free', icon: 'document', slug: options.id, inMenu: options.inMenu ?? false }, options.blocks);
+        return this.page({ ...options, kind: 'free', icon: 'document', inMenu: options.inMenu ?? false }, options.blocks);
     }
 
     /** Creates every standard page. Pages with a fixed structure receive their sections. */
@@ -72,24 +83,25 @@ export class WebsiteBuilder {
 
     private sections(definition: IPageDefinition): IBlock[] {
         const adjustments: Readonly<Record<string, Readonly<Partial<Record<BlockType, object>>>>> = {
-            sites: { sites: { title: 'Alle Standorte', lead: '' } },
-            site: { enquiry: { title: 'Frag diesen Standort' } },
-            projects: { projects: { title: 'Kundenprojekte', actionLabel: '' } },
-            contact: { sites: { title: 'Unsere Standorte', lead: '', hours: false } },
+            sites: { sites: { title: 'All locations', lead: '' } },
+            site: { enquiry: { title: 'Ask this location' } },
+            projects: { projects: { title: 'Customer projects', actionLabel: '' } },
+            contact: { sites: { title: 'Our locations', lead: '', hours: false } },
         };
         return (definition.blocks ?? []).map((type) => this.block(type, adjustments[definition.id]?.[type]));
     }
 
     private page(definition: Omit<IPageDefinition, 'blocks'>, blocks: readonly IBlock[]): IPage {
+        const name = this._texts[definition.name] ?? definition.name;
         return {
             id: definition.id,
             kind: definition.kind,
-            name: definition.name,
-            slug: definition.slug,
+            name,
+            slug: this._texts[`/${definition.slug}`]?.slice(1) ?? definition.slug,
             enabled: true,
             inMenu: definition.inMenu,
-            title: `${definition.name} | ${this._companyName}`.slice(0, 70),
-            description: definition.description,
+            title: `${name} | ${this._companyName}`.slice(0, 70),
+            description: this._texts[definition.description] ?? definition.description,
             blocks,
         };
     }

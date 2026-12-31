@@ -1,10 +1,11 @@
 // #region Imports
 
+import { formatLabel } from '@flamox365/design-model';
 import {
     type DocumentPart,
     type IDocumentContent,
     type IDocumentFact,
-    type IDocumentLabels,
+    type DocumentIntl,
     type IDocumentPayment,
     type IDocumentPosition,
     type IDocumentSection,
@@ -128,7 +129,7 @@ export interface IDocumentLayoutContext {
      * @public
      * @readonly
      */
-    readonly labels: IDocumentLabels;
+    readonly intl: DocumentIntl;
 
     /**
      * The colors and measures.
@@ -296,7 +297,7 @@ export abstract class DocumentLayout {
      * @protected
      * @readonly
      */
-    protected readonly labels: IDocumentLabels;
+    protected readonly intl: DocumentIntl;
 
     /**
      * The colors and measures.
@@ -335,7 +336,7 @@ export abstract class DocumentLayout {
     public constructor(context: IDocumentLayoutContext) {
         this.content = context.content;
         this.design = context.design;
-        this.labels = context.labels;
+        this.intl = context.intl;
         this.style = context.style;
         this.images = context.images;
         this.type = context.type;
@@ -970,7 +971,7 @@ export abstract class DocumentLayout {
      * @returns The text.
      */
     protected pageLabel(canvas: DocumentCanvas): string {
-        return this.labels.page(canvas.pageNumber, canvas.pageCount);
+        return formatLabel(this.intl.page.number, canvas.pageNumber, canvas.pageCount);
     }
 
     // ---- facts
@@ -1036,9 +1037,9 @@ export abstract class DocumentLayout {
     protected positionsBlock({
         rows,
         currency,
-        priceLabels = { unit: this.labels.unitPrice, total: this.labels.amount },
+        priceLabels = { unit: this.intl.positions.unitPrice, total: this.intl.positions.amount },
     }: Extract<DocumentPart, { type: 'POSITIONS' }>): IDocumentBlock {
-        const { labels, style } = this;
+        const { intl, style } = this;
         const cell = (text: string, align: 'left' | 'right', look: ITextLook = {}): IDocumentBlock =>
             this.text(text, style.fontSize, style.leading - 1, { align, ...look });
         const widest = (texts: ReadonlyArray<string>, minimum: number, role: DocumentFontRole = 'regular'): number =>
@@ -1046,22 +1047,22 @@ export abstract class DocumentLayout {
         const head = (text: string): number => this.type.width(text, this.tableHead()) + 1;
         const columns = [
             {
-                label: labels.position,
+                label: intl.positions.position,
                 align: 'left',
                 width: widest(
                     rows.map((row) => row.label),
-                    Math.max(24, head(labels.position)),
+                    Math.max(24, head(intl.positions.position)),
                 ),
             },
-            { label: labels.service, align: 'left' },
+            { label: intl.positions.service, align: 'left' },
             {
-                label: labels.quantity,
+                label: intl.positions.quantity,
                 align: 'right',
                 width: Math.min(
                     96,
                     widest(
                         rows.map((row) => row.quantity),
-                        head(labels.quantity),
+                        head(intl.positions.quantity),
                     ),
                 ),
             },
@@ -1115,7 +1116,7 @@ export abstract class DocumentLayout {
         const isSerif = this.tableMode === 'SERIF';
         const lines =
             this.isNarrow && row.unitPrice !== '' && row.unitPrice !== row.total
-                ? [...row.description, `${this.labels.unitPrice} ${row.unitPrice}`]
+                ? [...row.description, `${this.intl.positions.unitPrice} ${row.unitPrice}`]
                 : row.description;
         const text = stackBlock(0, [
             this.text(row.title, style.fontSize + (isSerif ? 3 : 1), style.leading, { role: 'strong' }),
@@ -1193,8 +1194,8 @@ export abstract class DocumentLayout {
      * @returns The block.
      */
     protected table(columns: ReadonlyArray<ITableColumn>, rows: ReadonlyArray<ITableRow>, currency: string): IDocumentBlock {
-        const { labels, style, tableMode: mode } = this;
-        const amounts = new Intl.NumberFormat(labels.locale, { style: 'currency', currency });
+        const { intl, style, tableMode: mode } = this;
+        const amounts = new Intl.NumberFormat(intl.locale, { style: 'currency', currency });
         return tableBlock(this.type, columns, rows, {
             mode,
             head: this.tableHead(),
@@ -1215,8 +1216,8 @@ export abstract class DocumentLayout {
             carry: this.look(style.fontSize, style.leading, { role: mode === 'SERIF' ? 'italic' : 'strong' }),
             formatAmount: (cents) => amounts.format(cents / 100),
             rowSpacing: style.spacing,
-            carriedFrom: (page) => labels.carriedFrom(page),
-            carriedTo: (page) => labels.carriedTo(page),
+            carriedFrom: (page) => formatLabel(intl.positions.carriedFrom, page),
+            carriedTo: (page) => formatLabel(intl.positions.carriedTo, page),
         });
     }
 
@@ -1432,7 +1433,7 @@ export abstract class DocumentLayout {
      */
     protected paymentText(payment: IDocumentPayment, color?: string): IDocumentBlock {
         const { style } = this;
-        const labels = this.labels.payment;
+        const labels = this.intl.payment;
         const quiet = color ?? style.mute;
         return stackBlock(3, [
             this.heading(labels.heading, style.fontSize + 3, color),
@@ -1461,7 +1462,7 @@ export abstract class DocumentLayout {
      * @returns The block.
      */
     protected compactPayment(payment: IDocumentPayment, size: number, isUpright = false): IDocumentBlock {
-        const labels = this.labels.payment;
+        const labels = this.intl.payment;
         const heading = this.heading(labels.shortHeading, this.style.fontSize + 1);
         const look = { color: this.style.mute };
         if (isUpright) {
@@ -1562,7 +1563,7 @@ export abstract class DocumentLayout {
                     this.put(canvas, this.text(place, 13, 18, { isFitted: true }), x, y + (image ? 46 : 32), 200);
                 }
             }),
-            columnsBlock(28, [{ width: 200, block: field(this.labels.placeAndDate) }, { block: field(signature.label) }]),
+            columnsBlock(28, [{ width: 200, block: field(this.intl.signature.placeAndDate) }, { block: field(signature.label) }]),
         ]);
     }
 
@@ -1658,26 +1659,25 @@ export abstract class DocumentLayout {
      * @returns The areas in reading order.
      */
     protected areas(): IDocumentArea[] {
-        const { content, design, style } = this;
+        const { content, design, intl, style } = this;
         const { settings, areas } = design;
-        const headings = this.labels.areas;
         const isOffer = content.kind === 'OFFER';
         const isAddressed = content.kind !== 'TERMS' && content.kind !== 'COMMISSION_STATEMENT';
         const list: IDocumentArea[] = [];
         if (settings.showContact && content.contact && isAddressed && !this.showsContactInHead) {
-            list.push({ key: 'CONTACT', heading: headings.CONTACT, body: this.contactBody(68) });
+            list.push({ key: 'CONTACT', heading: intl.contact.title, body: this.contactBody(68) });
         }
         if (settings.showSteps && content.steps.length > 0 && isSalesDocument(content.kind)) {
-            list.push({ key: 'STEPS', heading: headings.STEPS, body: this.stepsBody() });
+            list.push({ key: 'STEPS', heading: intl.steps.title, body: this.stepsBody() });
         }
         if (isOffer && ((settings.showRating && areas.rating) || (settings.showQuote && areas.quote))) {
-            list.push({ key: 'REPUTATION', heading: headings.REPUTATION, body: this.reputationBody() });
+            list.push({ key: 'REPUTATION', heading: intl.reputation.title, body: this.reputationBody() });
         }
         if (settings.showPlace && areas.place && isPlaceDocument(content.kind)) {
             const { name, addressLines, openingHours } = areas.place;
             list.push({
                 key: 'PLACE',
-                heading: headings.PLACE,
+                heading: intl.place.title,
                 body: this.quiet([
                     { text: name, role: 'strong', color: style.emphasis },
                     { text: `\n${[addressLines.join(', '), ...openingHours].join('\n')}` },
@@ -1685,7 +1685,7 @@ export abstract class DocumentLayout {
             });
         }
         if (isOffer && settings.showAwards && this.images.awards.length > 0) {
-            list.push({ key: 'AWARDS', heading: headings.AWARDS, body: this.awardsBody() });
+            list.push({ key: 'AWARDS', heading: intl.awards.title, body: this.awardsBody() });
         }
         return list;
     }
@@ -1780,7 +1780,7 @@ export abstract class DocumentLayout {
             this.ratingLine(17),
             quote === null
                 ? null
-                : this.text(this.labels.quote(quote), style.fontSize + 3, style.leading + 4, {
+                : this.text(formatLabel(this.intl.reputation.quote, quote), style.fontSize + 3, style.leading + 4, {
                       role: quote.length > 160 ? 'regular' : 'strong',
                       isBalanced: true,
                   }),
@@ -1800,11 +1800,11 @@ export abstract class DocumentLayout {
         if (rating === null) {
             return null;
         }
-        const { labels } = this;
-        const average = new Intl.NumberFormat(labels.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating.average);
+        const { intl } = this;
+        const average = new Intl.NumberFormat(intl.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating.average);
         const runs: ITextRun[] = [
-            { text: labels.ratingAverage(average), role: 'strong', color: this.style.emphasis },
-            { text: ` ${labels.ratingCount(new Intl.NumberFormat(labels.locale).format(rating.count))}` },
+            { text: formatLabel(intl.reputation.rating, average), role: 'strong', color: this.style.emphasis },
+            { text: ` ${formatLabel(intl.reputation.ratingCount, new Intl.NumberFormat(intl.locale).format(rating.count))}` },
         ];
         const stars = size * 5 + 8;
         const line = this.quiet(runs);

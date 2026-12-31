@@ -6,7 +6,7 @@ import type { IBookingBrand } from '../page/IBookingBrand.js';
 import type { IBookingDay } from '../page/IBookingDay.js';
 import type { IBookingDesign } from '../page/IBookingDesign.js';
 import type { IBookingPage } from '../page/IBookingPage.js';
-import type { BookingText } from '../texts/BookingText.js';
+import type { BookingIntl } from '../intl/BookingIntl.js';
 import type { BookingSampleView } from './bookingSampleViews.js';
 
 // #endregion
@@ -30,15 +30,15 @@ const createDays = (now: Date): readonly IBookingDay[] =>
         }));
 
 /** The appointment the invented customer has just booked. */
-const createAppointment = (startsAt: string, advisor: IBookingAdvisor, text: BookingText): IBookedAppointment => ({
+const createAppointment = (startsAt: string, advisor: IBookingAdvisor, { sample, sampleTopic }: BookingIntl): IBookedAppointment => ({
     status: 'CONFIRMED',
-    topic: text('sample.topics.showroom'),
+    topic: sampleTopic.showroom,
     advisor,
     startsAt,
     endsAt: new Date(Date.parse(startsAt) + durationMinutes * 60_000).toISOString(),
     timeZone: 'UTC',
     email: 'name@example.com',
-    address: text('sample.place'),
+    address: sample.place,
     phone: null,
     preparation: [],
     canChange: true,
@@ -53,7 +53,7 @@ const createAppointment = (startsAt: string, advisor: IBookingAdvisor, text: Boo
  * @param design - The look to show.
  * @param brand - The organization to show.
  * @param locale - The language for days and times.
- * @param text - Writes the invented texts.
+ * @param intl - The labels with the invented texts.
  * @param view - The page to show.
  * @param now - The current time.
  * @returns The page.
@@ -62,12 +62,13 @@ export function createBookingSample(
     design: IBookingDesign,
     brand: IBookingBrand,
     locale: string,
-    text: BookingText,
+    intl: BookingIntl,
     view: BookingSampleView = 'topic',
     now = new Date(),
 ): IBookingPage {
+    const { sample, sampleTopic } = intl;
     const days = createDays(now);
-    const advisors = team.map((id) => ({ id, name: text(`sample.team.${id}`), role: text('sample.role'), avatarUrl: null }));
+    const advisors = team.map((id) => ({ id, name: sample[`person${id}`], role: sample.role, avatarUrl: null }));
     const [startsAt] = days.flatMap((day) => day.startsAt);
     const [advisor] = advisors;
     const isBooked = view === 'booked';
@@ -79,10 +80,10 @@ export function createBookingSample(
         locale,
         timeZone: 'UTC',
         person: null,
-        address: text('sample.place'),
+        address: sample.place,
         topics: topics.map((id) => ({
             id,
-            name: text(`sample.topics.${id}`),
+            name: sampleTopic[id],
             description: null,
             durationMinutes,
             atCustomer: id === 'visit',
@@ -97,13 +98,13 @@ export function createBookingSample(
         asksForProduct: false,
         isSubmitting: false,
         error: '',
-        booked: isBooked && startsAt !== undefined && advisor !== undefined ? createAppointment(startsAt, advisor, text) : null,
+        booked: isBooked && startsAt !== undefined && advisor !== undefined ? createAppointment(startsAt, advisor, intl) : null,
         trust: {
             rating: { average: 4.7, answerCount: 23 },
-            quotes: quotes.slice(0, design.settings.quoteCount).map((id) => ({ text: text(`sample.quotes.${id}`), average: 5 - (id - 1) * 0.3 })),
+            quotes: quotes.slice(0, design.settings.quoteCount).map((id) => ({ text: sample[`quote${id}`], average: 5 - (id - 1) * 0.3 })),
             awards: [
-                { kind: 'MASTER_BUSINESS', title: text('sample.awards.master'), logoUrl: null, icon: 'medal', color: null },
-                { kind: 'ASSOCIATION_MEMBER', title: text('sample.awards.association'), logoUrl: null, icon: 'handshake', color: null },
+                { kind: 'MASTER_BUSINESS', title: sample.awardMaster, logoUrl: null, icon: 'medal', color: null },
+                { kind: 'ASSOCIATION_MEMBER', title: sample.awardAssociation, logoUrl: null, icon: 'handshake', color: null },
             ],
         },
     };

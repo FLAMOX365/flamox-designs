@@ -3,6 +3,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
 import { readTextParts } from '../context/textParts.js';
 
 type Props = IBlockProps<'introduction'>;
@@ -25,7 +26,7 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
         )}
         <div class="prose">
             {properties.kicker && <p class="kicker">{properties.kicker}</p>}
-            <h2>{properties.title}</h2>
+            <h2 class:list={[isLongTitle(properties.title) && 'is-long']}>{properties.title}</h2>
             {readTextParts(properties.lead).map((part) =>
                 part.kind === 'list' ? (
                     <ul>

@@ -17,9 +17,9 @@
         "@flamox365/email-model": "workspace:^",
         "@flamox365/website-blocks": "workspace:^",
         "@flamox365/website-model": "workspace:^",
-        "@pixel-brewery/mosaik-elements-angular": "^0.1.288",
-        "@pixel-brewery/mosaik-elements-astro": "^0.1.288",
-        "@pixel-brewery/mosaik-themes": "^0.1.288",
+        "@pixel-brewery/mosaik-elements-angular": "^0.1.289",
+        "@pixel-brewery/mosaik-elements-astro": "^0.1.289",
+        "@pixel-brewery/mosaik-themes": "^0.1.289",
         "astro": "7.5.3",
         "sharp": "^0.35.4"
     }

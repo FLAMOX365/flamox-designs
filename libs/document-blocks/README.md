@@ -2,14 +2,15 @@
 
 Draws [offers, invoices, reminders and reports](https://github.com/FLAMOX365/flamox-designs#readme) as PDF files in the designs of [`@flamox365/design-model`](https://github.com/FLAMOX365/flamox-designs/tree/main/libs/design-model).
 
-The package runs in Node.js and brings its fonts along. Contents, settings and labels are typed in [`@flamox365/document-model`](https://github.com/FLAMOX365/flamox-designs/tree/main/libs/document-model). It contains no translations: the application passes every word a reader sees.
+The package runs in Node.js and brings its fonts along. Contents, settings and labels are typed in [`@flamox365/document-model`](https://github.com/FLAMOX365/flamox-designs/tree/main/libs/document-model). The texts around the content are the labels of `DocumentIntl`, in English until the application assigns its translations.
 
 ```ts
 import { currentLayoutVersion, DocumentPdfRenderer } from '@flamox365/document-blocks';
+import { DocumentIntl } from '@flamox365/document-model';
 
 const renderer = new DocumentPdfRenderer();
 const design = { schemaVersion: 2, layoutVersion: currentLayoutVersion(settings.design), settings, ...organization };
-const pdf = await renderer.render(content, design, labels, picture);
+const pdf = await renderer.render(content, design, new DocumentIntl('en'), picture);
 ```
 
 - `DocumentPdfRenderer` always creates the same file from the same content, design, labels and picture. Store the sealed design with an issued document to draw it again later.

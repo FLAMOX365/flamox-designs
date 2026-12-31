@@ -133,7 +133,7 @@ export class GridLayout extends DocumentLayout {
             this.put(
                 canvas,
                 stackBlock(10, [
-                    this.text(this.labels.issued.contact, 11.5, 15, { color: style.accent }),
+                    this.text(this.intl.issued.contact, 11.5, 15, { color: style.accent }),
                     this.design.settings.showContact ? this.contactBody(68) : this.text([name, phone, email].filter(Boolean).join('\n'), 13.5, 20),
                 ]),
                 COLUMNS[2],
@@ -297,7 +297,7 @@ export class GridLayout extends DocumentLayout {
      * @returns The block.
      */
     protected override paymentBlock(payment: IDocumentPayment): IDocumentBlock {
-        return this.labelled(this.labels.issued.payment, this.compactPayment(payment, 92), 13);
+        return this.labelled(this.intl.issued.payment, this.compactPayment(payment, 92), 13);
     }
 
     /**

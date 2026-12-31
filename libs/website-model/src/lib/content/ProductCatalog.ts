@@ -33,7 +33,6 @@ const filters: readonly ProductFilter[] = [
     'feature',
     'site',
 ];
-const numbers = new Intl.NumberFormat('de-DE');
 /** Large catalogs offer hundreds of choices, most of them for a few products. A list shows only the most useful ones. */
 const maximumChoices = 8;
 /** The part of the found products that has to offer a choice. */
@@ -307,8 +306,8 @@ export class ProductCatalog {
         const matches = [
             fuel === 1 && pellets ? 20 : 0,
             fuel === 0 && pellets ? -20 : 0,
-            wish === 0 && product.glass && product.glass !== 'Eine Seite' ? 6 : 0,
-            wish === 1 && product.features.includes('Wärmespeicher') ? 6 : 0,
+            wish === 0 && product.showsLargeFire ? 6 : 0,
+            wish === 1 && product.storesHeat ? 6 : 0,
             wish === 2 && product.width !== null && product.width < 50 ? 6 : 0,
             building === 0 && product.usesExteriorAir ? 4 : 0,
         ];
@@ -347,9 +346,7 @@ function rangeOptions(filter: keyof typeof ranges): Omit<IFilterOption, 'count'>
     const { limits, unit } = ranges[filter];
     return [...limits, undefined].map((to, index) => {
         const from = limits[index - 1];
-        const upper = to === undefined ? '' : `${numbers.format(to)} ${unit}`;
-        const lower = from === undefined ? '' : numbers.format(from);
-        const value = !lower ? `Bis ${upper}` : upper ? `Über ${lower} bis ${upper}` : `Über ${lower} ${unit}`;
+        const value = `${from ?? ''}-${to ?? ''}`;
         return { value, label: value, range: { unit, ...(from !== undefined && { from }), ...(to !== undefined && { to }) } };
     });
 }

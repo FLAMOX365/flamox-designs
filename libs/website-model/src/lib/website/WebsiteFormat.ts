@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { blockDefinition, blockDefinitions, type BlockType } from '../blocks/blockDefinitions.js';
 import type { IFieldContext } from '../fields/IFieldContext.js';
 import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
+import type { MissingContent } from '../fields/MissingContent.js';
+import type { StarterTexts } from '../templates/StarterTexts.js';
 import { websiteSettingsSchema } from '../theme/IWebsiteSettings.js';
 import type { IBlock, IPage, IWebsite } from './IWebsite.js';
 import { pageDefinitions } from './pageDefinitions.js';
@@ -28,12 +30,17 @@ export class WebsiteFormat {
     // #region Fields
 
     private readonly _schema: z.ZodType<IWebsite>;
+    private readonly _texts: StarterTexts;
 
     // #endregion
 
     // #region Ctor
 
-    constructor() {
+    /**
+     * @param texts - The starter texts in the language of the website. Sections that did not exist yet when a website was saved start with them.
+     */
+    constructor(texts: StarterTexts = {}) {
+        this._texts = texts;
         this._schema = this.createSchema();
     }
 
@@ -66,7 +73,10 @@ export class WebsiteFormat {
      * @param references - The records the organization offers. Without them, sections that show every record count as filled.
      * @returns One entry per empty section, for example to warn before publishing.
      */
-    public emptyBlocks(website: IWebsite, references?: IWebsiteReferences): { readonly page?: string; readonly block: string; readonly reason: string }[] {
+    public emptyBlocks(
+        website: IWebsite,
+        references?: IWebsiteReferences,
+    ): { readonly page?: string; readonly block: string; readonly reason: MissingContent }[] {
         const inspect = (block: IBlock, page?: string) => {
             const reason = block.enabled ? this.emptyReason(block, website, references) : undefined;
             return reason ? [{ page, block: block.id, reason }] : [];
@@ -78,7 +88,7 @@ export class WebsiteFormat {
     }
 
     /** Explains why a block has nothing to show. */
-    public emptyReason(block: IBlock, website: IFieldContext, references?: IWebsiteReferences): string | undefined {
+    public emptyReason(block: IBlock, website: IFieldContext, references?: IWebsiteReferences): MissingContent | undefined {
         return blockDefinition(block.type).emptyReason(block.properties, website, references);
     }
 
@@ -89,7 +99,12 @@ export class WebsiteFormat {
             const structure = pageDefinitions.find((definition) => definition.id === page.id)?.blocks;
             if (!structure || !Array.isArray(page.blocks)) return page;
             const missing = structure.filter((type) => !page.blocks.some((block) => block.type === type));
-            const added = missing.map((type) => ({ id: `${page.id}-${type}`, type, enabled: false, properties: blockDefinition(type).createProperties() }));
+            const added = missing.map((type) => ({
+                id: `${page.id}-${type}`,
+                type,
+                enabled: false,
+                properties: blockDefinition(type).createProperties({}, this._texts),
+            }));
             return added.length ? { ...page, blocks: [...page.blocks, ...added] } : page;
         };
         return { ...(value as IWebsite), pages: (pages as readonly IPage[]).map(complete) };
@@ -99,7 +114,7 @@ export class WebsiteFormat {
         const blockSchemas = Object.fromEntries(
             (Object.keys(blockDefinitions) as BlockType[]).map((type) => [
                 type,
-                z.object({ id: identifier, type: z.literal(type), enabled: z.boolean(), properties: blockDefinition(type).schema }),
+                z.object({ id: identifier, type: z.literal(type), enabled: z.boolean(), properties: blockDefinition(type).createSchema(this._texts) }),
             ]),
         ) as unknown as Record<BlockType, z.ZodObject<{ type: z.ZodLiteral<BlockType> }>>;
         const [first, ...rest] = Object.values(blockSchemas) as [z.ZodObject<{ type: z.ZodLiteral<BlockType> }>];

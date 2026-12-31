@@ -25,9 +25,9 @@ Every medium has two packages. The model describes what can be chosen and checks
 | [`@flamox365/document-model`](libs/document-model/README.md)   | Settings and content of a business document.                                                     | API                          |
 | [`@flamox365/document-blocks`](libs/document-blocks/README.md) | Draws a document as PDF/A.                                                                       | Only the API                 |
 
-All packages share one version. They know neither an API nor an organization: the application that uses them provides the content. They contain no translations of their own names and options either. A package delivers an identifier with an English name; the application shows its translation or, until it has one, that name.
+All packages share one version. They know neither an API nor an organization: the application that uses them provides the content. Every text is English; an application assigns its translations. [Texts and translations](docs/translations.md) shows how.
 
-[Add a design](docs/designs.md) shows how a new design reaches every medium.
+[Add a design](docs/designs.md) shows how a new design reaches every medium, and [Build and check a new design](docs/design-checklist.md) is the checklist for people and AI assistants.
 
 ## Install
 

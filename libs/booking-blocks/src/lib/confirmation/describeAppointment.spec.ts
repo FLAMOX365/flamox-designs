@@ -1,6 +1,6 @@
 // #region Imports
 
-import type { BookingText, IBookedAppointment } from '@flamox365/booking-model';
+import { BookingIntl, type IBookedAppointment } from '@flamox365/booking-model';
 import { describe, expect, it } from 'vitest';
 import { describeAppointment } from './describeAppointment.js';
 
@@ -22,12 +22,11 @@ const appointment: IBookedAppointment = {
     hasRoute: false,
 };
 
-/** Shows the name of a text and its values instead of a translation. */
-const text: BookingText = (key, ...values) => [key, ...values].join(' ');
+const intl = new BookingIntl();
 
 describe('describeAppointment', () => {
     it('names the hours of the location and turns the clock hands to them', () => {
-        const confirmation = describeAppointment(appointment, 'de-DE', text);
+        const confirmation = describeAppointment(appointment, 'de-DE', intl);
 
         expect(confirmation.day).toBe('Montag, 6. Juli');
         expect(confirmation.period).toContain('15:30');
@@ -36,7 +35,7 @@ describe('describeAppointment', () => {
     });
 
     it('never presents a request as an agreed appointment', () => {
-        expect(describeAppointment(appointment, 'de-DE', text).badgeVariant).toBe('warning');
-        expect(describeAppointment({ ...appointment, status: 'CONFIRMED' }, 'de-DE', text).badgeVariant).toBe('success');
+        expect(describeAppointment(appointment, 'de-DE', intl).badgeVariant).toBe('warning');
+        expect(describeAppointment({ ...appointment, status: 'CONFIRMED' }, 'de-DE', intl).badgeVariant).toBe('success');
     });
 });

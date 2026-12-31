@@ -59,7 +59,7 @@ describe('StaticWebsiteContent', () => {
 
     it('combines the values of one filter with "or" and several filters with "and"', async () => {
         expect(await search({ filters: { manufacturer: ['Nordglut', 'Lohmark'] } })).toEqual(['Alva', 'Kubo', 'Öko']);
-        expect(await search({ filters: { manufacturer: ['Nordglut'], power: ['Bis 5 kW'] } })).toEqual(['Alva']);
+        expect(await search({ filters: { manufacturer: ['Nordglut'], power: ['-5'] } })).toEqual(['Alva']);
     });
 
     it.each<[ProductSort, string[]]>([
@@ -108,7 +108,7 @@ describe('StaticWebsiteContent', () => {
         });
         const { products, options } = await unknown.searchProducts({ text: '', filters: {}, sort: 'power' });
         expect(products.map(({ id }) => id)).toEqual(['Alva', 'Unbekannt']);
-        expect(options.power).toEqual([{ value: 'Bis 5 kW', label: 'Bis 5 kW', range: { to: 5, unit: 'kW' }, count: 1 }]);
+        expect(options.power).toEqual([{ value: '-5', label: '-5', range: { to: 5, unit: 'kW' }, count: 1 }]);
         expect((await unknown.recommendProducts([1, 0], 1)).map(({ id }) => id)).toEqual(['Alva']);
     });
 
@@ -274,7 +274,7 @@ describe('StaticWebsiteContent', () => {
         });
 
         it('finds a product by the size of one version and by the type of a document', async () => {
-            expect(await ids({ filters: { width: ['Über 60 bis 90 cm'] } })).toEqual(['Alva']);
+            expect(await ids({ filters: { width: ['60-90'] } })).toEqual(['Alva']);
             expect(await ids({ text: 'bedienungsanleitung' })).toEqual(['Öko']);
         });
     });
