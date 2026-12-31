@@ -1,5 +1,5 @@
 ---
-import { WebsiteTheme } from '@flamox365/website-model';
+import { visitParameters, WebsiteTheme } from '@flamox365/website-model';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import Block from './Block.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
@@ -24,7 +24,11 @@ const { page, settings, visit, website, routes } = context;
 const theme = new WebsiteTheme(settings);
 /* The Mosaik theme reads them after the page is complete. */
 Astro.locals.websiteSettings = settings;
-const address = routes.page(page.id, visit.recordId);
+/* Every page of the complete product list shows other products, so it stands for itself. A search belongs to the first page. */
+const { text, filters } = visit.productSearch('new');
+const isListPage = page.id === 'products' && visit.listPage > 1 && !text && !Object.values(filters).some((values) => values.length);
+const listPage: Record<string, string> = isListPage ? { [visitParameters.listPage]: String(visit.listPage) } : {};
+const address = routes.page(page.id, visit.recordId, listPage);
 const canonical = origin && address && !context.editing ? new URL(address, origin).href : undefined;
 const shared = canonical ? await context.shareImage() : undefined;
 const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.id !== 'home';

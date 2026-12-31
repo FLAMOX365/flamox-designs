@@ -70,6 +70,14 @@ describe('StaticWebsiteContent', () => {
         expect(await search({ sort })).toEqual(expected);
     });
 
+    it('returns one part of the found products and still counts all of them', async () => {
+        expect(await search({ skip: 1, take: 1 })).toEqual(['Kubo']);
+        expect(await search({ skip: 5, take: 1 })).toEqual([]);
+        const { total, options } = await content.searchProducts({ text: '', filters: {}, sort: 'name', take: 1 });
+        expect(total).toBe(3);
+        expect(options.category).toContainEqual({ value: 'kaminofen', label: 'Kaminöfen', count: 2 });
+    });
+
     it('names categories in the filter', async () => {
         const { options } = await content.searchProducts({ text: '', filters: {}, sort: 'new' });
         expect(options.category).toContainEqual({ value: 'kaminofen', label: 'Kaminöfen', count: 2 });

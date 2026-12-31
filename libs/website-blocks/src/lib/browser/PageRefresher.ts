@@ -13,8 +13,8 @@ type TextControl = HTMLElement & { value: string | null; readonly updateComplete
  *
  * @remarks `data-exchange` marks a part whose content depends on the address and names the parameters it depends on.
  * Links to the same page inside of the part, and the form around or inside of it, exchange only this part. With `data-steps`
- * the back button returns to the content before. Without a parameter the whole page is exchanged. Without scripts the
- * same links and forms load the page.
+ * the back button returns to the content before. Without a parameter the whole page is exchanged. A link with a `target`
+ * always loads its address. Without scripts all links and forms do.
  */
 export class PageRefresher {
     // #region Fields
@@ -71,12 +71,12 @@ export class PageRefresher {
         }
     }
 
-    /** Opens a link of a marked part, unless the visitor wants it in another tab or it leads to another page. */
+    /** Opens a link of a marked part, unless it has a target, leads to another page or the visitor wants it in another tab. */
     private follow(event: MouseEvent): void {
         const { target, defaultPrevented, button, metaKey, ctrlKey, shiftKey, altKey } = event;
         const link = target instanceof Element ? target.closest('a[href], mosaik-button[href]') : null;
         const part = link?.closest<HTMLElement>('[data-exchange]');
-        if (!link || !part || defaultPrevented || button || metaKey || ctrlKey || shiftKey || altKey) return;
+        if (!link || !part || link.hasAttribute('target') || defaultPrevented || button || metaKey || ctrlKey || shiftKey || altKey) return;
         const url = new URL(link.getAttribute('href') ?? '', location.href);
         const path = ({ origin, pathname }: URL | Location) => origin + pathname.replace(/\/$/u, '');
         if (path(url) !== path(location)) return;

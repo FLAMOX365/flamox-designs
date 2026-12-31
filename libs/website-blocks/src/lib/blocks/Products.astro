@@ -20,9 +20,9 @@ const { source } = properties;
 const isGroup = source === 'category' || source === 'manufacturer' || source === 'series';
 const values = isGroup ? properties[source] : [];
 const names = source === 'manufacturer' ? (await context.content.manufacturers()).filter(({ id }) => values.includes(id)).map(({ name }) => name) : values;
-const group = isGroup && names.length > 0 ? await context.content.searchProducts({ text: '', filters: { [source]: names }, sort: 'new' }) : undefined;
+const group = isGroup && names.length > 0 ? await context.content.searchProducts({ text: '', filters: { [source]: names }, sort: 'new', take: 24 }) : undefined;
 const products = isGroup
-    ? (group?.products.slice(0, 24) ?? [])
+    ? (group?.products ?? [])
     : source === 'new'
       ? await context.content.newestProducts(Number(properties.count))
       : await context.content.products(properties.picked);
@@ -141,6 +141,7 @@ const actionHref = properties.actionLabel && target;
     </section>
 )}
 <script>
+    import '@pixel-brewery/mosaik-elements-foundation/components/badge';
     import '../browser/VisitorLists.js';
     import '../browser/carousels.js';
 </script>

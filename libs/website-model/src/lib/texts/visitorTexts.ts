@@ -81,6 +81,8 @@ const products = {
     Preis: ['Price', 'Prezzo', 'Prijs', 'Ціна'],
     'Produktdatenblatt laden': ['Download the data sheet', 'Scarica la scheda del prodotto', 'Productblad downloaden', 'Завантажити паспорт виробу'],
     Rauchrohr: ['Flue pipe', 'Canna fumaria', 'Rookkanaal', 'Димова труба'],
+    'Seite {0} von {1}': ['Page {0} of {1}', 'Pagina {0} di {1}', 'Pagina {0} van {1}', 'Сторінка {0} з {1}'],
+    Seiten: ['Pages', 'Pagine', 'Pagina’s', 'Сторінки'],
     Sichtscheibe: ['Glass', 'Vetro', 'Ruit', 'Скло'],
     Sortieren: ['Sort', 'Ordina', 'Sorteren', 'Сортувати'],
     Tiefe: ['Depth', 'Profondità', 'Diepte', 'Глибина'],

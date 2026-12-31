@@ -26,6 +26,10 @@ export interface IProductSearch {
     /** Chosen values of the configurations by the names from `selectionValues`, for example the color. */
     readonly choices?: Readonly<Record<string, readonly string[]>>;
     readonly sort: ProductSort;
+    /** How many of the found products to leave out, for example those of earlier pages. */
+    readonly skip?: number;
+    /** The most products to return. Without it all found products are returned. */
+    readonly take?: number;
 }
 
 /**
@@ -58,7 +62,9 @@ export interface IFilterRange {
  * @public
  */
 export interface IProductSearchResult {
+    /** The found products, limited by `skip` and `take`. */
     readonly products: readonly IProduct[];
+    /** The number of all found products. */
     readonly total: number;
     readonly options: Readonly<Record<ProductFilter, readonly IFilterOption[]>>;
     /** What the configurations of the products offer, in the order of the catalog. */

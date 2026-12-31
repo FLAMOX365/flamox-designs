@@ -58,6 +58,8 @@ A block with an empty selection shows every record of its kind, including record
 
 Load each page once: requests of several blocks for the same data are worth a small cache per request.
 
+The product list shows 24 products per page, and the address names the page (`seite`). `searchProducts` therefore receives `skip` and `take`: return only this part of the found products, but count all of them in `total` and in the filters. The enquiry form offers a selection of up to 100 products. With more products it offers only the product the visitor comes from, and otherwise asks for the name in the field `model`.
+
 ## Configurable products
 
 A product with a `configuration` lets visitors choose its values. The address carries the choice of the visitor and the server calculates the price, so a choice can be shared, remembered and sent with an enquiry. `ProductConfigurator` uses only the published choices, net list prices and rules. It never offers a combination that cannot be built: it changes the other values and tells the visitor about it.

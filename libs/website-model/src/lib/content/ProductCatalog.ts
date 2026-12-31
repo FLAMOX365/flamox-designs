@@ -83,9 +83,10 @@ export class ProductCatalog {
         const shared = this.count(products);
         /* A filter keeps offering its other values, so its own restriction does not count for them. */
         const own = new Map(restrictions.map(([name]) => [name, this.count(matching(name))]));
+        const { skip = 0, take = products.length } = search;
         const count = (name: string, value: string) => (own.get(name) ?? shared).get(name)?.get(value) ?? 0;
         return {
-            products: products.sort(this.comparison(search.sort)),
+            products: products.sort(this.comparison(search.sort)).slice(skip, skip + take),
             total: products.length,
             options: this.options(count),
             choices: this.choiceGroups().map(({ name, label, values }) => ({

@@ -565,7 +565,8 @@ a.chip:hover {
     top: 0;
 }
 /* Jumps end below the header, which stays in place. */
-.block {
+.block,
+.listing-results {
     scroll-margin-top: 90px;
 }
 mosaik-form-field,
@@ -1600,6 +1601,21 @@ tbody th {
     font-weight: 400;
     color: var(--text-muted);
 }
+.list-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: calc(var(--unit) * 5);
+}
+.list-pages .chips {
+    align-items: center;
+}
+.list-pages .chip {
+    min-width: 44px;
+    text-align: center;
+}
 .categories.is-flat {
     grid-template-columns: repeat(4, auto);
     justify-content: start;
@@ -2304,6 +2320,14 @@ tbody th {
         margin-top: 16px;
     }
     .listing-bar .field::part(title) {
+        display: none;
+    }
+    .list-pages .chips {
+        order: -1;
+        flex: 1 0 100%;
+        justify-content: center;
+    }
+    .list-pages .is-next-to {
         display: none;
     }
     .categories.is-flat {
