@@ -1,13 +1,18 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { pick } from '../context/formatting.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'manufacturers'>;
 
 const { block, context } = Astro.props;
+const { intl } = context;
 const all = await context.content.manufacturers();
 const manufacturers = pick(all, block.properties.picked);
+const { isLong, names } = shortList(manufacturers.length, 24);
+const id = `marken-${block.id}`;
 ---
 
 {(manufacturers.length > 0 || context.editing) && (
@@ -25,13 +30,32 @@ const manufacturers = pick(all, block.properties.picked);
                     </div>
                 </header>
             )}
-            <ul class="manufacturers">
+            <ul {id} class:list={['manufacturers', names]}>
                 {manufacturers.map((manufacturer) => (
                     <li>
                         <span class={`manufacturer manufacturer-style-${(all.indexOf(manufacturer) % 6) + 1}`}>{manufacturer.name}</span>
                     </li>
                 ))}
             </ul>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
         </div>
     </section>
 )}
+<script>
+    import '../browser/expansion.js';
+</script>

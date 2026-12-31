@@ -80,7 +80,7 @@ describe('WebsiteFormat', () => {
     it('keeps own words for visitor texts and refuses endless ones', () => {
         const website = websiteTemplates[0]?.create({ companyName: 'Ofenhaus Müller' });
         expect(new WebsiteFormat().parse(website).texts).toBeUndefined();
-        const texts = { 'Berät dich hier': 'Berät Sie hier' };
+        const texts = { 'sites.advisor': 'Berät Sie hier' };
         expect(new WebsiteFormat().parse({ ...website, texts }).texts).toEqual(texts);
         expect(() => new WebsiteFormat().parse({ ...website, texts: { Merken: 'x'.repeat(401) } })).toThrow();
     });
@@ -90,7 +90,7 @@ describe('WebsiteFormat', () => {
         const [home, ...pages] = website.pages;
         const video = { id: 'film', type: 'video', enabled: true, properties: blockDefinition('video').createProperties() } as const;
         const withVideo = { ...website, pages: [{ ...home, blocks: [video] }, ...pages] } as IWebsite;
-        expect(format.emptyBlocks(withVideo)).toContainEqual({ page: 'home', block: 'film', reason: 'Füge einen Link von YouTube oder Vimeo ein.' });
+        expect(format.emptyBlocks(withVideo)).toContainEqual({ page: 'home', block: 'film', reason: 'video' });
         const hidden = { ...withVideo, pages: [{ ...home, blocks: [{ ...video, enabled: false }] }, ...pages] } as IWebsite;
         expect(format.emptyBlocks(hidden).map(({ block }) => block)).not.toContain('film');
     });

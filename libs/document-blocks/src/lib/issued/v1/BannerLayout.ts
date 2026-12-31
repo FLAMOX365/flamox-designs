@@ -125,7 +125,7 @@ export class BannerLayout extends DocumentLayout {
             width,
         );
         this.drawAddress(canvas);
-        const facts = [...(content.number === null ? [] : [{ label: this.labels.issued.number, value: content.number }]), ...content.facts];
+        const facts = [...(content.number === null ? [] : [{ label: this.intl.issued.number, value: content.number }]), ...content.facts];
         this.put(
             canvas,
             stackBlock(
@@ -195,7 +195,7 @@ export class BannerLayout extends DocumentLayout {
         canvas.fill(boxShape(76, 166, 330, 168, corners(style.radius)), '#FFFFFF');
         this.drawAddress(canvas);
         const title = { role: 'display', spacing: -6, color: style.onFill, isFitted: true } as const;
-        this.put(canvas, this.text(this.labels.coverLead, 129, 118, title), 76, 500, 680);
+        this.put(canvas, this.text(this.intl.cover.lead, 129, 118, title), 76, 500, 680);
         this.put(canvas, this.text(content.title, 129, 118, title), 76, 618, 680);
         this.put(canvas, this.text(cover.project, 25, 35, { color: style.onFill }), 76, 800, 560);
         this.put(

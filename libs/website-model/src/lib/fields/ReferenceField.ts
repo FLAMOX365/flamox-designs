@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { Field, type IFieldOptions } from './Field.js';
 import type { IWebsiteReferences, ReferenceSource } from './IWebsiteReferences.js';
+import type { MissingContent } from './MissingContent.js';
 
 // #endregion
 
@@ -63,10 +64,11 @@ export class ReferenceField extends Field<string[]> {
         return (references[this.source] ?? []).slice(0, this._initial).map((reference) => reference.value);
     }
 
-    public override missing(value: unknown, references?: IWebsiteReferences): string | undefined {
+    public override missing(value: unknown, references?: IWebsiteReferences): MissingContent | undefined {
         if (Array.isArray(value) && value.length) return undefined;
-        if (this.needsChoice) return 'Wähle mindestens einen Eintrag aus.';
-        return references?.[this.source]?.length === 0 ? 'Dafür ist noch nichts angelegt.' : undefined;
+        // Without any record there is nothing to choose from.
+        if (references?.[this.source]?.length === 0) return 'records';
+        return this.needsChoice ? 'choice' : undefined;
     }
 
     // #endregion

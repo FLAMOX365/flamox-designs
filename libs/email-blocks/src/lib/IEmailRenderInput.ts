@@ -1,7 +1,6 @@
 // #region Imports
 
-import type { EmailDesignSettings, IMailAreas, MailBlock } from '@flamox365/email-model';
-import type { IEmailAreaLabels } from './areas/IEmailAreaLabels.js';
+import type { EmailDesignSettings, EmailIntl, IMailAreas, MailBlock } from '@flamox365/email-model';
 
 // #endregion
 
@@ -44,14 +43,6 @@ export interface IEmailRenderInput {
     readonly hasLogo: boolean;
 
     /**
-     * The language of the email as BCP 47 tag.
-     *
-     * @public
-     * @readonly
-     */
-    readonly locale: string;
-
-    /**
      * The subject line.
      *
      * @public
@@ -84,12 +75,12 @@ export interface IEmailRenderInput {
     readonly areas: IMailAreas;
 
     /**
-     * The wording of the areas in the language of the email.
+     * The labels of the areas. Their language is the language of the email.
      *
      * @public
      * @readonly
      */
-    readonly labels: IEmailAreaLabels;
+    readonly intl: EmailIntl;
 
     /**
      * The address of the portal without a slash at the end. It serves the fonts below `/assets/fonts/email`, so no third party learns who opens an email.

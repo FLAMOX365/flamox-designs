@@ -14,6 +14,6 @@ const sealed = readSealedDocumentDesign(snapshot.design);
 - `documentDesignSettingsSchema` checks the choices of an organization. Design, colors, fonts, corners, spacing and ground are the shared look of `@flamox365/design-model`. Light and dark are missing, because paper is always light.
 - `readDocumentDesign` reads stored settings of another version of the package. It replaces only what it cannot read and names it.
 - `IDocumentContent` describes everything a document says, independent of its look.
-- `IDocumentLabels` names every text a document prints around its content. The package contains no wording, so the application passes it in the language of the reader.
+- `DocumentIntl` holds every text a document prints around its content, in English. The application assigns its translations. An issued document needs the same labels whenever it is drawn again.
 - `sealedDocumentDesignSchema` checks the design that travels with an issued document, in every form that was ever sealed.
 - Everything below `issued` belongs to documents that already exist and never changes. A new form gets a new schema version.

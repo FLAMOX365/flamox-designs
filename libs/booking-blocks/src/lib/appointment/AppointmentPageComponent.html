@@ -1,4 +1,4 @@
-@let t = text();
+@let labels = intl();
 @let current = page();
 @let appointment = current.appointment;
 <div part="page" [attr.test-id]="'appointment-page'">
@@ -7,7 +7,7 @@
         [logoUrl]="current.brand?.logoUrl ?? null"
         [color]="current.brand?.primaryColor ?? null"
         [headline]="headline()"
-        [text]="appointment ? t('manage.hero') : ''"
+        [text]="appointment ? labels.manage.hero : ''"
     />
     <div part="deal" [attr.data-solo]="current.state === 'unavailable' ? '' : null">
         @if (current.state === 'loading') {
@@ -17,8 +17,8 @@
             <mosaik-card part="panel">
                 <mosaik-card-content part="body">
                     <div part="center" [attr.test-id]="'appointment-unavailable'">
-                        <mosaik-error-state [icon]="'errorState'" [header]="t('manage.unavailable.title')" [content]="t('manage.unavailable.text')">
-                            <mosaik-button slot="actions" [label]="t('actions.retry')" [appearance]="'plain'" [variant]="'primary'" (click)="retry.emit()" />
+                        <mosaik-error-state [icon]="'errorState'" [header]="labels.manage.unavailableTitle" [content]="labels.manage.unavailableText">
+                            <mosaik-button slot="actions" [label]="labels.actions.retry" [appearance]="'plain'" [variant]="'primary'" (click)="retry.emit()" />
                         </mosaik-error-state>
                     </div>
                 </mosaik-card-content>
@@ -29,7 +29,7 @@
             }
             <mosaik-card part="panel" [flamoxStepScroll]="current.state">
                 @if (current.state === 'reschedule') {
-                    <mosaik-card-header slot="header" [text]="t('manage.reschedule.title')" [subText]="t('manage.reschedule.text')" />
+                    <mosaik-card-header slot="header" [text]="labels.manage.rescheduleTitle" [subText]="labels.manage.rescheduleText" />
                 }
                 <mosaik-card-content part="body">
                     @if (current.state === 'overview') {
@@ -40,7 +40,7 @@
                                 }
                                 @if (preparation().length > 0) {
                                     <div part="preparation" [attr.test-id]="'appointment-preparation'">
-                                        <mosaik-text [text]="t('confirmation.preparation')" [mosaikTypography]="'subtitle2'" />
+                                        <mosaik-text [text]="labels.confirmation.preparation" [mosaikTypography]="'subtitle2'" />
                                         <ul>
                                             @for (item of preparation(); track $index) {
                                                 <li><mosaik-text [text]="item" [wrap]="true" /></li>
@@ -53,7 +53,7 @@
                                         <mosaik-button
                                             [attr.test-id]="'appointment-plan-route'"
                                             [iconName]="'map'"
-                                            [label]="t('actions.planRoute')"
+                                            [label]="labels.actions.planRoute"
                                             [appearance]="'outline'"
                                             (click)="planRoute.emit()"
                                         />
@@ -87,10 +87,10 @@
                                 <mosaik-skeleton [height]="'330px'" [width]="'100%'" [shimmer]="true" aria-busy="true" />
                             } @else if (current.slots === 'failed') {
                                 <div part="center low">
-                                    <mosaik-error-state [icon]="'errorState'" [header]="t('slots.failed.title')" [content]="t('slots.failed.text')">
+                                    <mosaik-error-state [icon]="'errorState'" [header]="labels.slots.failedTitle" [content]="labels.slots.failedText">
                                         <mosaik-button
                                             slot="actions"
-                                            [label]="t('actions.retry')"
+                                            [label]="labels.actions.retry"
                                             [appearance]="'plain'"
                                             [variant]="'primary'"
                                             (click)="retrySlots.emit()"
@@ -101,8 +101,8 @@
                                 <div part="center low">
                                     <mosaik-empty-state
                                         [icon]="'emptyState'"
-                                        [header]="t('slots.empty.advisor', appointment?.advisor?.name ?? '')"
-                                        [content]="t('slots.empty.text')"
+                                        [header]="formatLabel(labels.slots.emptyAdvisor, appointment?.advisor?.name ?? '')"
+                                        [content]="labels.slots.emptyText"
                                     />
                                 </div>
                             } @else {
@@ -131,7 +131,7 @@
                             slot="prefix"
                             [attr.test-id]="'appointment-reschedule-back'"
                             [iconName]="'arrowLeft'"
-                            [label]="t('actions.back')"
+                            [label]="labels.actions.back"
                             [appearance]="'plain'"
                             [disabled]="current.isSaving"
                             (click)="closeReschedule.emit()"
@@ -139,7 +139,7 @@
                         <mosaik-button
                             slot="suffix"
                             [attr.test-id]="'appointment-reschedule-save'"
-                            [label]="t('actions.reschedule')"
+                            [label]="labels.actions.reschedule"
                             [appearance]="'solid'"
                             [variant]="'primary'"
                             [isBusy]="current.isSaving"
@@ -152,7 +152,7 @@
                         <mosaik-press-button
                             slot="prefix"
                             [attr.test-id]="'appointment-cancel'"
-                            [label]="t('actions.cancel')"
+                            [label]="labels.actions.cancel"
                             [appearance]="'plain'"
                             [variant]="'danger'"
                             [disabled]="current.isSaving"
@@ -163,7 +163,7 @@
                                 slot="suffix"
                                 [attr.test-id]="'appointment-reschedule'"
                                 [iconName]="'calendar'"
-                                [label]="t('actions.reschedule')"
+                                [label]="labels.actions.reschedule"
                                 [appearance]="'solid'"
                                 [variant]="'primary'"
                                 [disabled]="current.isSaving"

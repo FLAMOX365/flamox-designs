@@ -1,14 +1,14 @@
 ---
 /** Shows how a designer embeds a website and exchanges messages with it. */
-const address = '/studio/stage?vorschau=1';
+const address = '/studio/stage?preview=1';
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang="en">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Vorschau im Designer</title>
+        <title>Preview in the designer</title>
         <style>
             body {
                 margin: 0;
@@ -35,18 +35,18 @@ const address = '/studio/stage?vorschau=1';
     </head>
     <body>
         <header>
-            <button type="button" value="/studio/stage?vorschau=1">
-                Bühne
+            <button type="button" value="/studio/stage?preview=1">
+                Stage
             </button>
-            <button type="button" value="/studio/magazine?vorschau=1">
-                Magazin
+            <button type="button" value="/studio/magazine?preview=1">
+                Magazine
             </button>
-            <button type="button" value="/studio/stage/oefen?vorschau=1">
-                Artikelliste
+            <button type="button" value="/studio/stage/stoves?preview=1">
+                List of products
             </button>
-            <output>Klick einen Abschnitt an.</output>
+            <output>Click a section.</output>
         </header>
-        <iframe src={address} title="Vorschau der Webseite"></iframe>
+        <iframe src={address} title="Preview of the website"></iframe>
         <script>
             import { parsePreviewMessage, type PreviewMessage } from '@flamox365/website-model';
 
@@ -58,7 +58,7 @@ const address = '/studio/stage?vorschau=1';
                 if (event.source !== frame?.contentWindow || event.origin !== location.origin) return;
                 const message = parsePreviewMessage(event.data);
                 if (message?.type !== 'website-preview:select') return;
-                if (output) output.textContent = `Ausgewählt: ${message.blockId}`;
+                if (output) output.textContent = `Selected: ${message.blockId}`;
                 send({ type: 'website-preview:mark', blockId: message.blockId, scroll: false });
             });
             for (const button of document.querySelectorAll('button')) button.onclick = () => send({ type: 'website-preview:load', url: button.value });

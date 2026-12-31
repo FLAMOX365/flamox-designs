@@ -116,7 +116,7 @@ export class ClassicLayout extends DesignLayout {
         } else {
             canvas.fill(shape, style.fill);
         }
-        const title = [this.labels.coverLead, content.title].map((text) => this.display(text, 68, 74, { isFitted: true }));
+        const title = [this.intl.cover.lead, content.title].map((text) => this.display(text, 68, 74, { isFitted: true }));
         const text = this.text(cover.project, 20, 30, { color: style.mute, keepsWords: true });
         this.put(canvas, stackBlock(22, [stackBlock(0, title), this.shortLine(), text]), 94, 384, 316);
         const facts = cover.facts.map((fact) => this.fact(fact));

@@ -1,5 +1,5 @@
 ---
-import { VideoLink } from '@flamox365/website-model';
+import { formatLabel, VideoLink } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
@@ -9,9 +9,10 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'productVideo'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { product } = context;
 const video = VideoLink.parse(product.videoUrl ?? '');
+const cover = product.roomImage?.src ? product.roomImage : product.image;
 ---
 
 {product.videoUrl && (
@@ -23,17 +24,15 @@ const video = VideoLink.parse(product.videoUrl ?? '');
                 </header>
             )}
             {video && (
-                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={block.properties.title || t('Video')}>
-                    <div class="picture">
-                        <img {...imageAttributes(product.roomImage ?? product.image, { alt: '' })} />
-                    </div>
+                <div class="video" data-embed={`${video.embedUrl}?autoplay=1`} data-name={block.properties.title || intl.video.title}>
+                    <div class="picture">{cover.src && <img {...imageAttributes(cover, { alt: '' })} />}</div>
                     <MosaikButton class="video-start" appearance="plain">
                         <span slot="label">
                             <span class="play-button">
                                 <mosaik-icon class="icon" icon="play" aria-hidden="true" />
                             </span>
-                            <span>{t('Video laden')}</span>
-                            <small>{t('Erst dann werden Daten an {0} übertragen.', video.provider)}</small>
+                            <span>{intl.video.load}</span>
+                            <small>{formatLabel(intl.video.notice, video.provider)}</small>
                         </span>
                     </MosaikButton>
                 </div>

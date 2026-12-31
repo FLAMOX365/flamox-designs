@@ -12,9 +12,8 @@ import {
     type IDesignOption,
     spacingOptions,
 } from '@flamox365/design-model';
-import { defaultEmailDesign, type EmailDesignSettings, type IMailAreas, type MailBlock, NO_MAIL_AREAS } from '@flamox365/email-model';
+import { defaultEmailDesign, type EmailDesignSettings, EmailIntl, type IMailAreas, type MailBlock, NO_MAIL_AREAS } from '@flamox365/email-model';
 import { describe, expect, it } from 'vitest';
-import type { IEmailAreaLabels } from './areas/IEmailAreaLabels.js';
 import type { IEmailRenderInput } from './IEmailRenderInput.js';
 import { renderEmail } from './renderEmail.js';
 
@@ -95,20 +94,20 @@ const AREAS: IMailAreas = {
     social: [{ label: 'Network', url: 'https://example.org/network' }],
 };
 
-const LABELS: IEmailAreaLabels = {
-    contact: 'Label contact',
-    writeEmail: 'Label write',
-    steps: 'Label steps',
-    voices: 'Label voices',
-    rating: '{0} of 5',
-    ratingCount: 'of {1}',
-    quote: '<{0}>',
-    quoteSource: 'Label source',
-    awards: 'Label awards',
-    place: 'Label place',
-    route: 'Label route',
-    openingHours: 'Label hours',
-};
+const INTL = new EmailIntl('de-DE').assign({
+    'contact.title': 'Label contact',
+    'contact.write': 'Label write',
+    'steps.title': 'Label steps',
+    'reputation.title': 'Label voices',
+    'reputation.rating': '{0} of 5',
+    'reputation.ratingCount': 'of {0}',
+    'reputation.quote': '<{0}>',
+    'reputation.quoteSource': 'Label source',
+    'awards.title': 'Label awards',
+    'place.title': 'Label place',
+    'place.route': 'Label route',
+    'place.openingHours': 'Label hours',
+});
 const COLORS = ['#0b5d3b', '#7a1fa2', '#c2410c'];
 /** Every choice of every shared property. */
 const LOOKS: ReadonlyArray<readonly [name: string, changes: ReadonlyArray<Partial<EmailDesignSettings>>]> = [
@@ -133,12 +132,11 @@ function render(settings: Partial<EmailDesignSettings> = {}, input: Partial<IEma
         brandColor: '#b3151d',
         senderName: 'Sender',
         hasLogo: true,
-        locale: 'de-DE',
         subject: 'Subject',
         preheader: '',
         blocks: BLOCKS,
         areas: NO_MAIL_AREAS,
-        labels: LABELS,
+        intl: INTL,
         portalUrl: 'https://portal.example.org',
         ...input,
     });

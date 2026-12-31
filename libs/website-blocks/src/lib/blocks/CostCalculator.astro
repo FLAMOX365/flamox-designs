@@ -7,7 +7,8 @@ import type { IBlockProps } from '../context/blockProps.js';
 type Props = IBlockProps<'costCalculator'>;
 
 const { block, context } = Astro.props;
-const { t, formatPrice } = context.texts;
+const { intl } = context;
+const { formatPrice } = context.texts;
 const { properties } = block;
 const positions = properties.positions.map((position) => {
     const maximum = Math.max(position.minimum, position.maximum);
@@ -52,12 +53,12 @@ const total = positions.reduce((sum, position) => sum + position.initial, 0);
                 ))}
             </div>
             <div class="calculator-result">
-                <span>{t('Zusammen etwa')}</span>
+                <span>{intl.costCalculator.total}</span>
                 <strong aria-live="polite">{formatPrice(total)}</strong>
                 <p>{properties.footnote}</p>
                 {context.href('booking') && (
                     <mosaik-button class="button" variant="primary" appearance="solid" href={context.href('booking')}>
-                        <span slot="label">{t('Termin vereinbaren')}</span>
+                        <span slot="label">{intl.contactWays.makeAppointment}</span>
                     </mosaik-button>
                 )}
             </div>

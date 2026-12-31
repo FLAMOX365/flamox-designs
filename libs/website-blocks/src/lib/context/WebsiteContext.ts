@@ -16,8 +16,16 @@ import type {
     WebsiteRoutes,
     WebsiteVisit,
 } from '@flamox365/website-model';
-import { blockDefinition, pageDefinitions, ReferenceField, type IWebsiteReferences, type RecordKind, type ReferenceSource } from '@flamox365/website-model';
-import { starterImageUrls } from '../assets/starterImageUrls.js';
+import {
+    blockDefinition,
+    pageDefinitions,
+    ReferenceField,
+    WebsiteIntl,
+    type IWebsiteReferences,
+    type RecordKind,
+    type ReferenceSource,
+} from '@flamox365/website-model';
+import { starterPictures } from '../assets/starterImageUrls.js';
 import { WebsiteTexts } from './WebsiteTexts.js';
 
 // #endregion
@@ -47,8 +55,8 @@ export interface IWebsiteContextOptions {
     readonly editing?: IWebsiteEditing;
     /** The current day as `YYYY-MM-DD`. The default is today in Germany. */
     readonly today?: string;
-    /** The language of the texts that belong to the blocks, for example `en`. The default is German. */
-    readonly language?: string;
+    /** The labels of the blocks with the translations of the application. Without them the website speaks English. */
+    readonly intl?: WebsiteIntl;
 }
 
 type WebsiteRecord = IProduct | ISite | IProject | IPost;
@@ -67,10 +75,12 @@ export class WebsiteContext {
     public readonly visit: WebsiteVisit;
     public readonly editing: IWebsiteEditing | undefined;
     public readonly today: string;
+    public readonly intl: WebsiteIntl;
     public readonly texts: WebsiteTexts;
     public readonly company: ICompany;
     public readonly categories: readonly ICategory[];
     public readonly sites: readonly ISite[];
+    private readonly _pictures: Readonly<Partial<Record<string, IImage>>>;
     private readonly _record: WebsiteRecord | undefined;
 
     // #endregion
@@ -84,7 +94,9 @@ export class WebsiteContext {
         this.visit = options.visit;
         this.editing = options.editing;
         this.today = options.today ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format();
-        this.texts = WebsiteTexts.of(options.language, options.website.texts);
+        this.intl = options.intl ?? new WebsiteIntl();
+        this.texts = new WebsiteTexts(this.intl);
+        this._pictures = starterPictures(this.intl.pictures);
         this.company = company;
         this.categories = categories;
         this.sites = sites;
@@ -201,7 +213,8 @@ export class WebsiteContext {
 
     /** Finds a starter image or an image of the organization. */
     public async image(id: string): Promise<IImage | undefined> {
-        return starterImageUrls[id] ?? (await this.content.image(id));
+        const image = this._pictures[id] ?? (await this.content.image(id));
+        return image?.src ? image : undefined;
     }
 
     /** The image others see when they share the page: that of the record, the chosen one, the first of the page or that of the home page. */

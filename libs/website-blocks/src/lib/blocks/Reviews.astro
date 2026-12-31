@@ -1,4 +1,5 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikCarousel, MosaikCarouselItem } from '@pixel-brewery/mosaik-elements-astro/components/carousel';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
@@ -10,7 +11,7 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'reviews'>;
 
 const { block, context } = Astro.props;
-const { t, language } = context.texts;
+const { intl } = context;
 const { properties } = block;
 const { average, items } = await context.content.reviews();
 const reviews = items.slice(0, Number(properties.count));
@@ -19,7 +20,7 @@ const slides = (design === 'stage' || design === 'focus') && reviews.length > 1;
 /* Two designs show one voice at a time, all others a grid. */
 const List = slides ? MosaikCarousel : 'div';
 const Item = slides ? MosaikCarouselItem : Fragment;
-const averageText = average?.value.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? '';
+const averageText = average?.value.toLocaleString(intl.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? '';
 const picture = await context.image('starter:flame');
 const actionHref = properties.actionLabel && context.href(properties.actionTarget);
 ---
@@ -41,10 +42,10 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                 {properties.average && average && (
                     <p class="average-rating">
                         <strong>{averageText}</strong>
-                        <span class="stars" role="img" aria-label={t('{0} von 5 Sternen', averageText)}>
+                        <span class="stars" role="img" aria-label={formatLabel(intl.reviews.stars, averageText)}>
                             {'★'.repeat(Math.round(average.value))}
                         </span>
-                        <span>{average.count === 1 ? t('aus einer Bewertung') : t('aus {0} Bewertungen', average.count)}</span>
+                        <span>{average.count === 1 ? intl.reviews.oneReview : formatLabel(intl.reviews.count, average.count)}</span>
                     </p>
                 )}
             </header>
@@ -52,10 +53,10 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                 class:list={[slides ? 'slider' : 'grid', 'reviews', `count-${reviews.length}`]}
                 drag={slides ? 'follow' : undefined}
                 visibleItems={slides ? 1 : undefined}
-                aria-label={slides ? t('Stimmen') : undefined}
+                aria-label={slides ? intl.reviews.title : undefined}
             >
                 {reviews.map((review) => (
-                    <Item aria-label={slides ? t('Stimme von {0}', review.author) : undefined}>
+                    <Item aria-label={slides ? formatLabel(intl.reviews.author, review.author) : undefined}>
                         <figure class="review">
                             <blockquote>{review.text}</blockquote>
                             <figcaption>
@@ -82,10 +83,10 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
             </List>
             {slides && (
                 <div class="slider-controls">
-                    <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={t('Stimmen zurück')}>
+                    <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={intl.reviews.previous}>
                         <mosaik-icon class="icon" slot="icon" icon="chevron-left" aria-hidden="true" />
                     </MosaikButton>
-                    <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={t('Stimmen weiter')}>
+                    <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={intl.reviews.next}>
                         <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
                     </MosaikButton>
                 </div>

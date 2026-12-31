@@ -1,5 +1,5 @@
 ---
-import { visitParameters, type IFilterOption, type ProductFilter } from '@flamox365/website-model';
+import { formatLabel, type IFilterOption, type ProductFilter, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikCheckbox } from '@pixel-brewery/mosaik-elements-astro/components/check-box';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
@@ -12,6 +12,7 @@ import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { blockMarkers } from '../context/blockMarkers.js';
 import { pick, productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
 import CheckList from './CheckList.astro';
 import { findBlock } from './findBlock.js';
 import NamedField from './NamedField.astro';
@@ -23,21 +24,22 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { t, formatRange, productPrice, formatNumber } = context.texts;
+const { intl } = context;
+const { formatRange, productPrice, formatNumber } = context.texts;
 const filterNames: Readonly<Record<ProductFilter, string>> = {
-    category: t('Bauart'),
-    manufacturer: t('Marke'),
-    series: t('Baureihe'),
-    power: t('Leistung'),
-    width: t('Breite'),
-    height: t('Höhe'),
-    depth: t('Tiefe'),
-    price: t('Preis'),
-    flue: t('Rauchrohr'),
-    glass: t('Sichtscheibe'),
-    energy: t('Energieklasse'),
-    feature: t('Ausstattung'),
-    site: t('Ausgestellt in'),
+    category: intl.productData.type,
+    manufacturer: intl.productData.brand,
+    series: intl.productData.series,
+    power: intl.productData.power,
+    width: intl.productListing.width,
+    height: intl.productListing.height,
+    depth: intl.productListing.depth,
+    price: intl.productData.price,
+    flue: intl.productData.flue,
+    glass: intl.productData.glass,
+    energy: intl.productListing.energyClass,
+    feature: intl.productData.features,
+    site: intl.productListing.onDisplayIn,
 };
 const { page, visit, routes, settings } = context;
 const intro = findBlock(page, 'listingIntro');
@@ -84,10 +86,10 @@ const finderHref = context.href('finder');
 const selectedCount = active.flatMap(({ chosen }) => chosen).length;
 const hiddenFilters = active.filter(({ parameter }) => !filters.some((entry) => entry.parameter === parameter));
 const sortOptions = [
-    { value: 'new', label: t('Neueste zuerst') },
-    { value: 'name', label: t('Nach Name') },
-    { value: 'power', label: t('Nach Leistung') },
-    ...(settings.prices ? [{ value: 'price', label: t('Nach Preis') }] : []),
+    { value: 'new', label: intl.productListing.newestFirst },
+    { value: 'name', label: intl.productListing.byName },
+    { value: 'power', label: intl.productListing.byPower },
+    ...(settings.prices ? [{ value: 'price', label: intl.productListing.byPrice }] : []),
 ];
 const chosenSort = sortOptions.some(({ value }) => value === query.sort) ? query.sort : 'new';
 /* Other pages keep search, filters and order. They load, so visitors start at the top of the list and can go back. */
@@ -123,7 +125,7 @@ const address = routes.page(page.id);
         {intro && (
             <div class="listing-intro" {...blockMarkers(intro, context)}>
                 {intro.properties.kicker && <p class="kicker">{intro.properties.kicker}</p>}
-                <h1>{intro.properties.title}</h1>
+                <h1 class:list={[isLongTitle(intro.properties.title) && 'is-long']}>{intro.properties.title}</h1>
                 <p class="lead">{intro.properties.lead}</p>
             </div>
         )}
@@ -136,7 +138,7 @@ const address = routes.page(page.id);
                         placeholder={search.properties.placeholder}
                         mode="delay"
                         delay={250}
-                        aria-label={t('Öfen suchen')}
+                        aria-label={intl.header.search}
                     />
                 </MosaikFormField>
             </div>
@@ -150,7 +152,7 @@ const address = routes.page(page.id);
                             <span>
                                 <strong>{category.name}</strong>
                                 <small>{category.description}</small>
-                                <b class="category-action">{t('Modelle entdecken')}</b>
+                                <b class="category-action">{intl.products.discover}</b>
                             </span>
                         </a>
                     ))}
@@ -163,7 +165,7 @@ const address = routes.page(page.id);
                     <summary class="button is-outlined">
                         <mosaik-icon class="icon" icon="filter" aria-hidden="true" />
                         <span>
-                            {t('Filter')}
+                            {intl.productListing.filters}
                             {selectedCount > 0 && ` (${selectedCount})`}
                         </span>
                     </summary>
@@ -173,7 +175,7 @@ const address = routes.page(page.id);
                                 <CheckList {context} name={parameter} label={name} {chosen} {values} />
                             ) : (
                                 <NamedField label={name} name={parameter}>
-                                    <OptionSelect label={name} value={chosen[0] ?? ''} options={[{ value: '', label: t('Alle') }, ...values]} />
+                                    <OptionSelect label={name} value={chosen[0] ?? ''} options={[{ value: '', label: intl.productListing.all }, ...values]} />
                                 </NamedField>
                             ),
                         )}
@@ -184,8 +186,8 @@ const address = routes.page(page.id);
         {results && (
             <div id="artikel" class="listing-results" {...blockMarkers(results, context)}>
                 <div class="listing-bar">
-                    <p aria-live="polite">{total === 1 ? t('1 Artikel') : t('{0} Artikel', formatNumber(total))}</p>
-                    <MosaikFormField class="field" label={t('Sortieren')} name={visitParameters.sort}>
+                    <p aria-live="polite">{total === 1 ? intl.productListing.oneItem : formatLabel(intl.productListing.items, formatNumber(total))}</p>
+                    <MosaikFormField class="field" label={intl.productListing.sort} name={visitParameters.sort}>
                         <OptionSelect value={chosenSort} options={sortOptions} />
                     </MosaikFormField>
                 </div>
@@ -195,7 +197,7 @@ const address = routes.page(page.id);
                             <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
                                 <img {...imageAttributes(product.image, { alt: '', space: 'tile' })} />
                             </a>
-                            {product.isNew && <mosaik-badge class="new-badge" label={t('Neu')} />}
+                            {product.isNew && <mosaik-badge class="new-badge" label={intl.productCard.isNew} />}
                             {context.isEnabled('finder') && (
                                 <MosaikButton
                                     data-list="wishlist"
@@ -203,7 +205,7 @@ const address = routes.page(page.id);
                                     data-name={product.name}
                                     class="icon-button wish-button"
                                     appearance="outline"
-                                    aria-label={t('{0} merken', product.name)}
+                                    aria-label={formatLabel(intl.wishlist.saveItem, product.name)}
                                     aria-pressed={false}
                                 >
                                     <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
@@ -235,13 +237,18 @@ const address = routes.page(page.id);
                                 <div class="product-card-footer">
                                     {context.settings.prices && <p class="price">{productPrice(product)}</p>}
                                     {results.properties.energyLabel && product.energyLabel && (
-                                        <span class="energy-class" title={t('Energieeffizienzklasse {0}', product.energyLabel)}>
+                                        <span class="energy-class" title={formatLabel(intl.productCard.energyClass, product.energyLabel)}>
                                             {product.energyLabel}
                                         </span>
                                     )}
                                 </div>
                                 {results.properties.compare && context.isEnabled('finder') && (
-                                    <MosaikCheckbox data-list="comparison" data-product={product.id} class="compare-check" label={t('Vergleichen')} />
+                                    <MosaikCheckbox
+                                        data-list="comparison"
+                                        data-product={product.id}
+                                        class="compare-check"
+                                        label={intl.productListing.compare}
+                                    />
                                 )}
                             </div>
                         </mosaik-card>
@@ -249,16 +256,16 @@ const address = routes.page(page.id);
                     {products.length === 0 && (
                         <div class="empty-state">
                             <mosaik-icon class="icon" icon="search" aria-hidden="true" />
-                            <h3>{t('Dazu haben wir nichts gefunden')}</h3>
-                            <p>{t('Nimm einen Filter heraus oder frag uns direkt.')}</p>
+                            <h3>{intl.productListing.nothingFound}</h3>
+                            <p>{intl.productListing.nothingFoundHint}</p>
                             <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={address}>
-                                <span slot="label">{t('Filter zurücksetzen')}</span>
+                                <span slot="label">{intl.productListing.resetFilters}</span>
                             </mosaik-button>
                         </div>
                     )}
                 </div>
                 {lastPage > 1 && (
-                    <nav class="list-pages" aria-label={t('Seiten')}>
+                    <nav class="list-pages" aria-label={intl.productListing.pages}>
                         <mosaik-button
                             class="button is-outlined"
                             variant="primary"
@@ -267,7 +274,7 @@ const address = routes.page(page.id);
                             href={current > 1 ? pageHref(current - 1) : undefined}
                             disabled={current === 1}
                         >
-                            <span slot="label">{t('Zurück')}</span>
+                            <span slot="label">{intl.enquiry.back}</span>
                         </mosaik-button>
                         <div class="chips">
                             {pageNumbers.map((number, index) => (
@@ -277,7 +284,7 @@ const address = routes.page(page.id);
                                         class:list={['chip', number === current && 'is-active', Math.abs(number - current) === 1 && 'is-next-to']}
                                         href={pageHref(number)}
                                         target="_self"
-                                        aria-label={t('Seite {0} von {1}', formatNumber(number), formatNumber(lastPage))}
+                                        aria-label={formatLabel(intl.productListing.page, formatNumber(number), formatNumber(lastPage))}
                                         aria-current={number === current ? 'page' : undefined}
                                     >
                                         {formatNumber(number)}
@@ -293,7 +300,7 @@ const address = routes.page(page.id);
                             href={current < lastPage ? pageHref(current + 1) : undefined}
                             disabled={current === lastPage}
                         >
-                            <span slot="label">{t('Weiter')}</span>
+                            <span slot="label">{intl.enquiry.next}</span>
                         </mosaik-button>
                     </nav>
                 )}
@@ -302,7 +309,7 @@ const address = routes.page(page.id);
     </form>
     {results?.properties.compare && finderHref && (
         <mosaik-button class="button comparison-link" variant="primary" appearance="solid" href={`${finderHref}#vergleich`} hidden>
-            <span slot="label">{t('Vergleich ansehen ({0})', 0)}</span>
+            <span slot="label">{formatLabel(intl.productListing.viewComparison, 0)}</span>
         </mosaik-button>
     )}
 </section>

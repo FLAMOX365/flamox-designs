@@ -1,14 +1,16 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import { blockMarkers } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
 import { readTextParts } from '../context/textParts.js';
 
 type Props = IBlockProps<'postDetails'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { post } = context;
 const others = block.properties.more ? (await context.content.posts()).filter((candidate) => candidate.id !== post.id).slice(0, 3) : [];
 ---
@@ -20,12 +22,14 @@ const others = block.properties.more ? (await context.content.posts()).filter((c
                 {post.topic}
                 {block.properties.date && `, ${post.date}`}
             </p>
-            <h1>{post.name}</h1>
+            <h1 class:list={[isLongTitle(post.name) && 'is-long']}>{post.name}</h1>
             <p class="lead">{post.description}</p>
         </div>
-        <div class="picture">
-            <img {...imageAttributes(post.image, { eager: true })} />
-        </div>
+        {post.image.src && (
+            <div class="picture">
+                <img {...imageAttributes(post.image, { eager: true })} />
+            </div>
+        )}
         <div class="prose">
             {post.sections.map((section) => (
                 <>
@@ -64,7 +68,7 @@ const others = block.properties.more ? (await context.content.posts()).filter((c
     {others.length > 0 && (
         <div class="container">
             <aside class="more-posts">
-                <h2>{t('Weitere Beiträge')}</h2>
+                <h2>{intl.guide.moreArticles}</h2>
                 <div class="grid posts">
                     {others.map((other) => (
                         <mosaik-card class="card post-card" appearance="outline" role="article">
@@ -74,8 +78,8 @@ const others = block.properties.more ? (await context.content.posts()).filter((c
                             <div class="post-card-body">
                                 <p class="meta">
                                     {other.minutes === 1
-                                        ? t('{0}, 1 Minute Lesezeit', other.topic)
-                                        : t('{0}, {1} Minuten Lesezeit', other.topic, other.minutes)}
+                                        ? formatLabel(intl.guide.oneMinute, other.topic)
+                                        : formatLabel(intl.guide.minutes, other.topic, other.minutes)}
                                 </p>
                                 <h3>
                                     <a href={context.href(`post:${other.id}`)}>{other.name}</a>

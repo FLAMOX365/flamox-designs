@@ -1,5 +1,6 @@
 // #region Imports
 
+import { formatLabel } from '@flamox365/design-model';
 import { type IDocumentSection, isSalesDocument } from '@flamox365/document-model';
 import { boxBlock, columnsBlock, gridBlock, stackBlock } from '../../engine/blocks/arrangeBlocks.js';
 import type { IDocumentBlock } from '../../engine/blocks/IDocumentBlock.js';
@@ -159,7 +160,7 @@ export class MagazineLayout extends DocumentLayout {
         canvas.rect(490, 912, 228, 1, style.ink);
         this.put(
             canvas,
-            this.text(content.contact === null ? content.author : this.labels.issued.author(content.contact.name), 15, 22, {
+            this.text(content.contact === null ? content.author : formatLabel(this.intl.issued.author, content.contact.name), 15, 22, {
                 role: 'italic',
                 color: style.accent,
             }),
@@ -232,7 +233,7 @@ export class MagazineLayout extends DocumentLayout {
     protected override sectionsBlock(sections: ReadonlyArray<IDocumentSection>): IDocumentBlock[] {
         return [
             ...(isSalesDocument(this.content.kind)
-                ? [this.text(this.labels.issued.agreement, 32, 38, { role: 'display', spacing: -0.8, keepsWithNext: true })]
+                ? [this.text(this.intl.issued.agreement, 32, 38, { role: 'display', spacing: -0.8, keepsWithNext: true })]
                 : []),
             gridBlock(
                 2,
@@ -264,7 +265,7 @@ export class MagazineLayout extends DocumentLayout {
                           stackBlock(14, [
                               quote === null
                                   ? this.heading(reputation.heading)
-                                  : this.text(this.labels.quote(quote), isLong ? 22 : 34, isLong ? 29 : 41, {
+                                  : this.text(formatLabel(this.intl.reputation.quote, quote), isLong ? 22 : 34, isLong ? 29 : 41, {
                                         role: 'italic',
                                         spacing: -0.5,
                                         align: 'center',
@@ -296,7 +297,7 @@ export class MagazineLayout extends DocumentLayout {
         canvas.rect(94, 84, 624, 1, style.ink);
         canvas.rect(94, 115, 624, 1, style.ink);
         const look = { role: 'italic' } as const;
-        const number = content.number === null ? content.title : this.labels.documentNumber(content.number);
+        const number = content.number === null ? content.title : formatLabel(this.intl.page.documentNumber, content.number);
         this.put(canvas, this.text(number, 13, 18, look), 94, 91, 260);
         this.put(canvas, this.text(content.date, 13, 18, { ...look, align: 'center' }), 94, 91, 624);
         this.put(canvas, this.text(this.pageLabel(canvas), 13, 18, { ...look, align: 'right' }), 458, 91, 260);

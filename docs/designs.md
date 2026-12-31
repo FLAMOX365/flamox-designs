@@ -2,6 +2,8 @@
 
 A design exists once and appears in every medium. Applications read the directory, so a new design needs no change there: publish a release and update the packages.
 
+This page names the files. [Build and check a new design](design-checklist.md) names the order, the rules and everything to look at before a design is ready. Follow both.
+
 ## A design
 
 1. **Directory.** Add a file to `libs/design-model/src/lib/designs` and list it in `designs.ts`. It holds the identifier, an English name and description, the sketch, and per medium a description for assistants and the picture format. Never rename or reuse an identifier; organizations store it.
@@ -25,4 +27,4 @@ Corners, spacing, ground, heading color and light or dark are lists in `libs/des
 
 ## Texts
 
-The packages contain no translations. A design or option brings its identifier with an English name. FLAMOX365 translates it under `loc.design.*` and shows the English name until a translation exists. The booking pages ask for `loc.booking.*`; emails and PDFs receive their labels as input.
+A design or option brings its identifier with an English name. The application translates it by its identifier, for example under `loc.design.*`, and shows the English name until a translation exists. [Texts and translations](translations.md) explains the labels of the media.

@@ -4,18 +4,18 @@
  * @public
  */
 export const starterImages = Object.freeze([
-    { id: 'starter:evening', name: 'Abend am Kaminofen' },
-    { id: 'starter:reading', name: 'Leseabend am Kaminofen' },
-    { id: 'starter:day', name: 'Heller Wohnraum' },
-    { id: 'starter:loft', name: 'Loft mit Panoramafeuer' },
-    { id: 'starter:dark-stone', name: 'Kamin in dunklem Stein' },
-    { id: 'starter:country-house', name: 'Kamin im Landhaus' },
-    { id: 'starter:new-building', name: 'Neubau am Tag' },
-    { id: 'starter:exhibition', name: 'Ausstellung mit Öfen' },
-    { id: 'starter:flame', name: 'Feuer ganz nah' },
-    { id: 'starter:wood', name: 'Gestapeltes Holz' },
-    { id: 'starter:plan', name: 'Grundriss' },
-    { id: 'starter:building', name: 'Geschäft am Abend' },
+    { id: 'starter:evening', name: 'Evening by the stove' },
+    { id: 'starter:reading', name: 'Reading evening by the stove' },
+    { id: 'starter:day', name: 'Bright living room' },
+    { id: 'starter:loft', name: 'Loft with panoramic fire' },
+    { id: 'starter:dark-stone', name: 'Fireplace in dark stone' },
+    { id: 'starter:country-house', name: 'Fireplace in a country house' },
+    { id: 'starter:new-building', name: 'New build by day' },
+    { id: 'starter:exhibition', name: 'Showroom with stoves' },
+    { id: 'starter:flame', name: 'Fire up close' },
+    { id: 'starter:wood', name: 'Stacked wood' },
+    { id: 'starter:plan', name: 'Floor plan' },
+    { id: 'starter:building', name: 'Shop in the evening' },
 ] as const);
 
 /**

@@ -21,7 +21,7 @@ const classicTones: Readonly<Record<string, string>> = {
 
 /** Marks a block for the designer. Published pages stay free of internal identifiers. */
 export function blockMarkers(block: IBlock, context: WebsiteContext): IBlockMarkers {
-    return context.editing ? { 'data-block': block.id, 'data-name': blockDefinition(block.type).name } : {};
+    return context.editing ? { 'data-block': block.id, 'data-type': block.type, 'data-name': blockDefinition(block.type).name } : {};
 }
 
 /** Turns the name of a block into its style class, for example `callToAction` into `block-call-to-action`. */

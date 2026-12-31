@@ -8,11 +8,12 @@ import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { pick } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'projects'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { properties } = block;
 const projects = pick(await context.content.projects(), properties.picked);
 const slides = context.settings.design === 'stage';
@@ -20,6 +21,8 @@ const slides = context.settings.design === 'stage';
 const List = slides ? MosaikCarousel : 'div';
 const Item = slides ? MosaikCarouselItem : Fragment;
 const actionHref = properties.actionLabel && context.href(properties.actionTarget);
+const { isLong, names } = shortList(slides ? 0 : projects.length, ['article', 'compact'].includes(context.settings.design) ? 8 : 6);
+const id = `projekte-${block.id}`;
 ---
 
 {projects.length > 0 && (
@@ -37,20 +40,21 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                 </div>
                 {slides && projects.length > 1 && (
                     <div class="slider-controls">
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={t('Projekte zurück')}>
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="previous" aria-label={intl.projects.previous}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-left" aria-hidden="true" />
                         </MosaikButton>
-                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={t('Projekte weiter')}>
+                        <MosaikButton class="icon-button" appearance="outline" data-slide="next" aria-label={intl.projects.next}>
                             <mosaik-icon class="icon" slot="icon" icon="chevron-right" aria-hidden="true" />
                         </MosaikButton>
                     </div>
                 )}
             </header>
             <List
-                class:list={[slides ? 'slider' : 'grid', 'projects']}
+                {id}
+                class:list={[slides ? 'slider' : 'grid', 'projects', names]}
                 drag={slides ? 'follow' : undefined}
                 pageSize={slides ? 0 : undefined}
-                aria-label={slides ? t('Projekte') : undefined}
+                aria-label={slides ? intl.projects.title : undefined}
             >
                 {projects.map((project) => (
                     <Item aria-label={slides ? project.name : undefined}>
@@ -74,6 +78,22 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
                     </Item>
                 ))}
             </List>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
             {actionHref && (
                 <div class="more">
                     <mosaik-button
@@ -90,5 +110,6 @@ const actionHref = properties.actionLabel && context.href(properties.actionTarge
     </section>
 )}
 <script>
+    import '../browser/expansion.js';
     import '../browser/carousels.js';
 </script>

@@ -1,5 +1,6 @@
 // #region Imports
 
+import { formatLabel } from '@flamox365/design-model';
 import type { DocumentPart, IDocumentFact, IDocumentPayment, IDocumentSection } from '@flamox365/document-model';
 import { boxBlock, columnsBlock, drawingBlock, gridBlock, stackBlock } from '../../engine/blocks/arrangeBlocks.js';
 import type { IDocumentBlock } from '../../engine/blocks/IDocumentBlock.js';
@@ -154,12 +155,12 @@ export class PersonalLayout extends DocumentLayout {
         canvas.rect(654, 66, 64, 4, style.strong);
         this.drawAddress(canvas);
         const y = 410;
-        const greeting = this.text((content.salutation ?? this.labels.issued.greeting).replace(/,$/u, ','), 60, 68, {
+        const greeting = this.text((content.salutation ?? this.intl.issued.greeting).replace(/,$/u, ','), 60, 68, {
             role: 'display',
             spacing: -1.8,
         });
         const height = this.put(canvas, greeting, 94, y, 624);
-        this.put(canvas, this.text(this.labels.issued.introduction(content.title, cover.project), 21, 33), 94, y + height + 24, 540);
+        this.put(canvas, this.text(formatLabel(this.intl.issued.introduction, content.title, cover.project), 21, 33), 94, y + height + 24, 540);
         if (this.images.picture) {
             canvas.cover(this.images.picture, boxShape(94, 740, 624, 250, corners(style.radius)));
         } else if (content.contact) {
@@ -299,7 +300,7 @@ export class PersonalLayout extends DocumentLayout {
                           stackBlock(12, [
                               quote === null
                                   ? this.heading(reputation.heading)
-                                  : this.text(this.labels.quote(quote), isLong ? 18 : 24, isLong ? 26 : 33, {
+                                  : this.text(formatLabel(this.intl.reputation.quote, quote), isLong ? 18 : 24, isLong ? 26 : 33, {
                                         role: 'strong',
                                         isBalanced: true,
                                     }),

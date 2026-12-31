@@ -8,7 +8,7 @@ import { leadsToFile } from '../context/leadsToFile.js';
 type Props = IBlockProps<'productDocuments'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { documents } = context.product;
 /* A button for one or two more entries would need as much room as the entries. The styles show the first six of a long list. */
 const isLong = documents.length > 8;
@@ -37,14 +37,14 @@ const id = `unterlagen-${block.id}`;
             {isLong && (
                 <MosaikButton
                     data-expands={id}
-                    data-more={t('Mehr anzeigen')}
-                    data-less={t('Weniger anzeigen')}
+                    data-more={intl.expansion.showMore}
+                    data-less={intl.expansion.showLess}
                     class="link-button"
                     appearance="plain"
                     type="button"
                     aria-expanded={false}
                 >
-                    <span slot="label">{t('Mehr anzeigen')}</span>
+                    <span slot="label">{intl.expansion.showMore}</span>
                 </MosaikButton>
             )}
         </div>

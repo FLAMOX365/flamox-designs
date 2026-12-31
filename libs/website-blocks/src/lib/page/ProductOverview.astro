@@ -1,5 +1,5 @@
 ---
-import { ProductConfigurator, selectionValues, visitParameters } from '@flamox365/website-model';
+import { formatLabel, ProductConfigurator, selectionValues, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikRadio, MosaikRadioGroup } from '@pixel-brewery/mosaik-elements-astro/components/radio';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
@@ -8,6 +8,7 @@ import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { blockMarkers } from '../context/blockMarkers.js';
 import { productKind } from '../context/formatting.js';
 import { imageAttributes, previewStyle } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
 import { ProductText } from '../context/ProductText.js';
 import { findBlock } from './findBlock.js';
 import NamedField from './NamedField.astro';
@@ -19,12 +20,13 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { t, formatPrice, language } = context.texts;
+const { intl } = context;
+const { formatPrice } = context.texts;
 const { page, product, settings, routes, visit } = context;
 const media = findBlock(page, 'productMedia');
 const price = findBlock(page, 'productPrice');
 const options = findBlock(page, 'productOptions');
-const { introduction, parts } = new ProductText(product.description, language);
+const { introduction, parts } = new ProductText(product.description, intl.locale);
 const configuration = product.configuration;
 const configurator = configuration && new ProductConfigurator(configuration);
 const wish = visit.selection;
@@ -68,7 +70,7 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                 <div class="picture product-image">
                     <img {...imageAttributes(image, { eager: true })} style={previewStyle(image)} />
                 </div>
-                {media.properties.room && product.roomImage && (
+                {media.properties.room && product.roomImage?.src && (
                     <div class="picture product-room">
                         <img {...imageAttributes(product.roomImage)} />
                     </div>
@@ -78,11 +80,11 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
         <div class="product-summary">
             <div class="page-title">
                 <p class="meta">{productKind(product)}</p>
-                <h1>{product.name}</h1>
+                <h1 class:list={[isLongTitle(product.name) && 'is-long']}>{product.name}</h1>
                 {introduction && <p class="lead product-description">{introduction}</p>}
                 {parts.length > 0 && (
                     <a class="text-link" href="#beschreibung" data-opens="artikeltext">
-                        {t('Ganze Beschreibung')}
+                        {intl.productDescription.full}
                     </a>
                 )}
             </div>
@@ -91,7 +93,7 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                     {settings.prices && (
                         <>
                             <p class="total-price" aria-live="polite">
-                                {total === null ? t('Preis auf Anfrage') : formatPrice(total)}
+                                {total === null ? intl.productPrice.onRequest : formatPrice(total)}
                             </p>
                             <p class="meta">{product.priceNote || price.properties.note}</p>
                         </>
@@ -115,16 +117,16 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                                 aria-pressed={false}
                             >
                                 <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
-                                <span slot="label">{t('Merken')}</span>
+                                <span slot="label">{intl.wishlist.save}</span>
                             </MosaikButton>
                         )}
                         {bookingHref && (
                             <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={bookingHref}>
-                                <span slot="label">{t('Termin buchen')}</span>
+                                <span slot="label">{intl.contactWays.book}</span>
                             </mosaik-button>
                         )}
                         <MosaikButton class="button is-outlined" variant="primary" appearance="outline" type="button" data-print>
-                            <span slot="label">{t('Drucken oder als PDF sichern')}</span>
+                            <span slot="label">{intl.productOverview.print}</span>
                         </MosaikButton>
                     </div>
                 </div>
@@ -137,7 +139,7 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                     <h2>{options.properties.title}</h2>
                     {changed.length > 0 && (
                         <p class="choice-note" role="status">
-                            {t('Diese Kombination gibt es nicht. Wir haben für dich angepasst: {0}.', changed.map(({ label }) => label).join(', '))}
+                            {formatLabel(intl.productOverview.adjusted, changed.map(({ label }) => label).join(', '))}
                         </p>
                     )}
                     {choices.map((choice) => (
@@ -146,11 +148,11 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                                 <MosaikRadioGroup class="swatches" aria-label={choice.label} value={values[choice.name]}>
                                     {choice.values.map((value) => (
                                         <MosaikRadio
-                                            class:list={['swatch', !value.image && !isColor(value.color) && 'is-text']}
+                                            class:list={['swatch', !value.image?.src && !isColor(value.color) && 'is-text']}
                                             value={value.key}
                                             label={optionText(value)}
                                         >
-                                            {value.image ? (
+                                            {value.image?.src ? (
                                                 <i slot="checkmark" style={`background:url("${encodeURI(value.image.src)}") center / cover`} />
                                             ) : (
                                                 isColor(value.color) && <i slot="checkmark" style={`background:${value.color}`} />

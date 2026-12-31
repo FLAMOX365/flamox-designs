@@ -3,6 +3,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { blockMarkers } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
 
 type Props = IBlockProps<'callToAction'>;
 
@@ -21,7 +22,7 @@ const secondHref = properties.secondActionLabel && context.href(properties.secon
     )}
     <div class="container">
         <div class="call-to-action">
-            <h2>{properties.title}</h2>
+            <h2 class:list={[isLongTitle(properties.title) && 'is-long']}>{properties.title}</h2>
             {properties.lead && <p class="lead">{properties.lead}</p>}
             {(actionHref || secondHref) && (
                 <div class="buttons">

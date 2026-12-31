@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { consent } = context.website.globals;
 const { measure, advertising, title, lead } = consent.properties;
 const isSelected = context.editing?.selectedBlockId === consent.id;
@@ -24,31 +24,31 @@ const isSelected = context.editing?.selectedBlockId === consent.id;
         hasAcceptedCookies={!isSelected}
         hidden={!isSelected}
         customizable={advertising}
-        aria-label={t('Einwilligung')}
+        aria-label={intl.consent.title}
         {...blockMarkers(consent, context)}
     >
         <p>{lead}</p>
         {advertising && (
             <div slot="settings" class="consent-choices">
-                <MosaikCheckbox class="check" value="measure" label={t('Besuche zählen')} />
-                <MosaikCheckbox class="check" value="advertising" label={t('Werbung messen')} />
+                <MosaikCheckbox class="check" value="measure" label={intl.consent.countVisits} />
+                <MosaikCheckbox class="check" value="advertising" label={intl.consent.measureAdvertising} />
                 <MosaikButton class="button is-outlined" variant="primary" appearance="outline" data-consent="selection">
-                    <span slot="label">{t('Auswahl speichern')}</span>
+                    <span slot="label">{intl.consent.saveSelection}</span>
                 </MosaikButton>
             </div>
         )}
         <MosaikButton slot="actions" class="button is-outlined" variant="primary" appearance="outline" data-consent="all">
-            <span slot="label">{advertising ? t('Alle akzeptieren') : t('Ja, gern')}</span>
+            <span slot="label">{advertising ? intl.consent.acceptAll : intl.consent.yes}</span>
         </MosaikButton>
         <MosaikButton slot="actions" class="button is-outlined" variant="primary" appearance="outline" data-consent="none">
-            <span slot="label">{advertising ? t('Alle ablehnen') : t('Nein, danke')}</span>
+            <span slot="label">{advertising ? intl.consent.declineAll : intl.consent.no}</span>
         </MosaikButton>
     </MosaikCookiesConsent>
 )}
 <script>
     import type { CheckboxElement } from '@pixel-brewery/mosaik-elements-foundation/components/check-box';
     import type { CookiesConsentElement } from '@pixel-brewery/mosaik-elements-foundation/components/cookie-consent';
-    import { browserText } from '../browser/browserText.js';
+    import { label } from '../browser/label.js';
     import { PageRefresher } from '../browser/PageRefresher.js';
 
     /** What a visitor agreed to. The host of the website receives every decision as the event `website:consent` and measures nothing before. */
@@ -75,7 +75,7 @@ const isSelected = context.editing?.selectedBlockId === consent.id;
         const element = find();
         if (!element) return;
         await customElements.whenDefined(element.localName);
-        element.intl = Object.assign(element.intl, { customizeLabel: browserText('Einzeln auswählen'), settingsLabel: browserText('Auswahl') });
+        element.intl = Object.assign(element.intl, { customizeLabel: label('consent.choose'), settingsLabel: label('consent.selection') });
         const stored = read();
         for (const checkbox of element.querySelectorAll<CheckboxElement>('mosaik-checkbox')) {
             checkbox.isChecked = stored?.[checkbox.getAttribute('value') as keyof IConsent] ?? false;

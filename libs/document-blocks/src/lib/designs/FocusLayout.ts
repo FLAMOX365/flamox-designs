@@ -129,7 +129,7 @@ export class FocusLayout extends DesignLayout {
         const cover = content.cover!;
         this.drawLogo(canvas, 94, 54, 200, 56);
         this.drawAddress(canvas);
-        this.put(canvas, this.display(`${this.labels.coverLead} ${content.title}`, 68, 76, { isFitted: true, align: 'center' }), 94, 440, 624);
+        this.put(canvas, this.display(`${this.intl.cover.lead} ${content.title}`, 68, 76, { isFitted: true, align: 'center' }), 94, 440, 624);
         this.put(canvas, this.text(cover.project, 20, 30, { color: style.mute, align: 'center' }), 146, 530, 520);
         const shape = boxShape(94, 650, 624, 340, corners(style.radius * 1.6));
         if (this.images.picture) {

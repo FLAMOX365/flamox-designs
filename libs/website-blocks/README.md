@@ -13,7 +13,7 @@ integrations: [mosaik({ theme: { resolver: '@flamox365/website-blocks/theme' }, 
 ---
 import { WebsiteContext, WebsitePage } from '@flamox365/website-blocks';
 
-const context = await WebsiteContext.load({ website, content, routes, visit });
+const context = await WebsiteContext.load({ website, content, routes, visit, intl });
 if (!context) return new Response(null, { status: 404 });
 ---
 

@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { VideoLink } from '../content/VideoLink.js';
 import { Field, type IFieldOptions } from './Field.js';
+import type { MissingContent } from './MissingContent.js';
 
 // #endregion
 
@@ -43,8 +44,8 @@ export class VideoField extends Field<string> {
         return '';
     }
 
-    public override missing(value: unknown): string | undefined {
-        return typeof value === 'string' && VideoLink.parse(value) ? undefined : 'Füge einen Link von YouTube oder Vimeo ein.';
+    public override missing(value: unknown): MissingContent | undefined {
+        return typeof value === 'string' && VideoLink.parse(value) ? undefined : 'video';
     }
 
     // #endregion

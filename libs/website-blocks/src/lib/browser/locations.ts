@@ -1,5 +1,5 @@
 import type { GeoBoxElement } from '@pixel-brewery/mosaik-elements-foundation/components/geo-box';
-import { browserText } from './browserText.js';
+import { label } from './label.js';
 import { PageRefresher } from './PageRefresher.js';
 
 /** Asks this website for the postcode. The position travels in the body, because addresses end up in logs. */
@@ -21,13 +21,13 @@ async function connect(): Promise<void> {
     for (const box of document.querySelectorAll<GeoBoxElement>('mosaik-geobox[data-postcode-url]')) {
         box.resolver = postcodeOf(box.dataset['postcodeUrl'] ?? '');
         box.intl = Object.assign(box.intl, {
-            clearLabel: browserText('Eingabe löschen'),
-            locateLabel: browserText('Meinen Standort verwenden'),
-            locatingMessage: browserText('Wir suchen deinen Standort …'),
-            locatedMessage: browserText('Deine Postleitzahl ist eingetragen'),
-            unavailableMessage: browserText('Dein Standort ist gerade nicht verfügbar. Tipp deine Postleitzahl einfach ein.'),
-            timeoutMessage: browserText('Das hat zu lange gedauert. Versuch es noch einmal oder tipp deine Postleitzahl ein.'),
-            unresolvedMessage: browserText('Zu deinem Standort kennen wir keine Postleitzahl. Tipp sie einfach ein.'),
+            clearLabel: label('location.clear'),
+            locateLabel: label('location.use'),
+            locatingMessage: label('location.searching'),
+            locatedMessage: label('location.found'),
+            unavailableMessage: label('location.unavailable'),
+            timeoutMessage: label('location.timeout'),
+            unresolvedMessage: label('location.noPostcode'),
         });
         box.intl.changes.emit();
     }

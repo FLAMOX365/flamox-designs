@@ -2,6 +2,7 @@
 
 import { Component, computed, inject, input, model, output } from '@angular/core';
 import type { IAppointmentPage } from '@flamox365/booking-model';
+import { formatLabel } from '@flamox365/design-model';
 import { TypographyDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/directives';
 import { IconNameDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/icon';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
@@ -17,7 +18,7 @@ import { BookingHeroComponent } from '../hero/BookingHeroComponent.js';
 import { StepScrollDirective } from '../page/StepScrollDirective.js';
 import { SlotPickerComponent } from '../slot-picker/SlotPickerComponent.js';
 import { AppointmentSummaryCardComponent } from '../summary/AppointmentSummaryCardComponent.js';
-import { BookingTextService } from '../texts/BookingTextService.js';
+import { BOOKING_INTL } from '../intl/BOOKING_INTL.js';
 
 // #endregion
 
@@ -128,19 +129,20 @@ export class AppointmentPageComponent {
      */
     public readonly planRoute = output();
 
-    protected readonly text = inject(BookingTextService).text;
+    protected readonly formatLabel = formatLabel;
+    protected readonly intl = inject(BOOKING_INTL);
     protected readonly isOpen = computed(() => ['REQUESTED', 'CONFIRMED'].includes(this.page().appointment?.status ?? ''));
     protected readonly hasFreeTimes = computed(() => this.page().days.some(({ startsAt }) => startsAt.length > 0));
     protected readonly preparation = computed(() => (this.isOpen() ? (this.page().appointment?.preparation ?? []) : []));
     protected readonly headline = computed(() => {
         const { appointment } = this.page();
-        return appointment ? this.text()('hero.personal.title', appointment.advisor.name) : '';
+        return appointment ? formatLabel(this.intl().hero.personalTitle, appointment.advisor.name) : '';
     });
     /** Tells why the page offers no change any more and how to reach the location instead. */
     protected readonly closedChangeText = computed(() => {
         const { appointment } = this.page();
         if (!appointment || appointment.canChange || !this.isOpen()) return '';
-        return appointment.phone ? this.text()('manage.tooLate.phone', appointment.phone) : this.text()('manage.tooLate.text');
+        return appointment.phone ? formatLabel(this.intl().manage.tooLatePhone, appointment.phone) : this.intl().manage.tooLateText;
     });
 
     // #endregion

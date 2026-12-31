@@ -34,6 +34,14 @@ describe('blocks', () => {
         expect(missing).toEqual([]);
     });
 
+    it('take every visible text from the labels', () => {
+        const written = components.flatMap(({ file, text }) => {
+            const markup = text.replace(/^---[\s\S]*?\n---/u, '').replace(/<(script|style)[\s\S]*?<\/\1>/gu, '');
+            return [...markup.matchAll(/(?<!=)>\s*(\p{L}{2}[^<>{}=]*)(?=[<{])/gu)].map(([, words = '']) => `${file}: ${words.trim()}`);
+        });
+        expect(written).toEqual([]);
+    });
+
     it('use only registered icons', () => {
         const setup = sources.find(({ file }) => file === 'setup.ts')?.text ?? '';
         const [, list = ''] = /registerIconSet\('reicon', \{([\s\S]*?)\n\}\);/u.exec(setup) ?? [];

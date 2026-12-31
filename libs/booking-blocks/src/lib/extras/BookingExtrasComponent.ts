@@ -2,6 +2,7 @@
 
 import { Component, computed, inject, input } from '@angular/core';
 import type { BookingDesignSettings, IBookingTrust } from '@flamox365/booking-model';
+import { formatLabel } from '@flamox365/design-model';
 import { TypographyDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/directives';
 import { IconNameDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/icon';
 import { ButtonComponent } from '@pixel-brewery/mosaik-elements-angular/components/button';
@@ -12,15 +13,15 @@ import { IconComponent } from '@pixel-brewery/mosaik-elements-angular/components
 import { ImageComponent } from '@pixel-brewery/mosaik-elements-angular/components/image';
 import { RatingComponent } from '@pixel-brewery/mosaik-elements-angular/components/rating';
 import { TextComponent } from '@pixel-brewery/mosaik-elements-angular/components/text';
-import { BookingTextService } from '../texts/BookingTextService.js';
+import { BOOKING_INTL } from '../intl/BOOKING_INTL.js';
 
 // #endregion
 
 /** The three fixed steps of a booking. */
 const steps = [
-    { title: 'howItWorks.choose.title', text: 'howItWorks.choose.text', icon: 'calendarToday' },
-    { title: 'howItWorks.contact.title', text: 'howItWorks.contact.text', icon: 'person' },
-    { title: 'howItWorks.confirm.title', text: 'howItWorks.confirm.text', icon: 'mail' },
+    { title: 'chooseTitle', text: 'chooseText', icon: 'calendarToday' },
+    { title: 'contactTitle', text: 'contactText', icon: 'person' },
+    { title: 'confirmTitle', text: 'confirmText', icon: 'mail' },
 ] as const;
 
 /**
@@ -57,14 +58,15 @@ export class BookingExtrasComponent {
     public readonly locale = input.required<string>();
 
     protected readonly steps = steps;
-    protected readonly text = inject(BookingTextService).text;
+    protected readonly formatLabel = formatLabel;
+    protected readonly intl = inject(BOOKING_INTL);
     protected readonly rating = computed(() => (this.settings().showRatings ? (this.trust()?.rating ?? null) : null));
     protected readonly average = computed(
         () => this.rating()?.average.toLocaleString(this.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) ?? '',
     );
     protected readonly quotes = computed(() => (this.settings().showQuotes ? (this.trust()?.quotes ?? []) : []));
     protected readonly awards = computed(() =>
-        this.settings().showAwards ? (this.trust()?.awards ?? []).map((award) => ({ ...award, kindName: this.text()(`trust.kinds.${award.kind}`) })) : [],
+        this.settings().showAwards ? (this.trust()?.awards ?? []).map((award) => ({ ...award, kindName: this.intl().awardKind[award.kind] })) : [],
     );
     protected readonly questions = computed(() => (this.settings().showQuestions ? this.settings().questions : []));
     /** Score and awards share one chapter; the comments have their own. */

@@ -1,5 +1,6 @@
 // #region Imports
 
+import { formatLabel } from '@flamox365/design-model';
 import type { DocumentPart, IDocumentFact, IDocumentPayment, IDocumentSection } from '@flamox365/document-model';
 import { boxBlock, solidBlock, stackBlock } from '../../engine/blocks/arrangeBlocks.js';
 import type { IDocumentBlock } from '../../engine/blocks/IDocumentBlock.js';
@@ -236,7 +237,7 @@ export class SplitLayout extends DocumentLayout {
         const look = { role: 'display', spacing: title.spacing ?? 0, color: style.onSolid } as const;
         this.put(
             canvas,
-            stackBlock(0, [this.text(this.labels.coverLead, title.size, 84, look), this.text(content.title, title.size, 84, look)]),
+            stackBlock(0, [this.text(this.intl.cover.lead, title.size, 84, look), this.text(content.title, title.size, 84, look)]),
             94,
             446,
             width + 10,
@@ -281,7 +282,7 @@ export class SplitLayout extends DocumentLayout {
      * @returns The block.
      */
     protected override paymentBlock(payment: IDocumentPayment): IDocumentBlock {
-        return this.paragraph(this.labels.payment.sentence(payment));
+        return this.paragraph(formatLabel(this.intl.payment.sentence, payment.iban, payment.beneficiaryName, payment.remittance));
     }
 
     /**

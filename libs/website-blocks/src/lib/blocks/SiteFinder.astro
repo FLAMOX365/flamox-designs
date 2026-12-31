@@ -1,5 +1,5 @@
 ---
-import { visitParameters } from '@flamox365/website-model';
+import { formatLabel, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
 import { MosaikGeobox } from '@pixel-brewery/mosaik-elements-astro/components/geo-box';
@@ -12,7 +12,7 @@ import type { IBlockProps } from '../context/blockProps.js';
 type Props = IBlockProps<'siteFinder'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { routes, visit, page } = context;
 const nearest = visit.postcode ? await context.content.nearestSite(visit.postcode) : undefined;
 /* A click on a marker opens the page of the site, so its address names the marker. */
@@ -33,8 +33,8 @@ const PostcodeBox = routes.postcodeUrl ? MosaikGeobox : MosaikTextbox;
                 ))}
                 <MosaikFormField
                     class="field"
-                    data-pattern-message={t('Gib deine Postleitzahl vollständig ein.')}
-                    label={t('Deine Postleitzahl')}
+                    data-pattern-message={intl.siteFinder.incompletePostcode}
+                    label={intl.siteFinder.postcode}
                     name={visitParameters.postcode}
                     required
                 >
@@ -50,38 +50,38 @@ const PostcodeBox = routes.postcodeUrl ? MosaikGeobox : MosaikTextbox;
                     />
                 </MosaikFormField>
                 <MosaikButton class="button" variant="primary" appearance="solid" type="submit">
-                    <span slot="label">{t('Studio finden')}</span>
+                    <span slot="label">{intl.siteFinder.find}</span>
                 </MosaikButton>
                 <div class="nearest-site" aria-live="polite" data-exchange={visitParameters.postcode}>
                     {nearest ? (
                         <>
-                            <p class="meta">{t('Am nächsten liegt')}</p>
+                            <p class="meta">{intl.siteFinder.closest}</p>
                             <h3>{nearest.name}</h3>
                             <p>
                                 {nearest.street}, {nearest.postcode} {nearest.place ?? nearest.name}
                             </p>
-                            {nearest.distance !== undefined && <p class="meta">{t('Luftlinie etwa {0} km', Math.max(1, nearest.distance))}</p>}
+                            {nearest.distance !== undefined && <p class="meta">{formatLabel(intl.siteFinder.distance, Math.max(1, nearest.distance))}</p>}
                             {context.href(`site:${nearest.id}`) && (
                                 <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href(`site:${nearest.id}`)}>
-                                    <span slot="label">{t('Zum Standort')}</span>
+                                    <span slot="label">{intl.sites.open}</span>
                                 </mosaik-button>
                             )}
                         </>
                     ) : visit.postcode ? (
-                        <p class="meta">{t('Zu dieser Postleitzahl haben wir nichts gefunden. Prüf sie bitte noch einmal.')}</p>
+                        <p class="meta">{intl.siteFinder.nothingFound}</p>
                     ) : (
-                        <p class="meta">{t('Hier erscheint gleich dein nächstes Studio.')}</p>
+                        <p class="meta">{intl.siteFinder.placeholder}</p>
                     )}
                     {context.content.postcodeSource && (
                         <a class="postcode-source" href={context.content.postcodeSource.url} rel="noreferrer">
-                            {t('Postleitzahlen von {0}', context.content.postcodeSource.name)}
+                            {formatLabel(intl.siteFinder.source, context.content.postcodeSource.name)}
                         </a>
                     )}
                 </div>
             </form>
             {block.properties.map && center && (
                 <div class="map">
-                    <MosaikMap label={t('Karte mit Standorten')} latitude={center.latitude} longitude={center.longitude} zoom={10} {markers} />
+                    <MosaikMap label={intl.map.withSites} latitude={center.latitude} longitude={center.longitude} zoom={10} {markers} />
                 </div>
             )}
         </div>

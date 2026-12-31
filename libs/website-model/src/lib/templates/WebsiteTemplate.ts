@@ -5,6 +5,7 @@ import type { BlockProperties, GlobalBlockType } from '../blocks/blockDefinition
 import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
 import { defaultWebsiteSettings, type IWebsiteSettings } from '../theme/IWebsiteSettings.js';
 import type { IBlock, IPage, IWebsite } from '../website/IWebsite.js';
+import type { StarterTexts } from './StarterTexts.js';
 import { WebsiteBuilder } from './WebsiteBuilder.js';
 
 // #endregion
@@ -20,6 +21,8 @@ export interface ITemplateOptions {
     /** Keeps a look the user already chose. */
     readonly settings?: Partial<IWebsiteSettings>;
     readonly createId?: () => string;
+    /** The starter texts in the language of the website. */
+    readonly texts?: StarterTexts;
 }
 
 /**
@@ -57,7 +60,7 @@ export abstract class WebsiteTemplate {
 
     /** Creates a complete website that the user can change afterwards. */
     public create(options: ITemplateOptions): IWebsite {
-        const builder = new WebsiteBuilder(options.companyName, options.references, options.createId);
+        const builder = new WebsiteBuilder(options.companyName, options.references, options.createId, options.texts);
         const globals = this.globals(builder);
         return {
             version: 1,
@@ -87,10 +90,10 @@ export abstract class WebsiteTemplate {
     protected service(builder: WebsiteBuilder): readonly IBlock[] {
         return [
             builder.block('hero', {
-                title: 'Montage und Wartung vom eigenen Team',
-                lead: 'Wir bauen ein, was wir verkaufen, und kümmern uns auch danach.',
+                title: 'Installation and service by our own team',
+                lead: 'We install what we sell and look after it later too.',
                 image: 'starter:day',
-                actionLabel: 'Service anfragen',
+                actionLabel: 'Request service',
                 actionTarget: 'contact',
                 secondActionLabel: '',
                 quickFacts: false,

@@ -8,16 +8,18 @@ Nx monorepo for the designs of FLAMOX365 and the blocks that draw them on websit
 | `libs/<medium>-model`      | Settings, content and validation of one medium. Pure TypeScript for servers and browsers.           |
 | `libs/<medium>-blocks`     | Draws one medium: `website` with Astro, `booking` with Angular, `email` as HTML, `document` as PDF. |
 | `apps/showcase`            | Every website template in every design with invented content. Not published.                        |
-| `docs`                     | How to add a design, set up a website and a designer, how to add a block                            |
+| `docs`                     | How to add and check a design, set up a website and a designer, how to add a block                  |
 | `.github/scripts`, `tools` | Release and package checks                                                                          |
 
 ## Designs
 
-- A choice that several media can show belongs to `design-model`, never to a single medium. The same design with the same choices has to look like one company everywhere. [Add a design](docs/designs.md) names every step.
+- A choice that several media can show belongs to `design-model`, never to a single medium. The same design with the same choices has to look like one company everywhere. [Add a design](docs/designs.md) names every file.
+- Whoever adds a design or changes the look of one follows [Build and check a new design](docs/design-checklist.md) completely, in a real browser and with no, few, many, long and bare records. The tests do not see overflow, overlaps or empty areas. Collect all findings and fix them together.
 - A medium knows only its own model and `design-model`, never another medium. Blocks do not export their model again.
 - Leave out an option only where the technology cannot show it, and say so in the readme of the package.
 - Identifiers are stored by organizations. Never rename, reuse or delete one; `yarn verify:ids` checks that.
-- Models and blocks of booking pages, emails and PDFs contain no translations. They deliver identifiers with an English name; the application translates them. Emails and PDFs receive their labels as input.
+- This repository contains only English texts, everywhere: names, hints, first texts of templates, labels, the showcase. Never write German or any other language into it, except as test data that needs it. Translations belong to the applications.
+- Every text a visitor or recipient reads is a label of an Intl class in `libs/<medium>-model/src/lib/intl`, one class per component as in Mosaik. [Texts and translations](docs/translations.md) shows how to add one.
 - The sealed first PDF version stays unchanged to the byte.
 
 ## Website blocks
@@ -30,7 +32,7 @@ Nx monorepo for the designs of FLAMOX365 and the blocks that draw them on websit
 - A design changes only the look, never the content. Every template works with every design, in light and dark, on a phone and on a desktop.
 - Pages work without scripts wherever possible: search, filters and lists live in the address. Scripts improve that and load only where a block needs them.
 - Contact other providers such as YouTube or a measurement service only after the visitor agreed. The map of the sites is the only exception: it is the Mosaik map with tiles of OpenFreeMap and loads with its page.
-- Every visible text is informal (`du`) and in everyday language. Write it in German through `context.texts.t('…')`, and in scripts through `browserText('…')`. Add the text in English, Italian, Dutch and Ukrainian to `libs/website-model/src/lib/texts/visitorTexts.ts`, in the group of its area; the compiler and `WebsiteTexts.spec.ts` find a missing one.
+- Never write visible text into a block. Take it from `context.intl`, fill values in with `formatLabel`, and read it in scripts with `label('…')`. The English text is plain, everyday language.
 
 ## Boundaries
 

@@ -1,14 +1,19 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikDisclosure } from '@pixel-brewery/mosaik-elements-astro/components/disclosure';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { paragraphs } from '../context/formatting.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'productQuestions'>;
 
 const { block, context } = Astro.props;
+const { intl } = context;
 const { product } = context;
 const questions = [...product.questions, ...block.properties.questions];
+const { isLong, names } = shortList(questions.length, 8);
+const id = `fragen-${block.id}`;
 ---
 
 {(product.advice || questions.length > 0) && (
@@ -33,7 +38,7 @@ const questions = [...product.questions, ...block.properties.questions];
                     ))}
                 </div>
             )}
-            <div class="questions">
+            <div {id} class:list={['questions', names]}>
                 {questions.map(({ question, answer }, position) => (
                     <MosaikDisclosure summary={question} isExpanded={position === 0} caretPosition="after">
                         <div class="answer">
@@ -51,6 +56,25 @@ const questions = [...product.questions, ...block.properties.questions];
                     </MosaikDisclosure>
                 ))}
             </div>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
         </div>
     </section>
 )}
+<script>
+    import '../browser/expansion.js';
+</script>

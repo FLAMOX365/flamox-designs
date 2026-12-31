@@ -11,6 +11,6 @@ const { context } = Astro.props;
 const { path } = new WebsiteNavigation(context);
 ---
 
-<nav class="breadcrumbs" aria-label={context.texts.t('Weg zur Seite')}>
+<nav class="breadcrumbs" aria-label={context.intl.breadcrumbs.label}>
     <div class="container">{path.map(({ label, href }) => (href ? <a {href}>{label}</a> : <span aria-current="page">{label}</span>))}</div>
 </nav>

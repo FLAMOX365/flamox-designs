@@ -7,7 +7,7 @@ import {
     RequiredElementValidator,
     requiredTrueElementValidator,
 } from '@pixel-brewery/mosaik-elements-foundation/forms';
-import { browserText } from './browserText.js';
+import { label } from './label.js';
 import { addOptions } from './options.js';
 import { PageRefresher } from './PageRefresher.js';
 
@@ -29,7 +29,7 @@ class MissingValueValidator extends RequiredElementValidator {
     // #region Ctor
 
     public constructor(host: HTMLElement) {
-        super(host as ConstructorParameters<typeof RequiredElementValidator>[0], () => browserText('Fülle dieses Feld bitte aus.'));
+        super(host as ConstructorParameters<typeof RequiredElementValidator>[0], () => label('form.required'));
     }
 
     // #endregion
@@ -72,14 +72,12 @@ class FormFields {
         field.validators = this.validators(control, field.dataset['patternMessage']);
     }
 
-    private validators(control: Element, patternMessage = browserText('Prüfe deine Eingabe.')): FormFieldElement['validators'] {
+    private validators(control: Element, patternMessage = label('form.invalid')): FormFieldElement['validators'] {
         const isCheckbox = control.localName === 'mosaik-checkbox';
         return [
-            ...(control.hasAttribute('required') && isCheckbox
-                ? [requiredTrueElementValidator(() => browserText('Bitte stimme zu, damit wir dir antworten dürfen.'))]
-                : []),
+            ...(control.hasAttribute('required') && isCheckbox ? [requiredTrueElementValidator(() => label('form.agreementRequired'))] : []),
             ...(control.hasAttribute('required') && !isCheckbox ? [(host: HTMLElement) => new MissingValueValidator(host)] : []),
-            ...(control.getAttribute('type') === 'email' ? [emailElementValidator(() => browserText('Gib eine gültige E-Mail-Adresse ein.'))] : []),
+            ...(control.getAttribute('type') === 'email' ? [emailElementValidator(() => label('form.invalidEmail'))] : []),
             ...(control.hasAttribute('pattern') ? [patternElementValidator(() => patternMessage)] : []),
         ];
     }

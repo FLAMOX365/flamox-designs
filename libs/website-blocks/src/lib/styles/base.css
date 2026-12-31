@@ -58,6 +58,15 @@ body {
         sans-serif;
     font-variant-numeric: lining-nums;
     overflow-x: hidden;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    /* Only long words are divided. */
+    hyphenate-limit-chars: 12 5 5;
+}
+/* Whatever stands beside something else becomes narrower instead of reaching beyond its card or the page. */
+:where(.site-header, main, .site-footer)
+    :where(div, p, span, strong, small, h1, h2, h3, ul, ol, li, dl, dt, dd, article, header, form, fieldset, figure, figcaption, blockquote, a, .card) {
+    min-width: 0;
 }
 h1,
 h2,
@@ -69,10 +78,6 @@ h3 {
     font-weight: 600;
     text-wrap: balance;
     letter-spacing: -0.018em;
-    overflow-wrap: break-word;
-    hyphens: auto;
-    /* Only long words are divided. */
-    hyphenate-limit-chars: 12 5 5;
 }
 h1,
 h2 {
@@ -82,11 +87,14 @@ h1 em {
     display: block;
 }
 h1 {
-    font-size: var(--title-1);
+    font-size: calc(var(--title-1) * var(--title-fit, 1));
     line-height: 1.06;
 }
 h2 {
     font-size: var(--title-2);
+}
+:is(h1, h2).is-long {
+    --title-fit: 0.74;
 }
 h3 {
     font-size: var(--title-3);
@@ -172,6 +180,11 @@ h3[tabindex]:focus-visible {
     align-items: end;
     gap: calc(var(--unit) * 4);
     margin-bottom: calc(var(--unit) * 6);
+}
+/* A long word in the heading must not push the controls beside it off the page. */
+.section-head > :first-child {
+    min-width: 0;
+    max-width: 100%;
 }
 .section-head .lead {
     margin-top: calc(var(--unit) * 1.5);
@@ -460,6 +473,7 @@ summary.icon-button {
 }
 .slider-controls {
     display: flex;
+    flex: none;
     gap: 8px;
 }
 .icon-link {
@@ -511,8 +525,9 @@ a.chip:hover {
 }
 .data-list > div {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 18px;
+    gap: 0 18px;
     padding: 9px 0;
     border-bottom: 1px solid var(--border);
 }
@@ -525,7 +540,10 @@ a.chip:hover {
 .data-list dt {
     color: var(--text-muted);
 }
+/* A value without enough room beside its name takes a line of its own. */
 .data-list dd {
+    flex: 1 1 6em;
+    min-width: 0;
     text-align: right;
     color: var(--text-strong);
 }
@@ -614,6 +632,8 @@ a.chip:hover {
     border-bottom: 1px solid var(--border);
     z-index: 20;
     position: relative;
+    /* Until the menu has been fitted, a long one must not widen the page. */
+    overflow-x: clip;
 }
 .site-header.is-sticky {
     position: sticky;
@@ -655,10 +675,31 @@ mosaik-form-field,
     font: 600 19px/1.1 var(--heading-font);
     font-variant-numeric: lining-nums;
     letter-spacing: -0.01em;
-    white-space: nowrap;
     min-height: 44px;
+    max-width: 480px;
+}
+/* A long name takes a second line instead of pushing the menu out of the picture. */
+.logo-name {
+    min-width: min-content;
+    text-wrap: balance;
+}
+.logo-name.is-long {
+    min-width: 190px;
+    font-size: 0.82em;
+    line-height: 1.2;
+}
+.site-header .logo {
+    flex: 0 1000 auto;
+    min-width: auto;
+}
+.site-header .logo-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
 }
 .logo-mark {
+    flex: none;
     width: 36px;
     height: 36px;
     display: grid;
@@ -671,6 +712,10 @@ mosaik-form-field,
     display: flex;
     gap: calc(var(--unit) * 3.6);
     margin-inline: auto;
+    min-width: 0;
+}
+.site-navigation > * {
+    flex: none;
 }
 .site-navigation a,
 .site-navigation summary {
@@ -720,9 +765,49 @@ summary::-webkit-details-marker {
 }
 .sub-menu > div a {
     border: 0;
+    white-space: normal;
+    line-height: 1.35;
+    padding-block: 6px;
+}
+/* A menu with many entries scrolls instead of ending below the screen. */
+.sub-menu > div,
+.mobile-menu > div {
+    max-height: calc(100dvh - 130px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+.sub-menu > div {
+    width: max-content;
+    max-width: min(340px, calc(100vw - 2 * var(--gutter)));
+}
+/* The menu only just does not fit, so the phone number leaves its room to it. */
+.site-header.is-tight .site-navigation {
+    gap: calc(var(--unit) * 2);
+}
+.site-header.is-tight .phone-link span {
+    display: none;
+}
+/* The menu does not fit beside a long name, a phone number and the actions. */
+.site-header.is-crowded .site-navigation {
+    display: none;
+}
+.site-header.is-crowded .mobile-menu {
+    display: block;
+}
+.site-header.is-crowded .header-tools {
+    margin-left: auto;
+}
+.site-header.is-crowded .site-header-inner {
+    padding-block: 10px;
+}
+/* The menu button always stays in reach: first the number and then the action, which the menu contains as well, give way. */
+.site-header.is-narrow .phone-link span,
+.site-header.is-short .header-tools > .button {
+    display: none;
 }
 .header-tools {
     display: flex;
+    flex: none;
     gap: 8px;
     align-items: center;
 }
@@ -767,6 +852,7 @@ summary::-webkit-details-marker {
     display: inline-flex;
     min-height: 34px;
     align-items: center;
+    overflow-wrap: anywhere;
 }
 .footer-company p {
     color: var(--text-muted);
@@ -1105,6 +1191,7 @@ summary::-webkit-details-marker {
     line-height: 1.35;
 }
 .category-card img {
+    background: var(--surface-sunken);
     width: 100%;
     aspect-ratio: 5/4;
     object-fit: cover;
@@ -1136,9 +1223,14 @@ summary::-webkit-details-marker {
     gap: calc(var(--unit) * 2);
 }
 .manufacturers li {
+    min-width: 0;
     min-height: 92px;
     display: grid;
-    place-items: center;
+    /* A long name breaks at the edge of its field. */
+    grid-template-columns: minmax(0, max-content);
+    place-content: center;
+    align-items: center;
+    overflow-wrap: anywhere;
     border: 1px solid var(--border);
     border-radius: var(--corner);
     padding: 10px;
@@ -1332,6 +1424,10 @@ thead th {
 tbody th {
     font-weight: 400;
 }
+/* Columns never get narrower than a longer word, so a wide table moves sideways instead. */
+.block-comparison-table :is(th, td) {
+    min-width: 140px;
+}
 .value-yes {
     display: inline-flex;
     gap: 7px;
@@ -1346,6 +1442,7 @@ tbody th {
     color: var(--text-muted);
 }
 .comparison img {
+    background: var(--surface-sunken);
     width: 120px;
     border-radius: var(--corner);
 }
@@ -1526,6 +1623,10 @@ tbody th {
     align-items: flex-start;
     gap: 4px;
 }
+/* A long name breaks at the edge of its card. */
+.person-card-body > * {
+    max-width: 100%;
+}
 .people.count-1 {
     grid-template-columns: minmax(0, 420px);
 }
@@ -1694,6 +1795,7 @@ tbody th {
     margin-bottom: 18px;
 }
 .listing-bar p {
+    flex: none;
     white-space: nowrap;
     color: var(--text-strong);
     font-weight: 500;
@@ -1775,7 +1877,7 @@ tbody th {
     gap: calc(var(--unit) * 5);
 }
 .product-summary h1 {
-    font-size: clamp(32px, 3.6vw, 48px);
+    font-size: calc(clamp(32px, 3.6vw, 48px) * var(--title-fit, 1));
     margin: 4px 0 12px;
 }
 .product-summary .text-link {
@@ -1875,15 +1977,20 @@ tbody th {
 .product-text .prose > :first-child {
     margin-top: 0;
 }
-@media (scripting: enabled) {
+@media screen and (scripting: enabled) {
     .prose.is-short {
         max-height: 380px;
         overflow: clip;
         mask-image: linear-gradient(#000 calc(100% - 110px), transparent);
     }
     mosaik-checkbox-group.is-short > :nth-child(n + 7):not([is-checked]),
-    .documents.is-short > :nth-child(n + 7) {
-        display: none;
+    .documents.is-short > :nth-child(n + 7),
+    .shows-6.is-short > :nth-child(n + 7),
+    .shows-8.is-short > :nth-child(n + 9),
+    .shows-10.is-short > :nth-child(n + 11),
+    .shows-12.is-short > :nth-child(n + 13),
+    .shows-24.is-short > :nth-child(n + 25):not([data-expands]) {
+        display: none !important;
     }
 }
 @media (scripting: none) {
@@ -1906,12 +2013,18 @@ tbody th {
 .documents .icon {
     color: var(--main-text);
 }
+.site-footer ul + .link-button {
+    width: fit-content;
+    margin-top: 6px;
+}
 .documents + .link-button {
     width: fit-content;
     margin-top: 14px;
     color: var(--main-text);
 }
+/* The kind keeps its words whole, while a long name wraps. */
 .documents small {
+    min-width: min-content;
     margin-left: auto;
     color: var(--text-muted);
     font-size: 15px;
@@ -1933,6 +2046,7 @@ tbody th {
     }
     .documents small {
         grid-column: 2;
+        min-width: 0;
         margin-left: 0;
     }
 }
@@ -2078,6 +2192,9 @@ tbody th {
 }
 .page-title .lead {
     margin-top: 14px;
+}
+.page-title > :is(h1, .meta) + :is(h1, .meta) {
+    margin-top: 10px;
 }
 .page-title p + p:not(.lead) {
     margin-top: 12px;
@@ -2273,6 +2390,7 @@ tbody th {
 }
 .breadcrumbs .container {
     display: flex;
+    align-items: center;
     padding-block: 16px;
     white-space: nowrap;
 }
@@ -2425,6 +2543,15 @@ tbody th {
     padding: 0 10px;
     border-radius: 0 0 8px;
 }
+/* A tablet has room for two columns of text, not for four. */
+@media (min-width: 801px) and (max-width: 1080px) {
+    .process-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .manufacturers {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
 @media (max-width: 1080px) {
     .site-navigation {
         display: none;
@@ -2555,16 +2682,6 @@ tbody th {
         min-height: 64px;
         gap: 10px;
     }
-    /* A long name takes a second line instead of pushing the menu out of the picture. */
-    .site-header .logo {
-        min-width: 0;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        text-wrap: balance;
-    }
-    .header-tools {
-        flex: none;
-    }
     .header-tools .phone-link span {
         display: none;
     }
@@ -2626,6 +2743,11 @@ tbody th {
     .video .picture {
         aspect-ratio: 4/3;
     }
+    /* Three columns with short values fit beside each other. */
+    .block-comparison-table :is(th, td) {
+        min-width: 96px;
+        padding-inline: 12px;
+    }
     .people .person-card,
     .page-site .is-half .person-card {
         flex-direction: row;
@@ -2656,6 +2778,24 @@ tbody th {
     }
     .footer-bottom {
         flex-direction: column;
+    }
+    .site-header .logo,
+    .site-header .logo-name {
+        min-width: 0;
+    }
+    /* Links in a row are high enough for a finger. */
+    :is(.social-links, .footer-nearby, .footer-bottom, .breadcrumbs, .hours-link, .more-links) a {
+        display: inline-block;
+        min-width: 28px;
+        padding-block: 7px;
+    }
+    .quick-facts a {
+        display: inline-block;
+        margin-block: -7px;
+        padding-block: 7px;
+    }
+    .breadcrumbs .container {
+        padding-block: 9px;
     }
 }
 @media (prefers-reduced-motion: reduce) {

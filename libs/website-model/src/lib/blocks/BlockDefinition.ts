@@ -5,6 +5,8 @@ import type { Field } from '../fields/Field.js';
 import type { FieldValues } from '../fields/FieldValues.js';
 import type { IFieldContext } from '../fields/IFieldContext.js';
 import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
+import type { MissingContent } from '../fields/MissingContent.js';
+import type { StarterTexts } from '../templates/StarterTexts.js';
 
 // #endregion
 
@@ -39,6 +41,17 @@ export interface IBlockDefinitionOptions<TFields extends BlockFields> {
 }
 
 /**
+ * What a block still needs before it appears on the website.
+ *
+ * @public
+ */
+export interface IMissingContent {
+    /** The property that has nothing to show. */
+    readonly property: string;
+    readonly reason: MissingContent;
+}
+
+/**
  * Everything the designer, the API and the website need to know about one kind of block.
  *
  * @public
@@ -68,43 +81,60 @@ export class BlockDefinition<TFields extends BlockFields = BlockFields> {
 
     // #endregion
 
-    // #region Properties
+    // #region Methods
 
     /**
      * Validates stored properties.
      *
      * @remarks A property that an older version did not know yet receives its initial value.
+     *
+     * @param texts - The starter texts in the language of the website.
      */
-    public get schema(): z.ZodType<FieldValues<TFields>> {
+    public createSchema(texts: StarterTexts = {}): z.ZodType<FieldValues<TFields>> {
         const shape = Object.fromEntries(
-            Object.entries(this.fields).map(([name, field]) => [name, field.schema.default(() => field.createValue({}) as never)]),
+            Object.entries(this.fields).map(([name, field]) => [name, field.schema.default(() => field.translate(field.createValue({}), texts) as never)]),
         );
         return z.object(shape) as unknown as z.ZodType<FieldValues<TFields>>;
     }
 
-    // #endregion
+    /**
+     * Creates the properties of a newly added block.
+     *
+     * @param references - The records the organization offers.
+     * @param texts - The starter texts in the language of the website.
+     */
+    public createProperties(references: IWebsiteReferences = {}, texts: StarterTexts = {}): FieldValues<TFields> {
+        const values = Object.fromEntries(Object.entries(this.fields).map(([name, field]) => [name, field.createValue(references)]));
+        return this.translate(values as FieldValues<TFields>, texts);
+    }
 
-    // #region Methods
-
-    /** Creates the properties of a newly added block. */
-    public createProperties(references: IWebsiteReferences = {}): FieldValues<TFields> {
-        return Object.fromEntries(Object.entries(this.fields).map(([name, field]) => [name, field.createValue(references)])) as FieldValues<TFields>;
+    /** Writes the starter texts among the properties in the language of the website. */
+    public translate(properties: FieldValues<TFields>, texts: StarterTexts): FieldValues<TFields> {
+        const values: Readonly<Record<string, unknown>> = properties;
+        return Object.fromEntries(Object.entries(this.fields).map(([name, field]) => [name, field.translate(values[name], texts)])) as FieldValues<TFields>;
     }
 
     /**
-     * Explains why the block has nothing to show.
+     * Finds what keeps the block from appearing.
      *
      * @param properties - All values of the block.
      * @param website - The website that contains the block.
      * @param references - The records the organization offers, as far as they are known.
      * @returns Nothing when the block appears on the website.
      */
-    public emptyReason(properties: Readonly<Record<string, unknown>>, website: IFieldContext, references?: IWebsiteReferences): string | undefined {
-        if (this._requiresText.length && !this._requiresText.some((name) => properties[name])) return 'Schreib einen Text.';
-        return Object.entries(this.fields)
-            .filter(([, field]) => field.availability(properties, website).available)
-            .map(([name, field]) => field.missing(properties[name], references))
-            .find((reason) => reason !== undefined);
+    public findMissing(properties: Readonly<Record<string, unknown>>, website: IFieldContext, references?: IWebsiteReferences): IMissingContent | undefined {
+        const [text] = this._requiresText;
+        if (text !== undefined && !this._requiresText.some((name) => properties[name])) return { property: text, reason: 'text' };
+        for (const [property, field] of Object.entries(this.fields)) {
+            const reason = field.availability(properties, website).available ? field.missing(properties[property], references) : undefined;
+            if (reason !== undefined) return { property, reason };
+        }
+        return undefined;
+    }
+
+    /** Explains why the block has nothing to show; see {@link BlockDefinition.findMissing}. */
+    public emptyReason(properties: Readonly<Record<string, unknown>>, website: IFieldContext, references?: IWebsiteReferences): MissingContent | undefined {
+        return this.findMissing(properties, website, references)?.reason;
     }
 
     // #endregion

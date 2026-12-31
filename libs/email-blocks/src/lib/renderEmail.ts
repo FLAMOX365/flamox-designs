@@ -38,7 +38,7 @@ export function renderEmail(input: IEmailRenderInput): string {
         context,
         heading: hasTitle ? first.text : null,
         blocks: hasTitle ? rest : blocks,
-        areas: renderAreas({ areas: input.areas, labels: input.labels, locale: input.locale, context }),
+        areas: renderAreas({ areas: input.areas, intl: input.intl, context }),
         hasPicture: imageId !== null,
         logo: (width, surface) => renderLogo({ ...input, settings }, context, width, surface),
         picture: (width, height, css = '') =>
@@ -56,7 +56,7 @@ export function renderEmail(input: IEmailRenderInput): string {
     ].join('');
     const page = paint.attributes({ fill: 'ground' }, 'border-collapse:separate;width:100%');
     return [
-        `<!doctype html><html lang="${escapeHtml(input.locale)}" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><meta name="color-scheme" content="${scheme}"><meta name="supported-color-schemes" content="${scheme}"><title>${escapeHtml(input.subject)}</title>`,
+        `<!doctype html><html lang="${escapeHtml(input.intl.locale)}" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><meta name="color-scheme" content="${scheme}"><meta name="supported-color-schemes" content="${scheme}"><title>${escapeHtml(input.subject)}</title>`,
         `<style>${styles}</style>`,
         `<!--[if mso]><style>*{font-family:${installedFonts(textFont)}!important}h1,h1 *,h2,h2 *{font-family:${installedFonts(headingFont)}!important}</style><![endif]--></head>`,
         `<body${paint.attributes({ fill: 'ground' }, 'margin:0;padding:0')}>`,

@@ -1,6 +1,7 @@
 // #region Imports
 
 import { z } from 'zod';
+import type { StarterTexts } from '../templates/StarterTexts.js';
 import { Field, type IFieldOptions } from './Field.js';
 
 // #endregion
@@ -55,6 +56,10 @@ export class TextField extends Field<string> {
 
     public createValue(): string {
         return this._value;
+    }
+
+    public override translate(value: string, texts: StarterTexts): string {
+        return texts[value] ?? value;
     }
 
     // #endregion

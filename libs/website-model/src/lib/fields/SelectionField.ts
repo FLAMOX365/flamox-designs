@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { Field, type IFieldOptions } from './Field.js';
 import type { IOption } from './IOption.js';
+import type { MissingContent } from './MissingContent.js';
 
 // #endregion
 
@@ -55,8 +56,8 @@ export class SelectionField<TValue extends string> extends Field<TValue[]> {
         return this.options.map((option) => option.value);
     }
 
-    public override missing(value: unknown): string | undefined {
-        return this.optional || (Array.isArray(value) && value.length) ? undefined : 'Wähle mindestens einen Eintrag aus.';
+    public override missing(value: unknown): MissingContent | undefined {
+        return this.optional || (Array.isArray(value) && value.length) ? undefined : 'choice';
     }
 
     // #endregion

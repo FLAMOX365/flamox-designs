@@ -1,11 +1,13 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 
 type Props = IBlockProps<'siteHours'>;
 
 const { block, context } = Astro.props;
-const { t, formatDay } = context.texts;
+const { intl } = context;
+const { formatDay } = context.texts;
 const closed = (context.site.closingDays ?? [])
     .filter(({ to }) => to >= context.today)
     .sort((left, right) => left.from.localeCompare(right.from))
@@ -30,12 +32,12 @@ const closed = (context.site.closingDays ?? [])
             </dl>
             {closed.length > 0 && (
                 <>
-                    <h3>{t('Dann haben wir geschlossen')}</h3>
+                    <h3>{intl.siteHours.closedDays}</h3>
                     <dl class="data-list">
                         {closed.map(({ name, from, to }) => (
                             <div>
-                                <dt>{name || t('Geschlossen')}</dt>
-                                <dd>{from === to ? formatDay(from) : t('{0} bis {1}', formatDay(from), formatDay(to))}</dd>
+                                <dt>{name || intl.siteHours.closed}</dt>
+                                <dd>{from === to ? formatDay(from) : formatLabel(intl.range.fromTo, formatDay(from), formatDay(to))}</dd>
                             </div>
                         ))}
                     </dl>

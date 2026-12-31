@@ -60,6 +60,6 @@ export interface IWebsite {
     readonly settings: IWebsiteSettings;
     readonly globals: GlobalBlocks;
     readonly pages: readonly IPage[];
-    /** Own words for texts of the website itself. The key is the German text from `visitorTexts`; a missing or blank one keeps the usual words. */
+    /** Own words for texts of the website itself. The key is a `WebsiteLabel`, for example `enquiry.send`; a missing or blank one keeps the usual words. */
     readonly texts?: Readonly<Record<string, string>>;
 }

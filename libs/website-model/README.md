@@ -8,7 +8,7 @@ The package is plain TypeScript with [Zod](https://zod.dev) as its only dependen
 import { WebsiteFormat, websiteTemplates } from '@flamox365/website-model';
 
 const [template] = websiteTemplates;
-const website = template.create({ companyName: 'Ofenhaus Müller' });
+const website = template.create({ companyName: 'Sample Stoves' });
 
 const format = new WebsiteFormat();
 const checked = format.parse(JSON.parse(stored));
@@ -19,6 +19,7 @@ const gaps = format.emptyBlocks(checked);
 - `blockDefinitions`, `pageDefinitions`, `designs`, `fonts` and `websiteTemplates` are everything a designer offers.
 - `WebsiteRoutes` translates between destinations and addresses. A destination is a page, a record or a way to get in touch, never a free address.
 - `WebsiteTheme` turns the chosen look into style sheet variables and adjusts colors until every text is readable.
+- `WebsiteIntl` holds every text the website says on its own, in English. The application [assigns its translations](https://github.com/FLAMOX365/flamox-designs/blob/main/docs/translations.md).
 - `IWebsiteContent` is the interface through which a website receives its content.
 
 [The designer](https://github.com/FLAMOX365/flamox-designs/blob/main/docs/designer.md) explains forms and preview.

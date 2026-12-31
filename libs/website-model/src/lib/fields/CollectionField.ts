@@ -1,8 +1,10 @@
 // #region Imports
 
 import { z } from 'zod';
+import type { StarterTexts } from '../templates/StarterTexts.js';
 import { Field, type IFieldOptions } from './Field.js';
 import type { FieldValues } from './FieldValues.js';
+import type { MissingContent } from './MissingContent.js';
 
 // #endregion
 
@@ -66,8 +68,17 @@ export class CollectionField<TFields extends Readonly<Record<string, Field>>> ex
         return structuredClone(this._value) as FieldValues<TFields>[];
     }
 
-    public override missing(value: unknown): string | undefined {
-        return this.optional || (Array.isArray(value) && value.length) ? undefined : 'Füge mindestens einen Eintrag hinzu.';
+    public override translate(value: FieldValues<TFields>[], texts: StarterTexts): FieldValues<TFields>[] {
+        return value.map(
+            (entry) =>
+                Object.fromEntries(
+                    Object.entries(this.fields).map(([name, field]) => [name, field.translate((entry as Record<string, unknown>)[name], texts)]),
+                ) as FieldValues<TFields>,
+        );
+    }
+
+    public override missing(value: unknown): MissingContent | undefined {
+        return this.optional || (Array.isArray(value) && value.length) ? undefined : 'entry';
     }
 
     // #endregion

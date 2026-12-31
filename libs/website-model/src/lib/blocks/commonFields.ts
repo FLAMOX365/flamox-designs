@@ -10,41 +10,41 @@ import { TextField } from '../fields/TextField.js';
 
 // #endregion
 
-export const kicker = () => new TextField({ label: 'Kleine Zeile darüber', maxLength: 60 });
-export const title = (value: string) => new TextField({ label: 'Überschrift', maxLength: 120, value });
-export const lead = (value: string, label = 'Text darunter', maxLength = 240) => new TextField({ label, maxLength, multiline: true, value });
+export const kicker = () => new TextField({ label: 'Small line above', maxLength: 60 });
+export const title = (value: string) => new TextField({ label: 'Heading', maxLength: 120, value });
+export const lead = (value: string, label = 'Text below', maxLength = 240) => new TextField({ label, maxLength, multiline: true, value });
 export const longText = (value: string) => new TextField({ label: 'Text', maxLength: 3000, multiline: true, value });
 export const toggle = (label: string, value: boolean, hint?: string) => new SwitchField({ label, value, hint });
-export const image = (value: string, label = 'Bild') => new ImageField({ label, value });
-export const actionLabel = (label: string, value = '') => new TextField({ label, maxLength: 40, value, hint: 'Ohne Text erscheint kein Knopf.' });
-export const actionTarget = (value: string, label = 'Ziel vom Knopf') => new TargetField({ label, value });
+export const image = (value: string, label = 'Image') => new ImageField({ label, value });
+export const actionLabel = (label: string, value = '') => new TextField({ label, maxLength: 40, value, hint: 'Without text, no button appears.' });
+export const actionTarget = (value: string, label = 'Button target') => new TargetField({ label, value });
 
 export const tone = () =>
     new ChoiceField({
-        label: 'Hintergrund',
+        label: 'Background',
         compact: true,
         options: [
-            { value: 'auto', label: 'Wie im Design' },
-            { value: 'plain', label: 'Ohne Farbe' },
-            { value: 'soft', label: 'Grundton' },
-            { value: 'tint', label: 'Hauptfarbe, ganz zart' },
-            { value: 'main', label: 'Hauptfarbe' },
+            { value: 'auto', label: 'As in the design' },
+            { value: 'plain', label: 'No color' },
+            { value: 'soft', label: 'Base tone' },
+            { value: 'tint', label: 'Main color, very soft' },
+            { value: 'main', label: 'Main color' },
         ],
         value: 'auto',
     });
 
 export const count = <TValue extends string>(value: NoInfer<TValue>, ...values: TValue[]) =>
-    new ChoiceField({ label: 'Anzahl', options: values.map((entry) => ({ value: entry, label: entry })), value });
+    new ChoiceField({ label: 'Number', options: values.map((entry) => ({ value: entry, label: entry })), value });
 
 export const questions = (value: { question: string; answer: string }[], optional = false) =>
     new CollectionField({
         optional,
-        label: 'Fragen',
-        addLabel: 'Frage hinzufügen',
+        label: 'Questions',
+        addLabel: 'Add question',
         limit: 20,
         fields: {
-            question: new TextField({ label: 'Frage', maxLength: 160 }),
-            answer: new TextField({ label: 'Antwort', maxLength: 1000, multiline: true }),
+            question: new TextField({ label: 'Question', maxLength: 160 }),
+            answer: new TextField({ label: 'Answer', maxLength: 1000, multiline: true }),
         },
         value,
     });
@@ -58,22 +58,22 @@ export const linkGroups = (options: { label: string; addLabel: string; limit: nu
         requires: { property: options.property, equals: options.equals },
         fields: {
             name: new TextField({ label: 'Name', maxLength: 30 }),
-            links: new TargetListField({ label: 'Einträge' }),
+            links: new TargetListField({ label: 'Entries' }),
         },
     });
 
 export const starterQuestions = [
     {
-        question: 'Brauche ich einen Schornstein?',
-        answer: 'Für einen Holzofen ja. Ein Außenschornstein lässt sich oft nachrüsten. Wir schauen uns gern an, was bei dir möglich ist.',
+        question: 'Do I need a chimney?',
+        answer: 'For a wood stove, yes. An outside chimney can often be added later. We are happy to check what is possible at your home.',
     },
     {
-        question: 'Wie lange dauert es bis zum ersten Feuer?',
-        answer: 'Das hängt vom Ofen und vom Anschluss ab. Nach dem Termin bei dir nennen wir dir einen Zeitraum.',
+        question: 'How long until the first fire?',
+        answer: 'That depends on the stove and the connection. After our visit we will give you a time frame.',
     },
-    { question: 'Nehmt ihr meinen alten Ofen mit?', answer: 'Sprich uns einfach darauf an. Den Ausbau nehmen wir als eigenen Punkt ins Angebot auf.' },
+    { question: 'Do you take my old stove away?', answer: 'Just ask us. We list the removal as a separate item in the quote.' },
     {
-        question: 'Wie viel Leistung brauche ich?',
-        answer: 'Das hängt von der Größe und der Dämmung deines Raums ab. Wir rechnen es für dich genau aus.',
+        question: 'How much heat output do I need?',
+        answer: 'That depends on the size and insulation of your room. We work it out for you.',
     },
 ];

@@ -140,7 +140,7 @@ export class ArticleLayout extends DesignLayout {
             canvas.fill(shape, style.fill);
         }
         const text = stackBlock(8, [
-            this.display(`${this.labels.coverLead} ${content.title}`, 52, 58, { isFitted: true }),
+            this.display(`${this.intl.cover.lead} ${content.title}`, 52, 58, { isFitted: true }),
             this.text(cover.project, 18, 27, { color: style.mute }),
         ]);
         this.put(canvas, boxBlock(text, { ...this.framed(24, 28), height: 190, align: 'center' }), 94, 844, 624);

@@ -1,9 +1,11 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { WebsiteNavigation } from '../context/WebsiteNavigation.js';
 import { blockMarkers } from '../context/blockMarkers.js';
+import { shortList } from '../context/shortList.js';
 
 /** Contact, opening hours and legal links. */
 interface Props {
@@ -11,7 +13,7 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { company, sites } = context;
 const { header, footer, consent } = context.website.globals;
 const { properties } = footer;
@@ -27,11 +29,15 @@ const columns =
     groups.length > 0
         ? groups
         : [
-              ...(properties.menu ? [{ name: t('Entdecken'), links: navigation.menu }] : []),
+              ...(properties.menu ? [{ name: intl.footer.discover, links: navigation.menu }] : []),
               ...(properties.sites && siteLinks.length > 0
-                  ? [{ name: t('Standorte'), links: siteLinks.map(({ site, href }) => ({ label: site.name, href, current: false })) }]
+                  ? [{ name: intl.sites.title, links: siteLinks.map(({ site, href }) => ({ label: site.name, href, current: false })) }]
                   : []),
           ];
+// Two sites can serve the same place. The first one gets the link.
+const nearby = new Map(siteLinks.flatMap(({ site, href }) => site.area.slice(1, 3).map((place) => [place, href] as const)).reverse());
+const nearbyLinks = [...nearby].reverse();
+const nearbyList = shortList(nearbyLinks.length, 24);
 const social = properties.social ? company.social.filter((profile) => profile.url.startsWith('https://')) : [];
 const phoneHref = context.href('phone');
 const emailHref = context.href('email');
@@ -44,7 +50,7 @@ const legal = navigation.links(['imprint', 'privacy']);
             <a
                 class:list={['logo', header.properties.logo === 'plate' && 'is-plate']}
                 href={context.href('home')}
-                aria-label={t('{0}, Startseite', company.name)}
+                aria-label={formatLabel(intl.header.homePage, company.name)}
             >
                 {header.properties.logo !== 'plate' && (
                     <span class="logo-mark">
@@ -79,7 +85,7 @@ const legal = navigation.links(['imprint', 'privacy']);
             )}
             {groups.length > 0 && properties.hours && mainSite && mainSite.openingHours.length > 0 && (
                 <div class="footer-hours">
-                    <h2>{t('Geöffnet in {0}', mainSite.name)}</h2>
+                    <h2>{formatLabel(intl.footer.openIn, mainSite.name)}</h2>
                     <dl class="data-list">
                         {mainSite.openingHours.map(({ days, time }) => (
                             <div>
@@ -91,23 +97,39 @@ const legal = navigation.links(['imprint', 'privacy']);
                 </div>
             )}
         </div>
-        {columns.map((column) => (
-            <div>
-                <h2>{column.name}</h2>
-                <ul>
-                    {column.links.map((link) => (
-                        <li>
-                            <a href={link.href} aria-current={link.current ? 'page' : undefined}>
-                                {link.label}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-        ))}
+        {columns.map((column, index) => {
+            const { isLong, names } = shortList(column.links.length, 12);
+            return (
+                <div>
+                    <h2>{column.name}</h2>
+                    <ul id={`footer-links-${index}`} class:list={[names]}>
+                        {column.links.map((link) => (
+                            <li>
+                                <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+                                    {link.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                    {isLong && (
+                        <MosaikButton
+                            data-expands={`footer-links-${index}`}
+                            data-more={intl.expansion.showMore}
+                            data-less={intl.expansion.showLess}
+                            class="link-button"
+                            appearance="plain"
+                            type="button"
+                            aria-expanded={false}
+                        >
+                            <span slot="label">{intl.expansion.showMore}</span>
+                        </MosaikButton>
+                    )}
+                </div>
+            );
+        })}
         {groups.length === 0 && properties.hours && mainSite && mainSite.openingHours.length > 0 && (
             <div>
-                <h2>{t('Geöffnet in {0}', mainSite.name)}</h2>
+                <h2>{formatLabel(intl.footer.openIn, mainSite.name)}</h2>
                 <dl class="data-list">
                     {mainSite.openingHours.map(({ days, time }) => (
                         <div>
@@ -119,10 +141,25 @@ const legal = navigation.links(['imprint', 'privacy']);
             </div>
         )}
     </div>
-    {properties.nearby && siteLinks.some(({ site }) => site.area.length > 1) && (
-        <div class="container footer-nearby">
-            <strong>{t('Öfen in deiner Nähe')}</strong>
-            {siteLinks.flatMap(({ site, href }) => site.area.slice(1, 3).map((place) => <a {href}>{place}</a>))}
+    {properties.nearby && nearbyLinks.length > 0 && (
+        <div id="footer-nearby" class:list={['container', 'footer-nearby', nearbyList.names]}>
+            <strong>{intl.footer.nearby}</strong>
+            {nearbyLinks.map(([place, href]) => (
+                <a {href}>{place}</a>
+            ))}
+            {nearbyList.isLong && (
+                <MosaikButton
+                    data-expands="footer-nearby"
+                    data-more={intl.expansion.showMore}
+                    data-less={intl.expansion.showLess}
+                    class="link-button"
+                    appearance="plain"
+                    type="button"
+                    aria-expanded={false}
+                >
+                    <span slot="label">{intl.expansion.showMore}</span>
+                </MosaikButton>
+            )}
         </div>
     )}
     <div class="container footer-bottom">
@@ -133,7 +170,7 @@ const legal = navigation.links(['imprint', 'privacy']);
             ))}
             {consent.properties.measure && (
                 <MosaikButton data-opens-consent class="link-button" appearance="plain">
-                    <span slot="label">{t('Datenschutzeinstellungen')}</span>
+                    <span slot="label">{intl.footer.privacySettings}</span>
                 </MosaikButton>
             )}
         </p>
@@ -141,4 +178,5 @@ const legal = navigation.links(['imprint', 'privacy']);
 </footer>
 <script>
     import '../browser/VisitorLists.js';
+    import '../browser/expansion.js';
 </script>

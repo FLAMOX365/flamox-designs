@@ -1,12 +1,17 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'awards'>;
 
 const { block, context } = Astro.props;
+const { intl } = context;
 const awards = await context.content.awards();
+const { isLong, names } = shortList(awards.length, 6);
+const id = `auszeichnungen-${block.id}`;
 ---
 
 {awards.length > 0 && (
@@ -24,7 +29,7 @@ const awards = await context.content.awards();
                     </div>
                 </header>
             )}
-            <ul class="awards">
+            <ul {id} class:list={['awards', names]}>
                 {awards.map((award) => (
                     <li>
                         <mosaik-icon class="icon" icon={award.icon} aria-hidden="true" />
@@ -35,6 +40,25 @@ const awards = await context.content.awards();
                     </li>
                 ))}
             </ul>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
         </div>
     </section>
 )}
+<script>
+    import '../browser/expansion.js';
+</script>

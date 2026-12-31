@@ -12,7 +12,7 @@ import {
     type IBookingForm,
     type IBookingPage,
 } from '@flamox365/booking-model';
-import { findDesign } from '@flamox365/design-model';
+import { findDesign, formatLabel } from '@flamox365/design-model';
 import { TypographyDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/directives';
 import { FormFieldStateDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/error';
 import { IconNameDirective } from '@pixel-brewery/mosaik-elements-angular/cdk/icon';
@@ -38,7 +38,7 @@ import { bookingDesigns } from '../designs/bookingDesigns.js';
 import { BookingExtrasComponent } from '../extras/BookingExtrasComponent.js';
 import { BookingHeroComponent } from '../hero/BookingHeroComponent.js';
 import { SlotPickerComponent } from '../slot-picker/SlotPickerComponent.js';
-import { BookingTextService } from '../texts/BookingTextService.js';
+import { BOOKING_INTL } from '../intl/BOOKING_INTL.js';
 import { createBookingStyles } from '../theme/createBookingStyles.js';
 import { createBookingTheme, readThemeMode } from '../theme/createBookingTheme.js';
 import { ChoiceScrollDirective } from './ChoiceScrollDirective.js';
@@ -198,10 +198,11 @@ export class BookingPageComponent {
     protected readonly scope = `booking-page-${++scopes}`;
     protected readonly anybody = anyAdvisor;
     protected readonly limits = bookingFormLimits;
-    protected readonly salutations = bookingSalutations.map((id) => ({ id, name: `salutation.${id}` }) as const);
+    protected readonly salutations = bookingSalutations;
 
     protected readonly locale = computed(() => this.page().locale);
-    protected readonly text = inject(BookingTextService).text;
+    protected readonly formatLabel = formatLabel;
+    protected readonly intl = inject(BOOKING_INTL);
     protected readonly settings = computed(() => this.page().design.settings);
     protected readonly theme = computed(() => createBookingTheme(this._theme(), this.settings(), this.page().brand?.primaryColor));
     protected readonly styles = computed(() => createBookingStyles(this.settings(), this.page().brand?.primaryColor));
@@ -214,22 +215,22 @@ export class BookingPageComponent {
     protected readonly stepNumber = computed(() => this.steps().indexOf(this.page().step) + 1);
     protected readonly progress = computed(() => {
         const { step } = this.page();
-        const name = this.text()(`steps.${this.isPersonal() && step === 'time' ? 'topicAndTime' : step}.name`);
-        return this.text()('steps.progress', this.stepNumber(), this.steps().length, name);
+        const name = this.intl().stepName[this.isPersonal() && step === 'time' ? 'topicAndTime' : step];
+        return formatLabel(this.intl().page.progress, this.stepNumber(), this.steps().length, name);
     });
-    protected readonly stepTitle = computed(() => this.text()(`steps.${this.page().step}.title`));
+    protected readonly stepTitle = computed(() => this.intl().stepTitle[this.page().step]);
     protected readonly headline = computed(() => {
         const { brand, state, person } = this.page();
-        if (!brand) return state === 'unavailable' ? this.text()('hero.location.title') : '';
-        return this.settings().headline || (person ? this.text()('hero.personal.title', person.name) : this.text()('hero.location.title'));
+        if (!brand) return state === 'unavailable' ? this.intl().hero.locationTitle : '';
+        return this.settings().headline || (person ? formatLabel(this.intl().hero.personalTitle, person.name) : this.intl().hero.locationTitle);
     });
     protected readonly subline = computed(() => {
         if (!this.page().brand) return '';
-        return this.settings().subline || this.text()(this.isPersonal() ? 'hero.personal.text' : 'hero.location.text');
+        return this.settings().subline || this.intl().hero[this.isPersonal() ? 'personalText' : 'locationText'];
     });
     protected readonly topics = computed(() =>
         this.page().topics.map((topic) => {
-            const kind = this.text()(topic.atCustomer ? 'topic.atCustomer' : 'topic.showroom', topic.durationMinutes);
+            const kind = formatLabel(this.intl().topic[topic.atCustomer ? 'atCustomer' : 'showroom'], topic.durationMinutes);
             return { ...topic, summary: topic.locationName ? `${kind} · ${topic.locationName}` : kind };
         }),
     );
@@ -242,8 +243,8 @@ export class BookingPageComponent {
     /** What is chosen so far, line by line: topic, person and time. */
     protected readonly recap = computed(() => {
         const startsAt = this.form().startsAt().value();
-        const time = startsAt ? this.describeTime('recap.time', startsAt) : this.settings().showNextSlot ? this.describeFirstFree() : '';
-        const person = this.isPersonal() ? '' : (this.advisor()?.name ?? this.text()('anybody.label'));
+        const time = startsAt ? this.describeTime(this.intl().appointment.dayAndTime, startsAt) : this.settings().showNextSlot ? this.describeFirstFree() : '';
+        const person = this.isPersonal() ? '' : (this.advisor()?.name ?? this.intl().advisor.anybody);
         return [this.topic()?.name ?? '', person, time].filter((line) => line !== '');
     });
 
@@ -254,16 +255,20 @@ export class BookingPageComponent {
 
     // #region Methods
 
-    private describeTime(key: 'recap.time' | 'summary.freeFrom', startsAt: string): string {
+    private describeTime(label: string, startsAt: string): string {
         const { timeZone } = this.page();
-        return this.text()(key, AppointmentTimeText.shortDay(startsAt, this.locale(), timeZone), AppointmentTimeText.clock(startsAt, this.locale(), timeZone));
+        return formatLabel(
+            label,
+            AppointmentTimeText.shortDay(startsAt, this.locale(), timeZone),
+            AppointmentTimeText.clock(startsAt, this.locale(), timeZone),
+        );
     }
 
     private describeFirstFree(): string {
         const { slots, days } = this.page();
-        if (slots !== 'ready') return this.text()(slots === 'loading' ? 'summary.searching' : 'summary.unavailable');
+        if (slots !== 'ready') return this.intl().slots[slots === 'loading' ? 'searching' : 'unavailable'];
         const first = days.find(({ startsAt }) => startsAt.length > 0)?.startsAt[0];
-        return first ? this.describeTime('summary.freeFrom', first) : this.text()('summary.nothingFree');
+        return first ? this.describeTime(this.intl().slots.freeFrom, first) : this.intl().slots.nothingFree;
     }
 
     // #endregion

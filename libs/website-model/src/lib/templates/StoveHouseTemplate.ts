@@ -12,8 +12,8 @@ export class StoveHouseTemplate extends WebsiteTemplate {
     // #region Fields
 
     public readonly id = 'stove-house';
-    public readonly name = 'Ofenhaus';
-    public readonly description = 'Studios, Stimmen, Ablauf, Bauarten und Fragen, mit ruhigen Farbflächen im Wechsel.';
+    public readonly name = 'Stove house';
+    public readonly description = 'Studios, testimonials, process, types and questions, with alternating calm color areas.';
 
     // #endregion
 
@@ -22,56 +22,56 @@ export class StoveHouseTemplate extends WebsiteTemplate {
     protected home(builder: WebsiteBuilder): readonly IBlock[] {
         return [
             builder.block('hero', {
-                kicker: 'Öfen und Kamine',
-                title: 'Mehr Wärme für dein Zuhause.',
-                accent: 'Von der Idee bis zum Einbau.',
-                lead: 'In unseren Studios siehst du Öfen aus der Nähe. Danach planen wir gemeinsam, was zu deinem Raum passt.',
+                kicker: 'Stoves and fireplaces',
+                title: 'More warmth for your home.',
+                accent: 'From the idea to the installation.',
+                lead: 'See stoves up close in our studios. Then we plan together what fits your room.',
                 image: 'starter:exhibition',
-                actionLabel: 'Termin vereinbaren',
+                actionLabel: 'Make an appointment',
                 actionTarget: 'booking',
-                secondActionLabel: 'Anrufen',
+                secondActionLabel: 'Call',
                 secondActionTarget: 'phone',
-                moreLabel: 'Alle Öfen ansehen',
+                moreLabel: 'View all stoves',
                 moreTarget: 'products',
-                imageNote: 'Zur Ausstellung',
+                imageNote: 'To the exhibition',
                 quickFacts: false,
             }),
             builder.block('sites', {
-                kicker: 'Unsere Studios',
-                title: 'Hier kannst du vorbeikommen',
-                lead: 'Schau einfach vorbei oder vereinbare einen Termin, wenn du in Ruhe planen möchtest.',
+                kicker: 'Our studios',
+                title: 'Where you can come by',
+                lead: 'Just come by, or make an appointment if you want to plan in peace.',
                 person: true,
                 area: true,
                 booking: true,
-                hoursLinkLabel: 'Alle Kontaktwege',
+                hoursLinkLabel: 'All ways to contact us',
             }),
             builder.block('reviews', {
-                kicker: 'Kundenstimmen',
-                title: 'So war es bei anderen',
+                kicker: 'Customer reviews',
+                title: 'How it was for others',
                 average: false,
                 source: true,
-                actionLabel: 'Eingebaute Öfen ansehen',
+                actionLabel: 'View installed stoves',
             }),
             builder.block('process', {
-                kicker: 'Der Weg zum Ofen',
-                title: 'In vier Schritten zum ersten Feuer',
+                kicker: 'The way to your stove',
+                title: 'Four steps to your first fire',
                 lead: '',
-                actionLabel: 'Termin vereinbaren',
-                secondActionLabel: 'Zu Montage und Service',
+                actionLabel: 'Make an appointment',
+                secondActionLabel: 'To installation and service',
             }),
             builder.block('categories', {
-                kicker: 'Bauarten',
-                title: 'Öfen und Kamine im Überblick',
-                lead: 'Holz, Pellets oder Strom: Such dir aus, womit du heizen möchtest.',
+                kicker: 'Types',
+                title: 'Stoves and fireplaces at a glance',
+                lead: 'Wood, pellets or electricity: choose what you want to heat with.',
                 picked: builder.first('categories', 6),
                 links: ['exhibition', 'contact'],
-                actionLabel: 'Alle Öfen ansehen',
-                secondActionLabel: 'Ofenfinder starten',
+                actionLabel: 'View all stoves',
+                secondActionLabel: 'Start the stove finder',
             }),
             builder.block('questions', {
-                kicker: 'Gut zu wissen',
-                actionLabel: 'Termin vereinbaren',
-                secondActionLabel: 'Studio finden',
+                kicker: 'Good to know',
+                actionLabel: 'Make an appointment',
+                secondActionLabel: 'Find a studio',
             }),
         ];
     }
@@ -85,11 +85,11 @@ export class StoveHouseTemplate extends WebsiteTemplate {
                 breadcrumbs: true,
                 menu: 'groups',
                 groups: [
-                    { name: 'Öfen und Kamine', links: ['products', ...categories] },
-                    { name: 'Leistungen', links: projectPages },
-                    { name: 'Ausstellungen', links: ['sites', 'exhibition', ...sites] },
+                    { name: 'Stoves and fireplaces', links: ['products', ...categories] },
+                    { name: 'Services', links: projectPages },
+                    { name: 'Exhibitions', links: ['sites', 'exhibition', ...sites] },
                     { name: 'Inspiration', links: ['projects', 'guide', 'finder'] },
-                    { name: 'Über uns', links: ['team', 'partner', 'contact', 'fragen'] },
+                    { name: 'About us', links: ['team', 'partner', 'contact', 'fragen'] },
                 ],
             },
             footer: {
@@ -99,9 +99,9 @@ export class StoveHouseTemplate extends WebsiteTemplate {
                 social: true,
                 columns: 'own',
                 groups: [
-                    { name: 'Entdecken', links: ['products', 'exhibition', 'finder', 'projects', 'guide'] },
-                    { name: 'Dein Projekt', links: projectPages },
-                    { name: 'Für dich da', links: ['partner', ...sites, 'contact', 'booking', 'fragen'] },
+                    { name: 'Discover', links: ['products', 'exhibition', 'finder', 'projects', 'guide'] },
+                    { name: 'Your project', links: projectPages },
+                    { name: 'Here for you', links: ['partner', ...sites, 'contact', 'booking', 'fragen'] },
                 ],
             },
         };
@@ -120,27 +120,23 @@ export class StoveHouseTemplate extends WebsiteTemplate {
                 title,
                 lead,
                 image: `starter:${image}`,
-                actionLabel: 'Termin vereinbaren',
+                actionLabel: 'Make an appointment',
                 actionTarget: 'booking',
-                secondActionLabel: 'Anrufen',
+                secondActionLabel: 'Call',
                 secondActionTarget: 'phone',
                 quickFacts: false,
             });
         return [
             builder.freePage({
                 id: 'planung',
-                name: 'Beratung und Planung',
-                description: 'Beratung im Studio oder bei dir zu Hause.',
+                name: 'Advice and planning',
+                slug: 'planning',
+                description: 'Advice in our studio or at your home.',
                 blocks: [
-                    opening(
-                        'Leistungen',
-                        'Erst planen, dann kaufen',
-                        'Wir schauen uns Raum, Schornstein und Wärmebedarf an, bevor du dich entscheidest.',
-                        'plan',
-                    ),
+                    opening('Services', 'Plan first, then buy', 'We look at the room, the chimney and the heat you need before you decide.', 'plan'),
                     builder.block('text', {
-                        title: 'Das klären wir gemeinsam',
-                        lead: 'Wie groß ist der Raum? Wo kann der Ofen stehen? Welcher Anschluss passt?\n\nDanach bekommst du ein Angebot mit Ofen, Zubehör und Einbau.',
+                        title: 'What we work out together',
+                        lead: 'How big is the room? Where can the stove go? Which connection fits?\n\nThen you get a quote with the stove, accessories and installation.',
                     }),
                     builder.block('process'),
                     builder.block('enquiry', { forms: ['offer'] }),
@@ -148,19 +144,20 @@ export class StoveHouseTemplate extends WebsiteTemplate {
             }),
             builder.freePage({
                 id: 'ofentausch',
-                name: 'Ofentausch',
-                description: 'Alten Ofen gegen einen neuen tauschen.',
+                name: 'Stove replacement',
+                slug: 'stove-replacement',
+                description: 'Replace an old stove with a new one.',
                 blocks: [
-                    opening('Leistungen', 'Alter Ofen raus, neuer rein', 'Wir bauen aus, entsorgen und schließen den neuen Ofen an.', 'day'),
+                    opening('Services', 'Old stove out, new one in', 'We remove and dispose of the old stove and connect the new one.', 'day'),
                     builder.block('comparisonTable', {
-                        title: 'Was ist dabei?',
-                        firstColumn: 'Nur der Ofen',
-                        secondColumn: 'Mit Schornstein',
+                        title: 'What is included?',
+                        firstColumn: 'Just the stove',
+                        secondColumn: 'With a chimney',
                         rows: [
-                            { name: 'Alten Ofen ausbauen', first: 'Ja', second: 'Ja' },
-                            { name: 'Neuen Ofen anschließen', first: 'Ja', second: 'Ja' },
-                            { name: 'Schornstein erneuern', first: 'Nein', second: 'Ja' },
-                            { name: 'Abnahme begleiten', first: 'Auf Wunsch', second: 'Ja' },
+                            { name: 'Remove the old stove', first: 'Yes', second: 'Yes' },
+                            { name: 'Connect the new stove', first: 'Yes', second: 'Yes' },
+                            { name: 'Renew the chimney', first: 'No', second: 'Yes' },
+                            { name: 'Attend the inspection', first: 'On request', second: 'Yes' },
                         ],
                     }),
                     builder.block('costCalculator'),
@@ -169,30 +166,33 @@ export class StoveHouseTemplate extends WebsiteTemplate {
             }),
             builder.freePage({
                 id: 'schornstein',
-                name: 'Schornstein',
-                description: 'Neuer Schornstein oder Sanierung.',
+                name: 'Chimney',
+                slug: 'chimney',
+                description: 'A new chimney or a renovation.',
                 blocks: [
-                    opening('Leistungen', 'Der passende Schornstein', 'Außen aus Edelstahl oder innen im Schacht. Wir sagen dir, was geht.', 'building'),
-                    builder.block('services', { title: 'Das machen wir für dich', lead: '', look: 'image', picked: builder.first('services', 3) }),
+                    opening('Services', 'The right chimney', 'Stainless steel outside or in the shaft inside. We tell you what is possible.', 'building'),
+                    builder.block('services', { title: 'What we do for you', lead: '', look: 'image', picked: builder.first('services', 3) }),
                     builder.block('enquiry', { forms: ['offer'] }),
                 ],
             }),
             builder.freePage({
                 id: 'fragen',
-                name: 'Häufige Fragen',
-                description: 'Antworten rund um Kauf und Einbau.',
+                name: 'Frequently asked questions',
+                slug: 'questions',
+                description: 'Answers about buying and installing.',
                 blocks: [
-                    opening('Gut zu wissen', 'Fragen und Antworten', 'Deine Frage ist nicht dabei? Ruf uns einfach an.', 'flame'),
-                    builder.block('questions', { title: 'Kauf und Einbau' }),
+                    opening('Good to know', 'Questions and answers', 'Your question is not here? Just give us a call.', 'flame'),
+                    builder.block('questions', { title: 'Buying and installing' }),
                 ],
             }),
             builder.freePage({
                 id: 'partner',
-                name: 'Für Fachpartner',
-                description: 'Zusammenarbeit mit Architekten und Bauträgern.',
+                name: 'For trade partners',
+                slug: 'partners',
+                description: 'Working with architects and developers.',
                 blocks: [
-                    opening('Zusammenarbeit', 'Gemeinsam bauen', 'Für Architekten und Bauträger haben wir feste Ansprechpersonen.', 'new-building'),
-                    builder.block('team', { title: 'Deine Ansprechpersonen', lead: '' }),
+                    opening('Working together', 'Building together', 'Architects and developers have their own contact persons with us.', 'new-building'),
+                    builder.block('team', { title: 'Your contact persons', lead: '' }),
                     builder.block('enquiry', { forms: ['general'] }),
                 ],
             }),

@@ -496,7 +496,7 @@
     display: none;
 }
 .block-post-details h1 {
-    font-size: clamp(34px, 4.4vw, 52px);
+    font-size: calc(clamp(34px, 4.4vw, 52px) * var(--title-fit, 1));
 }
 @media (max-width: 1080px) {
     .site-header-inner {
@@ -569,6 +569,16 @@
     .site-header .logo {
         flex-basis: auto;
     }
+}
+/* Without the menu below it, the name stands beside the actions. */
+.site-header.is-crowded .logo {
+    flex-basis: auto;
+}
+.site-header.is-crowded .site-header-inner {
+    flex-wrap: nowrap;
+}
+.site-header.is-crowded .header-tools {
+    position: static;
 }
 .product-media {
     display: contents;

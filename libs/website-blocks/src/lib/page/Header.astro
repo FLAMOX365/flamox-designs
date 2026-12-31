@@ -1,5 +1,5 @@
 ---
-import { visitParameters } from '@flamox365/website-model';
+import { formatLabel, visitParameters } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikFormField } from '@pixel-brewery/mosaik-elements-astro/components/forms';
 import { MosaikSearchbox } from '@pixel-brewery/mosaik-elements-astro/components/search-box';
@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { page, settings, visit, routes, company } = context;
 const { header } = context.website.globals;
 const { properties } = header;
@@ -23,7 +23,7 @@ const navigation = new WebsiteNavigation(context);
 const groups = properties.menu === 'groups' ? navigation.groups(properties.groups) : [];
 const menu = navigation.menu;
 const visibleLinks = settings.design === 'article' ? 6 : settings.design === 'magazine' ? 8 : 5;
-const sections = groups.length > 0 ? groups : menu.length > visibleLinks ? [{ name: t('Mehr'), links: menu.slice(visibleLinks) }] : [];
+const sections = groups.length > 0 ? groups : menu.length > visibleLinks ? [{ name: intl.header.more, links: menu.slice(visibleLinks) }] : [];
 const mainLinks = groups.length > 0 ? [] : menu.slice(0, visibleLinks);
 const isOverImage = page.blocks.find((block) => block.enabled)?.type === 'hero';
 const productsHref = properties.search ? context.href('products') : undefined;
@@ -34,15 +34,19 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
 
 <header class:list={['site-header', properties.sticky && 'is-sticky', isOverImage && 'is-over-image']} {...blockMarkers(header, context)}>
     <div class="container site-header-inner">
-        <a class:list={['logo', properties.logo === 'plate' && 'is-plate']} href={context.href('home')} aria-label={t('{0}, Startseite', company.name)}>
+        <a
+            class:list={['logo', properties.logo === 'plate' && 'is-plate']}
+            href={context.href('home')}
+            aria-label={formatLabel(intl.header.homePage, company.name)}
+        >
             {(properties.logo === 'both' || properties.logo === 'sign') && (
                 <span class="logo-mark">
                     <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
                 </span>
             )}
-            {properties.logo !== 'sign' && <span class="logo-name">{company.name}</span>}
+            {properties.logo !== 'sign' && <span class:list={['logo-name', company.name.length > 32 && 'is-long']}>{company.name}</span>}
         </a>
-        <nav class="site-navigation" aria-label={t('Hauptmenü')}>
+        <nav class="site-navigation" aria-label={intl.header.mainMenu}>
             {mainLinks.map((link) => (
                 <a href={link.href} aria-current={current(link)}>
                     {link.label}
@@ -70,24 +74,24 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
                     <input type="hidden" {name} {value} />
                 ))}
                 <MosaikFormField class="search-field" name={visitParameters.search}>
-                    <MosaikSearchbox value={visit.searchText} placeholder={t('Ofen oder Marke suchen')} aria-label={t('Öfen suchen')} />
+                    <MosaikSearchbox value={visit.searchText} placeholder={intl.header.searchPlaceholder} aria-label={intl.header.search} />
                 </MosaikFormField>
             </form>
         )}
         <div class="header-tools">
             {phoneHref && (
-                <a class="icon-link phone-link" href={phoneHref} aria-label={t('Anrufen: {0}', company.phone)}>
+                <a class="icon-link phone-link" href={phoneHref} aria-label={formatLabel(intl.header.call, company.phone)}>
                     <mosaik-icon class="icon" icon="call" aria-hidden="true" />
                     <span>{company.phone}</span>
                 </a>
             )}
             {productsHref && settings.design !== 'article' && (
-                <mosaik-button class="icon-button search-link" appearance="outline" href={`${productsHref}#artikelsuche`} aria-label={t('Öfen suchen')}>
+                <mosaik-button class="icon-button search-link" appearance="outline" href={`${productsHref}#artikelsuche`} aria-label={intl.header.search}>
                     <mosaik-icon class="icon" slot="icon" icon="search" aria-hidden="true" />
                 </mosaik-button>
             )}
             {finderHref && (
-                <MosaikButton data-list-count class="icon-button" appearance="outline" href={`${finderHref}#merkliste`} aria-label={t('Merkliste')}>
+                <MosaikButton data-list-count class="icon-button" appearance="outline" href={`${finderHref}#merkliste`} aria-label={intl.wishlist.title}>
                     <mosaik-icon class="icon" slot="icon" icon={context.wishIcon} aria-hidden="true" />
                 </MosaikButton>
             )}
@@ -102,7 +106,7 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
                 </mosaik-button>
             )}
             <details class="mobile-menu">
-                <summary class="icon-button" aria-label={t('Menü')}>
+                <summary class="icon-button" aria-label={intl.header.menu}>
                     <mosaik-icon class="icon" icon="menu" aria-hidden="true" />
                 </summary>
                 <div>
@@ -147,6 +151,49 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
         header?.classList.toggle('is-stuck', header.matches('.is-over-image.is-sticky') && window.scrollY > Math.max(40, notice));
     }
 
+    /** Whether every entry of the menu stands between the name and the actions. */
+    function hasRoom(header: HTMLElement, menu: Element): boolean {
+        const { left, right } = menu.getBoundingClientRect();
+        const name = header.querySelector('.logo')?.lastElementChild?.getBoundingClientRect();
+        const tools = header.querySelector('.header-tools')?.getBoundingClientRect();
+        const isCut = [...menu.children].some((entry) => {
+            const place = entry.getBoundingClientRect();
+            return place.left < left - 1 || place.right > right + 1;
+        });
+        const isCovered = name && tools && name.right > tools.left && name.bottom > tools.top && name.top < tools.bottom;
+        return !isCut && !isCovered;
+    }
+
+    /** Whether the actions end within the header and leave the name uncovered. */
+    function hasRoomForTools(header: HTMLElement): boolean {
+        const name = header.querySelector('.logo')?.getBoundingClientRect();
+        const tools = header.querySelector('.header-tools')?.getBoundingClientRect();
+        if (!tools) return true;
+        const isCovered = name && name.right > tools.left + 1 && name.bottom > tools.top && name.top < tools.bottom;
+        return !isCovered && tools.right <= header.getBoundingClientRect().right;
+    }
+
+    /** A menu that does not fit first moves closer together and then gives way to the button for small screens. */
+    function fitMenu(): void {
+        const header = find();
+        if (!header) return;
+        const menu = header.querySelector('.site-navigation');
+        header.classList.remove('is-tight', 'is-crowded', 'is-narrow', 'is-short');
+        if (menu && !hasRoom(header, menu)) {
+            header.classList.add('is-tight');
+            if (!hasRoom(header, menu)) header.classList.replace('is-tight', 'is-crowded');
+        }
+        for (const step of ['is-narrow', 'is-short']) {
+            if (hasRoomForTools(header)) return;
+            header.classList.add(step);
+        }
+    }
+
+    function fit(): void {
+        fitMenu();
+        update();
+    }
+
     function closeMenus(target: EventTarget | null): void {
         for (const menu of find()?.querySelectorAll('details[open]') ?? []) {
             if (!(target instanceof Node && menu.contains(target))) menu.removeAttribute('open');
@@ -154,11 +201,12 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
     }
 
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    document.addEventListener(PageRefresher.refreshed, update);
+    window.addEventListener('resize', fit);
+    document.addEventListener(PageRefresher.refreshed, fit);
     document.addEventListener('click', ({ target }) => closeMenus(target));
     document.addEventListener('keydown', ({ key }) => {
         if (key === 'Escape') closeMenus(null);
     });
-    update();
+    fit();
+    void document.fonts.ready.then(fit);
 </script>

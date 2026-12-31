@@ -1,16 +1,21 @@
 ---
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import { MosaikDisclosure } from '@pixel-brewery/mosaik-elements-astro/components/disclosure';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { paragraphs } from '../context/formatting.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'questions'>;
 
 const { block, context } = Astro.props;
+const { intl } = context;
 const { properties } = block;
 const actionHref = properties.actionLabel && context.href(properties.actionTarget);
 const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
+const { isLong, names } = shortList(block.properties.questions.length, 8);
+const id = `fragen-${block.id}`;
 ---
 
 <section class:list={['block block-questions', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -28,7 +33,7 @@ const secondHref = properties.secondActionLabel && context.href(properties.secon
             </header>
         )}
         <div>
-            <div class="questions">
+            <div {id} class:list={['questions', names]}>
                 {properties.questions.map(({ question, answer }, position) => (
                     <MosaikDisclosure summary={question} isExpanded={position === 0} caretPosition="after">
                         <div class="answer">
@@ -46,6 +51,22 @@ const secondHref = properties.secondActionLabel && context.href(properties.secon
                     </MosaikDisclosure>
                 ))}
             </div>
+            {isLong && (
+                <div class="more">
+                    <MosaikButton
+                        data-expands={id}
+                        data-more={intl.expansion.showMore}
+                        data-less={intl.expansion.showLess}
+                        class="button is-outlined"
+                        variant="primary"
+                        appearance="outline"
+                        type="button"
+                        aria-expanded={false}
+                    >
+                        <span slot="label">{intl.expansion.showMore}</span>
+                    </MosaikButton>
+                </div>
+            )}
             {(actionHref || secondHref) && (
                 <div class="buttons">
                     {actionHref && (
@@ -73,3 +94,6 @@ const secondHref = properties.secondActionLabel && context.href(properties.secon
         </div>
     </div>
 </section>
+<script>
+    import '../browser/expansion.js';
+</script>

@@ -2,6 +2,7 @@
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { isLongTitle } from '../context/isLongTitle.js';
 
 type Props = IBlockProps<'exhibitionIntro'>;
 
@@ -19,7 +20,7 @@ const picture = await context.image(image);
         )}
         <div class="page-title">
             {kicker && <p class="kicker">{kicker}</p>}
-            <h1>{title}</h1>
+            <h1 class:list={[isLongTitle(title) && 'is-long']}>{title}</h1>
             {lead && <p class="lead">{lead}</p>}
         </div>
     </div>

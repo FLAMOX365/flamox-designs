@@ -31,7 +31,9 @@ export class WebsiteNavigation {
 
     constructor(context: WebsiteContext) {
         this._context = context;
-        this._names = new Map(context.routes.targets(context.categories, context.sites).map(({ value, label }) => [value, label]));
+        const { categories, intl, routes, sites } = context;
+        const contacts = { booking: intl.contactWays.makeAppointment, phone: intl.messages.call, email: intl.messages.writeEmail };
+        this._names = new Map(routes.targets(categories, sites, contacts).map(({ value, label }) => [value, label]));
     }
 
     // #endregion

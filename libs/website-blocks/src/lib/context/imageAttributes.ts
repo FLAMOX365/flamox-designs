@@ -1,4 +1,9 @@
+// #region Imports
+
 import type { IImage } from '@flamox365/website-model';
+import { reiconGallery } from '@pixel-brewery/mosaik-icons/reicon';
+
+// #endregion
 
 /** How a block shows an image. */
 export interface IImageDisplay {
@@ -22,13 +27,18 @@ const spaces = {
     tile: '(max-width: 800px) 48vw, 320px',
 } as const;
 
-/** Collects the attributes of an `img` element. */
+/** Stands in for a record without a picture. The drawing has no shape of its own, so it takes the size every design gives the picture. */
+const placeholder = `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><svg x="37%" y="37%" width="26%" height="26%" viewBox="0 0 24 24" opacity=".7">${reiconGallery.body.replaceAll('currentColor', '#8c857c')}</svg></svg>`,
+)}`;
+
+/** Collects the attributes of an `img` element. A picture without an address becomes a neutral placeholder. */
 export function imageAttributes(image: IImage, { alt = image.alt, eager = false, space = eager ? 'page' : 'half' }: IImageDisplay = {}) {
     return {
-        src: image.src,
+        src: image.src || placeholder,
         srcset: image.srcset,
         sizes: image.srcset ? spaces[space] : undefined,
-        alt,
+        alt: image.src ? alt : '',
         width: image.width,
         height: image.height,
         loading: eager ? 'eager' : 'lazy',

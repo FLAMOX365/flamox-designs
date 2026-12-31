@@ -1,5 +1,6 @@
 ---
 import { visitParameters, WebsiteTheme } from '@flamox365/website-model';
+import { browserLabels } from '../context/browserLabels.js';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { websiteIcon } from '../context/websiteIcon.js';
 import Block from './Block.astro';
@@ -21,7 +22,6 @@ interface Props {
 }
 
 const { context, origin } = Astro.props;
-const { t } = context.texts;
 const { page, settings, visit, website, routes } = context;
 const theme = new WebsiteTheme(settings);
 /* The Mosaik theme reads them after the page is complete. */
@@ -37,7 +37,7 @@ const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.i
 ---
 
 <!doctype html>
-<html lang={context.texts.language} theme-mode={settings.appearance === 'dark' ? 'dark' : 'light'} data-appearance={settings.appearance}>
+<html lang={context.intl.locale} theme-mode={settings.appearance === 'dark' ? 'dark' : 'light'} data-appearance={settings.appearance}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -59,7 +59,7 @@ const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.i
         ))}
         <style is:inline id="website-theme" set:html={theme.styleSheet}></style>
         <slot name="head" />
-        {context.texts.browserTexts && <script is:inline type="application/json" id="website-texts" set:html={context.texts.browserTexts} />}
+        <script is:inline type="application/json" id="website-labels" set:html={browserLabels(context.intl)} />
         <script>
             // The Mosaik elements follow the light or dark mode of the device, when the website asks for that.
             const dark = matchMedia('(prefers-color-scheme: dark)');

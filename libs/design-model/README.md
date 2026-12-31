@@ -2,7 +2,7 @@
 
 The designs that everything shares which customers of an organization see: [website, booking page, emails and PDFs](https://github.com/FLAMOX365/flamox-designs#readme).
 
-The package is plain TypeScript. It knows no framework, loads nothing and contains no translations.
+The package is plain TypeScript. It knows no framework, loads nothing and contains only English texts.
 
 ```ts
 import { findDesign, selectableDesigns } from '@flamox365/design-model';
@@ -22,5 +22,7 @@ const format = findDesign('split').media.email.picture;
 - `defaultDesign`, `defaultFont` and `defaultDesignLook` apply where nothing was chosen.
 
 An application translates names by identifier, for example under `loc.design.designs.<id>.name`, and shows the English text of the package until it has a translation.
+
+`IntlCollection` is the base of the labels of every medium, `formatLabel` fills values into a label. [Texts and translations](https://github.com/FLAMOX365/flamox-designs/blob/main/docs/translations.md) shows their use.
 
 Use identifiers from this directory instead of writing them into an application. A new design then arrives with an update of the packages.

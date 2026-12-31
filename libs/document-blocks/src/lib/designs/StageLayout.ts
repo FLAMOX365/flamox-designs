@@ -126,7 +126,7 @@ export class StageLayout extends DesignLayout {
         // As on the website the text stands at the lower edge of the picture.
         const color = picture ? '#ffffff' : style.onFill;
         const text = stackBlock(12, [
-            this.display(`${this.labels.coverLead} ${content.title}`, 104, 108, { isFitted: true, color }),
+            this.display(`${this.intl.cover.lead} ${content.title}`, 104, 108, { isFitted: true, color }),
             this.text(cover.project, 21, 30, { color }),
         ]).layout(606);
         text.paint(canvas, 94, PAGE_HEIGHT - 72 - text.height);

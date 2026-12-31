@@ -6,6 +6,8 @@ export * from './lib/designs/designs.js';
 export * from './lib/fonts/IFont.js';
 export * from './lib/fonts/fontFaces.js';
 export * from './lib/fonts/fonts.js';
+export * from './lib/intl/IntlCollection.js';
+export * from './lib/intl/formatLabel.js';
 export * from './lib/look/IDesignLook.js';
 export * from './lib/look/IDesignOption.js';
 export * from './lib/look/IGroundColors.js';

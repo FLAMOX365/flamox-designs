@@ -172,7 +172,7 @@ body {
 }
 .block-introduction .prose h2 {
     margin-bottom: 8px;
-    font-size: 22px;
+    font-size: calc(22px * var(--title-fit, 1));
 }
 .side-right .container {
     grid-template-columns: 1fr 150px;
@@ -240,7 +240,8 @@ body {
     border-radius: var(--corner);
     background: var(--background);
 }
-.product-card-image {
+.product-card-image,
+.group .product-card-image {
     aspect-ratio: auto;
     height: 100%;
     min-height: 118px;
@@ -625,7 +626,7 @@ td {
     grid-column: 1/-1;
 }
 .product-summary h1 {
-    font-size: 30px;
+    font-size: calc(30px * var(--title-fit, 1));
     margin: 2px 0 4px;
 }
 .product-options {
@@ -698,7 +699,8 @@ td {
 }
 .group .section-head > div {
     display: flex;
-    gap: 14px;
+    flex-wrap: wrap;
+    column-gap: 14px;
     align-items: baseline;
 }
 .block-project-details .container {
@@ -808,6 +810,13 @@ td {
     .look-image.services {
         grid-template-columns: 1fr 1fr;
     }
+    .sites.count-1 .site-card {
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 16px;
+    }
+    .video .picture {
+        aspect-ratio: 4/3;
+    }
     .block-products .cards,
     .listing-results .cards,
     .group .cards,
@@ -856,12 +865,18 @@ td {
     .calculator-inputs {
         padding: 18px;
     }
-    .block-introduction .container,
-    .side-right .container {
-        grid-template-columns: 96px 1fr;
+    /* The text runs around the small picture and uses the whole width below it. */
+    .block-introduction .container {
+        display: flow-root;
+    }
+    .block-introduction .picture {
+        float: left;
+        width: 96px;
+        margin: 4px 16px 10px 0;
     }
     .side-right .picture {
-        order: 2;
+        float: right;
+        margin: 4px 0 10px 16px;
     }
     .listing-filter {
         padding: 0;
@@ -911,13 +926,31 @@ td {
     .block-similar-products .count-3.count-3 > :last-child {
         display: grid;
     }
-    .site-card .data-list dd {
-        white-space: nowrap;
-    }
 }
 /* Four in a row leave no single picture for the last one. */
 @media (min-width: 1081px) {
     .look-image.services:is(.count-4, .count-7, .count-8) {
         grid-template-columns: repeat(4, 1fr);
+    }
+}
+@media (min-width: 801px) and (max-width: 1080px) {
+    .hero-text {
+        display: block;
+    }
+    .hero-text .buttons {
+        flex-direction: row;
+        margin-top: 14px;
+    }
+    .listing-intro {
+        display: block;
+    }
+    .listing-results .cards {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .categories[class],
+    .people:not(.count-1),
+    .posts,
+    .contact-ways {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

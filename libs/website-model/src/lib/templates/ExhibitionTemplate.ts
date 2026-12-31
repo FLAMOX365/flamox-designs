@@ -10,8 +10,8 @@ export class ExhibitionTemplate extends WebsiteTemplate {
     // #region Fields
 
     public readonly id = 'exhibition';
-    public readonly name = 'Schauraum';
-    public readonly description = 'Die Ausstellung steht im Mittelpunkt und lädt zum Besuch ein.';
+    public readonly name = 'Showroom';
+    public readonly description = 'The showroom takes center stage and invites people to visit.';
 
     // #endregion
 
@@ -28,13 +28,13 @@ export class ExhibitionTemplate extends WebsiteTemplate {
     protected home(builder: WebsiteBuilder): readonly IBlock[] {
         return [
             builder.block('hero', {
-                title: 'Öfen zum Anfassen',
-                lead: 'Komm vorbei, setz dich ans Feuer und vergleiche in Ruhe.',
+                title: 'Stoves to touch and try',
+                lead: 'Come by, sit by the fire and compare at your own pace.',
                 image: 'starter:exhibition',
-                actionLabel: 'Ausstellung ansehen',
+                actionLabel: 'See the exhibition',
                 actionTarget: 'exhibition',
             }),
-            builder.block('products', { title: 'Gerade ausgestellt' }),
+            builder.block('products', { title: 'Currently on display' }),
             builder.block('gallery'),
             builder.block('sites'),
             builder.block('team'),
@@ -44,7 +44,7 @@ export class ExhibitionTemplate extends WebsiteTemplate {
     }
 
     protected override globals(): GlobalAdjustments {
-        return { header: { actionLabel: 'Besuch planen' } };
+        return { header: { actionLabel: 'Plan a visit' } };
     }
 
     // #endregion

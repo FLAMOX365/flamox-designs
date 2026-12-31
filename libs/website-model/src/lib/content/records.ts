@@ -71,9 +71,11 @@ export interface IProduct extends ITechnicalValues {
     /** The series of the manufacturer the product belongs to. */
     readonly series?: string | null;
     readonly features: readonly string[];
-    /** Two facts the product finder needs in every language. */
+    /** Facts the product finder needs in every language. */
     readonly heatsWithPellets?: boolean;
     readonly usesExteriorAir?: boolean;
+    readonly showsLargeFire?: boolean;
+    readonly storesHeat?: boolean;
     /** What the organization recommends, or an empty text. */
     readonly advice: string;
     readonly questions: readonly { readonly question: string; readonly answer: string }[];

@@ -4,7 +4,7 @@ import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, i
 import { form } from '@angular/forms/signals';
 import { anyAdvisor, type BookingSampleView, createBookingSample, type IBookingBrand, type IBookingDesign, type IBookingForm } from '@flamox365/booking-model';
 import { BookingPageComponent } from '../page/BookingPageComponent.js';
-import { BookingTextService } from '../texts/BookingTextService.js';
+import { BOOKING_INTL } from '../intl/BOOKING_INTL.js';
 
 // #endregion
 
@@ -90,7 +90,7 @@ export class BookingPagePreviewComponent {
      */
     public readonly view = input<BookingSampleView>('topic');
 
-    protected readonly page = computed(() => createBookingSample(this.design(), this.brand(), this.locale(), this.text(), this.view()));
+    protected readonly page = computed(() => createBookingSample(this.design(), this.brand(), this.locale(), this.intl(), this.view()));
     protected readonly form = form(
         linkedSignal<IBookingForm>(() => ({
             ...answers,
@@ -99,7 +99,7 @@ export class BookingPagePreviewComponent {
     );
     protected readonly zoom = computed(() => Math.min(1, this.width() / desktopWidth));
 
-    private readonly text = inject(BookingTextService).text;
+    private readonly intl = inject(BOOKING_INTL);
     private readonly width = signal(desktopWidth);
 
     // #endregion

@@ -1,14 +1,17 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
+import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import { blockMarkers, toneClass } from '../context/blockMarkers.js';
 import type { IBlockProps } from '../context/blockProps.js';
 import { pick, productKind } from '../context/formatting.js';
 import { imageAttributes } from '../context/imageAttributes.js';
+import { shortList } from '../context/shortList.js';
 
 type Props = IBlockProps<'exhibitionList'>;
 
 const { block, context } = Astro.props;
-const { t } = context.texts;
+const { intl } = context;
 const { properties } = block;
 const sites = pick(context.sites, properties.picked);
 const products = await context.content.exhibitedProducts(sites.map(({ id }) => id));
@@ -35,12 +38,14 @@ const siteNames = (ids: readonly string[]) =>
         .filter((site) => ids.includes(site.id))
         .map((site) => site.name)
         .join(', ');
+const id = `ausstellung-${block.id}`;
+const { isLong, names } = shortList(groups.length, 6);
 ---
 
 {groups.length > 0 && (
     <section class:list={['block block-exhibition-list', toneClass(block, context)]} {...blockMarkers(block, context)}>
-        <div class="container">
-            {groups.map(({ siteId, title, lead, items }) => (
+        <div {id} class:list={['container', names]}>
+            {groups.map(({ siteId, title, lead, items }, index) => (
                 <div class="group">
                     {(title || lead) && (
                         <header class="section-head">
@@ -50,7 +55,7 @@ const siteNames = (ids: readonly string[]) =>
                             </div>
                         </header>
                     )}
-                    <div class="grid cards">
+                    <div id={`${id}-${index}`} class:list={['grid cards', shortList(items.length, 6).names]}>
                         {items.map((product) => (
                             <article class="product-card">
                                 <a class="product-card-image" href={context.href(`product:${product.id}`)} tabindex="-1" aria-hidden="true">
@@ -63,19 +68,56 @@ const siteNames = (ids: readonly string[]) =>
                                         </h3>
                                         <p class="meta">{bySite ? productKind(product) : siteNames(product.siteIds)}</p>
                                     </div>
-                                    {versionAt(product, siteId) && <p class="meta">{t('Ausgestellt: {0}', versionAt(product, siteId) ?? '')}</p>}
+                                    {versionAt(product, siteId) && (
+                                        <p class="meta">{formatLabel(intl.productLocations.onDisplay, versionAt(product, siteId) ?? '')}</p>
+                                    )}
                                     {properties.until && product.exhibitedUntil && (
                                         <p class="exhibited-until">
                                             <mosaik-icon class="icon" icon="calendarDay" aria-hidden="true" />
-                                            Bis {product.exhibitedUntil}
+                                            {formatLabel(intl.productLocations.until, product.exhibitedUntil)}
                                         </p>
                                     )}
                                 </div>
                             </article>
                         ))}
                     </div>
+                    {shortList(items.length, 6).isLong && (
+                        <div class="more">
+                            <MosaikButton
+                                data-expands={`${id}-${index}`}
+                                data-more={intl.expansion.showMore}
+                                data-less={intl.expansion.showLess}
+                                class="button is-outlined"
+                                variant="primary"
+                                appearance="outline"
+                                type="button"
+                                aria-expanded={false}
+                            >
+                                <span slot="label">{intl.expansion.showMore}</span>
+                            </MosaikButton>
+                        </div>
+                    )}
                 </div>
             ))}
         </div>
+        {isLong && (
+            <div class="container more">
+                <MosaikButton
+                    data-expands={id}
+                    data-more={intl.expansion.showMore}
+                    data-less={intl.expansion.showLess}
+                    class="button is-outlined"
+                    variant="primary"
+                    appearance="outline"
+                    type="button"
+                    aria-expanded={false}
+                >
+                    <span slot="label">{intl.expansion.showMore}</span>
+                </MosaikButton>
+            </div>
+        )}
     </section>
 )}
+<script>
+    import '../browser/expansion.js';
+</script>

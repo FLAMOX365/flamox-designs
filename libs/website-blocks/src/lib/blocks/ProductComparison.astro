@@ -1,4 +1,5 @@
 ---
+import { formatLabel } from '@flamox365/website-model';
 import type { IProduct } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
@@ -10,18 +11,19 @@ import { imageAttributes } from '../context/imageAttributes.js';
 type Props = IBlockProps<'productComparison'>;
 
 const { block, context } = Astro.props;
-const { t, productPrice, formatNumber, productPower, productSize } = context.texts;
+const { intl } = context;
+const { productPrice, formatNumber, productPower, productSize } = context.texts;
 const products = await context.content.products(context.visit.compared);
 const details: readonly (readonly [name: string, value: (product: IProduct) => string])[] = [
-    [t('Bauart'), (product) => product.categoryName],
-    [t('Leistung'), (product) => productPower(product)],
-    [t('Wirkungsgrad'), (product) => (product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`)],
-    [t('Maße'), (product) => productSize(product)],
-    [t('Gewicht'), (product) => (typeof product.weightKg === 'number' ? `${formatNumber(product.weightKg)} kg` : '')],
-    [t('Rauchrohr'), (product) => product.flue ?? ''],
-    [t('Sichtscheibe'), (product) => product.glass ?? ''],
-    [t('Ausstattung'), (product) => product.features.join(', ')],
-    ...(context.settings.prices ? [[t('Preis'), productPrice] as const] : []),
+    [intl.productData.type, (product) => product.categoryName],
+    [intl.productData.power, (product) => productPower(product)],
+    [intl.productData.efficiency, (product) => (product.efficiency === null ? '' : `${formatNumber(product.efficiency)} %`)],
+    [intl.productData.dimensions, (product) => productSize(product)],
+    [intl.productData.weight, (product) => (typeof product.weightKg === 'number' ? `${formatNumber(product.weightKg)} kg` : '')],
+    [intl.productData.flue, (product) => product.flue ?? ''],
+    [intl.productData.glass, (product) => product.glass ?? ''],
+    [intl.productData.features, (product) => product.features.join(', ')],
+    ...(context.settings.prices ? [[intl.productData.price, productPrice] as const] : []),
 ];
 // A detail that none of the products has compares nothing.
 const rows = details.filter(([, value]) => products.some((product) => value(product)));
@@ -64,9 +66,9 @@ const rows = details.filter(([, value]) => products.some((product) => value(prod
                                         variant="primary"
                                         appearance="plain"
                                         type="button"
-                                        aria-label={t('{0} aus dem Vergleich entfernen', product.name)}
+                                        aria-label={formatLabel(intl.productComparison.removeItem, product.name)}
                                     >
-                                        <span slot="label">{t('Entfernen')}</span>
+                                        <span slot="label">{intl.productComparison.remove}</span>
                                     </MosaikButton>
                                 </th>
                             ))}
@@ -77,7 +79,7 @@ const rows = details.filter(([, value]) => products.some((product) => value(prod
                             <tr>
                                 <th scope="row">{name}</th>
                                 {products.map((product) => (
-                                    <td>{value(product) || t('Keine Angabe')}</td>
+                                    <td>{value(product) || intl.productComparison.notSpecified}</td>
                                 ))}
                             </tr>
                         ))}
@@ -87,11 +89,11 @@ const rows = details.filter(([, value]) => products.some((product) => value(prod
         ) : (
             <div class="empty-state">
                 <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
-                <h3>{t('Noch nichts zum Vergleichen')}</h3>
-                <p>{t('Setz bei bis zu drei Öfen einen Haken bei „Vergleichen“.')}</p>
+                <h3>{intl.productComparison.empty}</h3>
+                <p>{intl.productComparison.emptyHint}</p>
                 {context.href('products') && (
                     <mosaik-button class="button is-outlined" variant="primary" appearance="outline" href={context.href('products')}>
-                        <span slot="label">{t('Öfen ansehen')}</span>
+                        <span slot="label">{intl.wishlist.viewProducts}</span>
                     </mosaik-button>
                 )}
             </div>

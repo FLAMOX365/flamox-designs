@@ -27,12 +27,13 @@ One route serves every page of a website.
 ---
 // src/pages/[...path].astro
 import { WebsiteContext, WebsitePage } from '@flamox365/website-blocks';
-import { WebsiteFormat, WebsiteRoutes } from '@flamox365/website-model';
+import { WebsiteFormat, WebsiteIntl, WebsiteRoutes } from '@flamox365/website-model';
 
+const intl = new WebsiteIntl('de').translate((label) => translator.translate(`website.${label}`));
 const website = new WebsiteFormat().parse(await loadPublishedWebsite(Astro.url.hostname));
-const routes = new WebsiteRoutes(website, { bookingUrl: 'https://…', enquiryUrl: '/anfrage', references });
+const routes = new WebsiteRoutes(website, { bookingUrl: 'https://…', enquiryUrl: '/enquiry', references });
 const visit = routes.resolve(Astro.url);
-const context = visit && (await WebsiteContext.load({ website, content, routes, visit }));
+const context = visit && (await WebsiteContext.load({ website, content, routes, visit, intl }));
 if (!context) return new Response(null, { status: 404 });
 ---
 
@@ -46,9 +47,9 @@ if (!context) return new Response(null, { status: 404 });
 
 ## Own words
 
-The website itself says a few things, such as the labels of a form. `visitorTextGroups` lists these texts by area. `IWebsite.texts` replaces single ones: the key is the German text, the value the own words. A missing or blank value keeps the usual words in the language of the website. Placeholders such as `{0}` stand for a value and belong into the own words as well.
+The website itself says a few things, such as the labels of a form. These are the labels of `WebsiteIntl`, English until your application assigns its translations; [Texts and translations](translations.md) shows how. `websiteTextAreas` lists them by area. `IWebsite.texts` replaces single ones for one website: the key is the label, for example `enquiry.send`, the value the own words. Assign them after the translations: `intl.assign(website.texts)`. Placeholders such as `{0}` stand for a value and belong into the own words as well.
 
-Use `visitorText` for messages of your host, for example for an unknown page, so that own words apply there too.
+Use the same `intl` for messages of your host, for example for an unknown page, so that own words apply there too.
 
 ## Content
 
@@ -59,6 +60,8 @@ A block with an empty selection shows every record of its kind, including record
 Load each page once: requests of several blocks for the same data are worth a small cache per request.
 
 The product list shows 24 products per page, and the address names the page (`seite`). `searchProducts` therefore receives `skip` and `take`: return only this part of the found products, but count all of them in `total` and in the filters. The enquiry form offers a selection of up to 100 products. With more products it offers only the product the visitor comes from, and otherwise asks for the name in the field `model`.
+
+Pass lists complete, whatever their length. Long ones start with their first entries, for example 24 manufacturers, 12 categories or 6 sites, and a button shows the rest. Every entry stays in the page, for search engines and for visitors without JavaScript.
 
 A catalog can offer hundreds of choices, for example colors or door frames, and most of them belong to a few products. `choices` therefore stays empty until the visitor searches or filters. Then it holds at most eight choices, each offered by at least every tenth found product and with 2 to 12 values left. What the visitor chose always stays, so it can be taken back. `StaticWebsiteContent` does this already; an application with its own `searchProducts` has to limit `choices` itself, because the list draws every choice it receives.
 
@@ -78,7 +81,7 @@ Forms send a normal `POST` request to `enquiryUrl`. The fields `kind`, `page` an
 
 With scripts the form is sent in the background, and only the form changes. The part behind `#` leads visitors without scripts back to the form.
 
-[`anfrage.ts`](../apps/showcase/src/pages/anfrage.ts) of the showcase contains the complete way back.
+[`enquiry.ts`](../apps/showcase/src/pages/enquiry.ts) of the showcase contains the complete way back.
 
 ## Map of the sites
 

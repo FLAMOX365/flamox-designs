@@ -135,18 +135,18 @@ export class WebsiteRoutes {
      *
      * @param categories - The categories of the organization.
      * @param sites - The sites of the organization.
+     * @param contacts - The names of the ways to reach the organization.
      */
-    public targets(categories: readonly ICategory[], sites: readonly ISite[]): { readonly value: string; readonly label: string }[] {
-        const contacts: readonly [ContactKind, string][] = [
-            ['booking', 'Termin vereinbaren'],
-            ['phone', 'Anrufen'],
-            ['email', 'E-Mail schreiben'],
-        ];
+    public targets(
+        categories: readonly ICategory[],
+        sites: readonly ISite[],
+        contacts: Readonly<Record<ContactKind, string>> = { booking: 'Make an appointment', phone: 'Call', email: 'Write an email' },
+    ): { readonly value: string; readonly label: string }[] {
         return [
             ...this._website.pages.filter((page) => !this.recordKind(page)).map((page) => ({ value: page.id, label: page.name })),
             ...categories.map((category) => ({ value: WebsiteTarget.record('category', category.id), label: category.name })),
             ...sites.map((site) => ({ value: WebsiteTarget.record('site', site.id), label: site.name })),
-            ...contacts.map(([value, label]) => ({ value, label })),
+            ...Object.entries(contacts).map(([value, label]) => ({ value, label })),
         ];
     }
 

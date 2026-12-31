@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { block, context } = Astro.props;
+const { emptyBlock } = context.intl;
 /* Every component accepts exactly the block type it is listed under. */
 const components = blockComponents as unknown as Readonly<Partial<Record<string, (props: Props) => unknown>>>;
 const Component = block.enabled ? components[block.type] : undefined;
@@ -25,7 +26,7 @@ const reason = Component && blockDefinition(block.type).emptyReason(block.proper
             <section class="block block-empty" {...blockMarkers(block, context)}>
                 <div class="container">
                     <p>
-                        {context.texts.t('Dieser Abschnitt ist leer und erscheint nicht auf der Webseite.')} {reason}
+                        {emptyBlock.notice} {emptyBlock[reason]}
                     </p>
                 </div>
             </section>

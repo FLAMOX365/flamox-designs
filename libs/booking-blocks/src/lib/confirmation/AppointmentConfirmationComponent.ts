@@ -15,7 +15,7 @@ import {
 import { IconComponent } from '@pixel-brewery/mosaik-elements-angular/components/icon';
 import { SuccessStateComponent } from '@pixel-brewery/mosaik-elements-angular/components/success';
 import { TextComponent } from '@pixel-brewery/mosaik-elements-angular/components/text';
-import { BookingTextService } from '../texts/BookingTextService.js';
+import { BOOKING_INTL } from '../intl/BOOKING_INTL.js';
 import { describeAppointment } from './describeAppointment.js';
 
 // #endregion
@@ -51,8 +51,8 @@ export class AppointmentConfirmationComponent {
     public readonly locale = input.required<string>();
     public readonly celebrate = input(false);
 
-    protected readonly text = inject(BookingTextService).text;
-    protected readonly confirmation = computed(() => describeAppointment(this.appointment(), this.locale(), this.text()));
+    protected readonly intl = inject(BOOKING_INTL);
+    protected readonly confirmation = computed(() => describeAppointment(this.appointment(), this.locale(), this.intl()));
 
     protected readonly clockTransition = { type: 'spring', visualDuration: 0.9, bounce: 0.18 } as const;
 
