@@ -41,7 +41,7 @@
     "dependencies": {
         "@flamox365/design-model": "workspace:^",
         "@flamox365/email-model": "workspace:^",
-        "cheerio": "^1.2.0"
+        "parse5": "^8.1.1"
     },
     "publishConfig": {
         "registry": "https://npm.pkg.github.com",

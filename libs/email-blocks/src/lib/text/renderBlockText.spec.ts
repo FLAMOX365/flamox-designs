@@ -37,6 +37,7 @@ describe('renderBlockText', () => {
             'Mail a@example.org',
         ],
         ['rich text without markup', { kind: 'DYNAMIC_CONTENT', html: '<p>One</p>\n<ul><li>Two &amp; three</li></ul>' }, 'One Two & three'],
+        ['rich text around damaged characters', { kind: 'DYNAMIC_CONTENT', html: '<p>One\udc00\udc00</p> <p>two</p>' }, 'One\udc00\udc00 two'],
     ])('writes %s', (_name, block, text) => {
         expect(renderBlockText(block)).toBe(text);
     });
