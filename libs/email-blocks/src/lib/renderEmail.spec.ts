@@ -246,6 +246,12 @@ describe('renderEmail', () => {
         expect(html).not.toContain('<b>Sender');
     });
 
+    it('keeps the alignment that the cells of a table were given', () => {
+        const html = '<table><tr><th>Item</th><th align="right">Price</th></tr><tr><td>Panel</td><td align="right">10</td></tr></table>';
+        const cells = render({}, { blocks: [{ kind: 'DYNAMIC_CONTENT', html }] }).match(/<t[hd][^>]*>(?=Item|Price|Panel|10)/gu) ?? [];
+        expect(cells.map((cell) => /text-align:(\w+)/u.exec(cell)?.[1])).toEqual(['left', 'right', undefined, 'right']);
+    });
+
     it('keeps a document number on one line', () => {
         const html = render({}, { blocks: [{ kind: 'HEADING', text: 'Angebot AN-2027-0311: bitte prüfen' }] });
 

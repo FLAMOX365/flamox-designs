@@ -1,7 +1,8 @@
 // #region Imports
 
 import type { MailBlock, MailBlockKind, MailBlockOf } from '@flamox365/email-model';
-import { load } from 'cheerio';
+import { parseFragment } from 'parse5';
+import { nodesBelow } from '../html/nodesBelow.js';
 import { renderLineText } from './renderLineText.js';
 
 // #endregion
@@ -21,7 +22,12 @@ const renderers: TextRenderers = {
     SPACER: () => '',
     SIGNATURE: ({ text, lines }) => [text, ...lines.map(renderLineText)].filter(Boolean).join('\n'),
     FOOTNOTE: ({ text }) => text,
-    DYNAMIC_CONTENT: ({ html }) => load(html, { xmlMode: false }, false).root().text().replace(/\s+/gu, ' ').trim(),
+    DYNAMIC_CONTENT: ({ html }) =>
+        [...nodesBelow(parseFragment(html))]
+            .map((node) => ('value' in node ? node.value : ''))
+            .join('')
+            .replace(/\s+/gu, ' ')
+            .trim(),
 };
 
 /**
