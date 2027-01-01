@@ -83,6 +83,8 @@ export class WebsiteRoutes {
                 return company?.phone ? `tel:${company.phone.replace(/[^\d+]/gu, '')}` : undefined;
             case 'email':
                 return company?.email ? `mailto:${encodeURIComponent(company.email).replace('%40', '@')}` : undefined;
+            case 'link':
+                return parsed.id;
             case 'page':
                 return this.page(parsed.id);
             case 'category':

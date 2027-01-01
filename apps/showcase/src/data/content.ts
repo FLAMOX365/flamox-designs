@@ -17,6 +17,16 @@ const portrait = (id: string, name: string): IImage => ({ src: `/people/${id}.sv
 
 const post = (record: Omit<IPost, 'image'>, image: string): IPost => ({ ...record, image: starterImage(image) });
 
+/** An invented logo: three logs beside the name. */
+const logo = (text: string, accent: string): IImage => ({
+    src: `data:image/svg+xml,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80"><g fill="none" stroke="${accent}" stroke-width="6"><circle cx="22" cy="56" r="17"/><circle cx="60" cy="56" r="17"/><circle cx="41" cy="23" r="17"/></g><text x="92" y="52" fill="${text}" font-family="Georgia,serif" font-size="30" font-style="italic" textLength="196">Sample Stoves</text></svg>`,
+    )}`,
+    alt: 'Sample Stoves',
+    width: 300,
+    height: 80,
+});
+
 /** Every organization writes its own legal texts. */
 export const sampleLegalText = 'Sample Stoves\n12 Sample Street\n12345 Sampletown\n\nThis is where the text goes that the company enters itself.';
 
@@ -31,12 +41,12 @@ export const sampleData: IWebsiteData = {
             { name: 'Facebook', url: 'https://www.example.com/facebook' },
         ],
         quickFacts: [
-            { icon: 'clock', title: 'Open today until 18:00', text: 'Sampletown, 12 Sample Street' },
-            { icon: 'call', title: '030 1234567', text: 'Just give us a call', target: 'phone' },
-            { icon: 'calendarDay', title: 'Next free appointment', text: 'Tomorrow at 10:30', target: 'booking' },
+            { icon: 'clock', text: 'Today until 18:00' },
+            { icon: 'call', text: '030 1234567', target: 'phone' },
+            { icon: 'calendarDay', target: 'booking' },
         ],
     },
-    images: {},
+    images: { logo: logo('#1f1e1d', '#b4532a'), 'logo-dark': logo('#ffffff', '#f0a06a') },
     products,
     categories: [
         {

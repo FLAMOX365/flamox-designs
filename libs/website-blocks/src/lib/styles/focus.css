@@ -4,6 +4,8 @@
     --section-space: calc(clamp(64px, 9vw, 128px) * var(--spacing, 1));
     --title-1: clamp(36px, 4.8vw, 60px);
     --title-2: clamp(28px, 3.1vw, 40px);
+    --logo-width: 280px;
+    --logo-height: 60px;
 }
 .site-header {
     border: 0;
@@ -413,9 +415,6 @@
     text-align: center;
 }
 .product-price .buttons {
-    justify-content: center;
-}
-.swatches {
     justify-content: center;
 }
 .product-options {

@@ -1,5 +1,6 @@
 // #region Imports
 
+import { tableRow } from '../fields/TableRowsField.js';
 import type { IBlock, IPage } from '../website/IWebsite.js';
 import type { WebsiteBuilder } from './WebsiteBuilder.js';
 import { WebsiteTemplate, type GlobalAdjustments } from './WebsiteTemplate.js';
@@ -81,7 +82,6 @@ export class StoveHouseTemplate extends WebsiteTemplate {
         const categories = builder.first('categories', 8).map((id) => `category:${id}`);
         return {
             header: {
-                logo: 'plate',
                 breadcrumbs: true,
                 menu: 'groups',
                 groups: [
@@ -151,13 +151,15 @@ export class StoveHouseTemplate extends WebsiteTemplate {
                     opening('Services', 'Old stove out, new one in', 'We remove and dispose of the old stove and connect the new one.', 'day'),
                     builder.block('comparisonTable', {
                         title: 'What is included?',
-                        firstColumn: 'Just the stove',
-                        secondColumn: 'With a chimney',
+                        columns: [
+                            { id: 'first', name: 'Just the stove' },
+                            { id: 'second', name: 'With a chimney' },
+                        ],
                         rows: [
-                            { name: 'Remove the old stove', first: 'Yes', second: 'Yes' },
-                            { name: 'Connect the new stove', first: 'Yes', second: 'Yes' },
-                            { name: 'Renew the chimney', first: 'No', second: 'Yes' },
-                            { name: 'Attend the inspection', first: 'On request', second: 'Yes' },
+                            tableRow('Remove the old stove', 'Yes', 'Yes'),
+                            tableRow('Connect the new stove', 'Yes', 'Yes'),
+                            tableRow('Renew the chimney', 'No', 'Yes'),
+                            tableRow('Attend the inspection', 'On request', 'Yes'),
                         ],
                     }),
                     builder.block('costCalculator'),

@@ -14,7 +14,7 @@ type Values = Record<string, unknown>;
 
 interface IStoredWebsite {
     readonly settings: Values;
-    readonly globals: { readonly consent: { readonly properties: Values } };
+    readonly globals: Readonly<Record<'consent' | 'header', { readonly properties: Values }>>;
     readonly pages: [IStoredPage, IStoredPage, ...IStoredPage[]];
 }
 
@@ -26,6 +26,7 @@ interface IStoredPage {
 interface IStoredBlock {
     id: string;
     type: string;
+    readonly enabled: boolean;
     readonly properties: Values;
 }
 
@@ -54,6 +55,33 @@ describe('WebsiteFormat', () => {
     it('fills a setting that did not exist when the website was saved', () => {
         const website = format.parse(changed(({ globals }) => delete globals.consent.properties['measure']));
         expect(website.globals.consent.properties.measure).toBe(false);
+    });
+
+    it('keeps the two fixed columns that a table had in older versions', () => {
+        const stored = changed(({ pages }) => {
+            const { columns: _, ...properties } = blockDefinition('comparisonTable').createProperties();
+            const rows = [{ name: 'Sweep', first: 'Yes', second: 'No' }];
+            pages[0].blocks.push({
+                id: 'table',
+                type: 'comparisonTable',
+                enabled: true,
+                properties: { ...properties, firstColumn: 'Basic', secondColumn: 'Full', rows },
+            });
+        });
+        const table = format.parse(stored).pages[0]?.blocks.at(-1)?.properties;
+        expect(table).toMatchObject({
+            columns: [
+                { id: 'first', name: 'Basic' },
+                { id: 'second', name: 'Full' },
+            ],
+            rows: [{ name: 'Sweep', first: 'Yes', second: 'No', third: '' }],
+        });
+        expect(table).not.toHaveProperty('firstColumn');
+    });
+
+    it('shows the logo where an older website had the name on a sign', () => {
+        const website = format.parse(changed(({ globals }) => (globals.header.properties['logo'] = 'plate')));
+        expect(website.globals.header.properties.logo).toBe('sign');
     });
 
     it('adds a section that did not exist when the website was saved, but keeps it hidden', () => {

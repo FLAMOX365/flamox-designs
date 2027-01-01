@@ -145,7 +145,9 @@ export class PageRefresher {
         const typed = search?.value;
         const selection = search?.shadowRoot?.querySelector('input')?.selectionStart ?? null;
         const open = [...document.querySelectorAll<HTMLDetailsElement>('details[id][open]')].map((details) => details.id);
-        const { scrollX, scrollY } = window;
+        const pageOf = (source: Document) => source.querySelector('main')?.className;
+        // The position belongs to the page before, so another page starts at its top.
+        const { scrollX, scrollY } = isPage && pageOf(next) !== pageOf(document) ? { scrollX: 0, scrollY: 0 } : window;
 
         for (const script of this.scripts(document)) this._startedScripts.add(this.scriptKey(script));
         const scripts = this.scripts(next);

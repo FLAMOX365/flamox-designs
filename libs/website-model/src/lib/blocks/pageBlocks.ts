@@ -62,6 +62,21 @@ export const pageBlocks = {
                     { value: 'choices', label: 'Everything you can choose, such as the color' },
                 ],
             }),
+            perRow: new ChoiceField({
+                label: 'Filters per row',
+                compact: true,
+                options: [
+                    { value: 'auto', label: 'Automatic' },
+                    { value: '2', label: '2' },
+                    { value: '3', label: '3' },
+                    { value: '4', label: '4' },
+                    { value: '5', label: '5' },
+                    { value: '6', label: '6' },
+                ],
+                value: 'auto',
+                hint: 'On small screens, fewer filters stand in a row.',
+                requires: { ignoredBy: ['split', 'article', 'compact'], reason: 'In this design, the filters stand one below the other beside the stoves.' },
+            }),
         },
     }),
     listingResults: new BlockDefinition({
@@ -207,7 +222,7 @@ export const pageBlocks = {
             kicker: kicker(),
             title: title('Our exhibition'),
             lead: lead('Give us a quick call if you want to see a certain stove burning.'),
-            image: image('starter:exhibition'),
+            image: image('starter:exhibition', 'pageHead'),
         },
     }),
     exhibitionList: new BlockDefinition({
@@ -255,7 +270,7 @@ export const pageBlocks = {
         fields: {
             kicker: kicker(),
             lead: lead('Come by and get advice.', 'Text', 600),
-            image: image('starter:exhibition'),
+            image: image('starter:exhibition', 'pageHead'),
         },
     }),
     siteHours: new BlockDefinition({
@@ -273,6 +288,7 @@ export const pageBlocks = {
         fields: {
             images: new ImageListField({
                 label: 'Images',
+                place: 'gallery',
                 hint: 'A location’s own pictures replace these.',
                 value: ['starter:exhibition', 'starter:loft', 'starter:country-house'],
                 optional: true,

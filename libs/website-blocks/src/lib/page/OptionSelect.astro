@@ -1,18 +1,34 @@
 ---
-import { MosaikSelect, MosaikSelectItem } from '@pixel-brewery/mosaik-elements-astro/components/select';
+import { MosaikSelect, MosaikSelectItem, MosaikSelectItemVisual } from '@pixel-brewery/mosaik-elements-astro/components/select';
+import { optionSignStyle } from '../context/optionSignStyle.js';
 
 /** A select with many options. The page only carries the chosen one as an element, the browser adds the others from their names. */
 interface Props {
     /** The name of the field, when the form field around it does not show one itself. */
     readonly label?: string;
     readonly value: string;
-    readonly options: readonly { readonly value: string; readonly label: string }[];
+    /** The sign is a CSS background, for example a color or the picture of a material. */
+    readonly options: readonly { readonly value: string; readonly label: string; readonly sign?: string }[];
+    readonly disabled?: boolean;
 }
 
-const { label, value, options } = Astro.props;
+const { label, value, options, disabled = false } = Astro.props;
 const chosen = options.find((option) => option.value === value) ?? options[0];
+const names = options.map(({ value, label, sign }) => (sign ? [value, label, sign] : [value, label]));
 ---
 
-<MosaikSelect aria-label={label} value={chosen?.value ?? ''} data-options={JSON.stringify(options.map(({ value, label }) => [value, label]))}>
-    {chosen && <MosaikSelectItem value={chosen.value} label={chosen.label} />}
+<MosaikSelect aria-label={label} value={chosen?.value ?? ''} {disabled} data-options={JSON.stringify(names)}>
+    {chosen && (
+        <MosaikSelectItem value={chosen.value} label={chosen.label}>
+            {chosen.sign && (
+                <>
+                    <i slot="start" style={optionSignStyle(chosen.sign)} />
+                    <MosaikSelectItemVisual slot="selection">
+                        <i slot="start" style={optionSignStyle(chosen.sign)} />
+                        {chosen.label}
+                    </MosaikSelectItemVisual>
+                </>
+            )}
+        </MosaikSelectItem>
+    )}
 </MosaikSelect>

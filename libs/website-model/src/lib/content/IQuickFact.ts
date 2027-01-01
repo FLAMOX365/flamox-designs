@@ -5,8 +5,9 @@
  */
 export interface IQuickFact {
     readonly icon: 'clock' | 'call' | 'calendarDay';
-    readonly title: string;
-    readonly text: string;
+    /** Without an own title or text the website uses the words of `QuickFactsIntl` for the icon. */
+    readonly title?: string;
+    readonly text?: string;
     /** A destination as `WebsiteTarget` describes it. */
     readonly target?: string;
 }

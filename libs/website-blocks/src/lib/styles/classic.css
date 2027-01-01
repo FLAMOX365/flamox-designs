@@ -81,18 +81,6 @@ h3 {
 .site-header-inner {
     min-height: 82px;
 }
-.logo.is-plate {
-    background: light-dark(#2e2620, #120e0b);
-    color: #fff;
-    border-radius: 2px;
-    padding: 9px 13px;
-    font: italic 800 20px/1.1 var(--text-font);
-    letter-spacing: -0.01em;
-    min-height: 42px;
-}
-.footer-company .logo.is-plate {
-    width: fit-content;
-}
 .site-navigation {
     gap: 16px;
 }
@@ -491,7 +479,6 @@ h3 {
     padding: 0 0 18px;
     max-width: 587px;
     color: var(--text-muted);
-    margin-top: -8px;
 }
 .block-questions .buttons {
     margin-top: 26px;
@@ -780,9 +767,6 @@ h3 {
     .site-navigation summary {
         font-size: 13px;
     }
-    .logo.is-plate {
-        font-size: 17px;
-    }
 }
 @media (max-width: 800px) {
     .block-hero {
@@ -829,11 +813,6 @@ h3 {
     }
     .advisor .picture {
         width: 104px;
-    }
-    .logo.is-plate {
-        font-size: 16px;
-        padding: 8px 10px;
-        min-height: 36px;
     }
     .site-footer > .container:first-child {
         grid-template-columns: 1fr 1fr;

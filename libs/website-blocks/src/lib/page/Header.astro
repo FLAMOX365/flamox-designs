@@ -8,6 +8,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { WebsiteNavigation, type INavigationLink } from '../context/WebsiteNavigation.js';
 import { blockMarkers } from '../context/blockMarkers.js';
+import Logo from './Logo.astro';
 
 /** Logo, menu and actions. */
 interface Props {
@@ -34,18 +35,7 @@ const current = (link: INavigationLink) => (link.current ? 'page' : undefined);
 
 <header class:list={['site-header', properties.sticky && 'is-sticky', isOverImage && 'is-over-image']} {...blockMarkers(header, context)}>
     <div class="container site-header-inner">
-        <a
-            class:list={['logo', properties.logo === 'plate' && 'is-plate']}
-            href={context.href('home')}
-            aria-label={formatLabel(intl.header.homePage, company.name)}
-        >
-            {(properties.logo === 'both' || properties.logo === 'sign') && (
-                <span class="logo-mark">
-                    <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
-                </span>
-            )}
-            {properties.logo !== 'sign' && <span class:list={['logo-name', company.name.length > 32 && 'is-long']}>{company.name}</span>}
-        </a>
+        <Logo {context} eager />
         <nav class="site-navigation" aria-label={intl.header.mainMenu}>
             {mainLinks.map((link) => (
                 <a href={link.href} aria-current={current(link)}>

@@ -87,7 +87,8 @@ export abstract class Field<TValue = unknown> {
         const required = page ? website.pages.find((candidate) => candidate.id === page) : undefined;
         if (required && !required.enabled) return { available: false, reason: 'The page “{0}” has to be turned on for this.', page: required.name };
         if (prices && !website.settings.prices) return { available: false, reason: 'Prices need to be turned on for this.' };
-        if (property && (equals === undefined ? !properties[property] : properties[property] !== equals)) return { available: false };
+        const value = property && properties[property];
+        if (property && (equals === undefined ? !value : ![equals].flat().includes(value as string))) return { available: false };
         return { available: true };
     }
 

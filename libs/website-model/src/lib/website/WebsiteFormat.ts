@@ -74,7 +74,7 @@ export class WebsiteFormat {
      * @throws A ZodError that names every invalid value.
      */
     public parse(value: unknown): IWebsite {
-        return this.withoutStarterSearch(this._schema.parse(this.withNewSections(value)));
+        return this.withoutStarterSearch(this._schema.parse(this.withNewSections(this.upgraded(value))));
     }
 
     /**
@@ -101,6 +101,21 @@ export class WebsiteFormat {
     /** Explains why a block has nothing to show. */
     public emptyReason(block: IBlock, website: IFieldContext, references?: IWebsiteReferences): MissingContent | undefined {
         return blockDefinition(block.type).emptyReason(block.properties, website, references);
+    }
+
+    /** Turns the properties that older versions stored differently into those of this version. */
+    private upgraded(value: unknown): unknown {
+        const { globals, pages } = (value ?? {}) as Partial<IWebsite>;
+        if (!globals || !Array.isArray(pages)) return value;
+        const upgrade = (block: IBlock): IBlock =>
+            block?.properties && Object.hasOwn(blockDefinitions, block.type)
+                ? ({ ...block, properties: blockDefinition(block.type).upgrade(block.properties) } as IBlock)
+                : block;
+        return {
+            ...(value as IWebsite),
+            globals: Object.fromEntries(Object.entries(globals).map(([name, block]) => [name, upgrade(block as IBlock)])),
+            pages: (pages as readonly IPage[]).map((page) => (Array.isArray(page?.blocks) ? { ...page, blocks: page.blocks.map(upgrade) } : page)),
+        };
     }
 
     private withNewSections(value: unknown): unknown {

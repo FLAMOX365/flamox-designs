@@ -15,6 +15,9 @@ export class EmptyBlockIntl extends ElementIntlBase {
     public entry = 'Add at least one entry.';
     public picture = 'Choose at least one image.';
     public video = 'Paste a link from YouTube or Vimeo.';
+    /** Stands for the filters that depend on the products found. */
+    public choices = 'Color, equipment and more';
+    public filter = 'Visitors see the values as soon as there are matching stoves.';
 
     // #endregion
 

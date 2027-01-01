@@ -38,7 +38,7 @@ Nx monorepo for the designs of FLAMOX365 and the blocks that draw them on websit
 
 - The packages never load data on their own. Content comes through `IWebsiteContent`.
 - Never put data of real organizations, credentials, API addresses, tenants, permissions or protected images into this public repository.
-- There is no shop: no cart, no order, no payment. There is no free HTML and no free address in a link.
+- There is no shop: no cart, no order, no payment. There is no free HTML. An address of its own in a link always passes `WebAddress`, so it never runs a script.
 
 ## Code
 

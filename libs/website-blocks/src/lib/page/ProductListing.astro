@@ -8,6 +8,7 @@ import '@pixel-brewery/mosaik-elements-foundation/components/badge';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/card';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
+import '@pixel-brewery/mosaik-elements-foundation/components/toolbar';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { blockMarkers } from '../context/blockMarkers.js';
 import { pick, productKind } from '../context/formatting.js';
@@ -62,21 +63,19 @@ const visible = (entries: readonly IFilterOption[], chosen: readonly string[]) =
         .filter(({ value, count }) => count > 0 || chosen.includes(value))
         .map(({ value, count, label, range }) => ({ value, label: `${range ? formatRange(range) : label} (${formatNumber(count)})` }));
 const picked = filter?.properties.picked ?? [];
-const filters = [
-    ...picked.flatMap((id) =>
-        id === 'choices' || (id === 'price' && !settings.prices)
-            ? []
-            : [{ parameter: visitParameters[id], name: filterNames[id], chosen: query.filters[id] ?? [], values: options[id] }],
-    ),
-    ...(picked.includes('choices') ? choices : []).map(({ name, label, options: values }) => ({
-        parameter: name,
-        name: label,
-        chosen: query.choices?.[name] ?? [],
-        values,
-    })),
-]
+const choiceFilters = choices.map(({ name, label, options: values }) => ({ parameter: name, name: label, chosen: query.choices?.[name] ?? [], values }));
+/* In the designer, one field stands for the choices that depend on the products found. */
+const examples = [{ parameter: 'choices', name: intl.emptyBlock.choices, chosen: [], values: [] }];
+const filters = picked
+    .flatMap((id) => {
+        if (id === 'choices') return context.editing && choiceFilters.length === 0 ? examples : choiceFilters;
+        if (id === 'price' && !settings.prices) return [];
+        return [{ parameter: visitParameters[id], name: filterNames[id], chosen: query.filters[id] ?? [], values: options[id] }];
+    })
     .map((entry) => ({ ...entry, values: visible(entry.values, entry.chosen) }))
-    .filter(({ values }) => values.length > 0);
+    /* The designer shows every picked filter, so that their order and rows can be seen without matching products. */
+    .filter(({ values }) => values.length > 0 || context.editing);
+const perRow = filter?.properties.perRow ?? 'auto';
 const isSide = ['split', 'article', 'compact'].includes(settings.design);
 const active = [
     ...(Object.keys(filterNames) as ProductFilter[]).map((id) => ({ parameter: visitParameters[id], chosen: query.filters[id] ?? [] })),
@@ -169,13 +168,26 @@ const address = routes.page(page.id);
                             {selectedCount > 0 && ` (${selectedCount})`}
                         </span>
                     </summary>
-                    <div class:list={['filters', isSide ? 'is-side' : 'is-row', `count-${filters.length}`]}>
+                    <div
+                        class:list={['filters', isSide ? 'is-side' : 'is-row', `count-${filters.length}`, perRow !== 'auto' && 'has-rows']}
+                        style={perRow === 'auto' ? undefined : `--per-row: ${perRow}`}
+                    >
                         {filters.map(({ parameter, name, chosen, values }) =>
-                            isSide ? (
+                            isSide && values.length === 0 ? (
+                                <div class="named-field">
+                                    <p class="field-name">{name}</p>
+                                    <p class="meta">{intl.emptyBlock.filter}</p>
+                                </div>
+                            ) : isSide ? (
                                 <CheckList {context} name={parameter} label={name} {chosen} {values} />
                             ) : (
                                 <NamedField label={name} name={parameter}>
-                                    <OptionSelect label={name} value={chosen[0] ?? ''} options={[{ value: '', label: intl.productListing.all }, ...values]} />
+                                    <OptionSelect
+                                        label={name}
+                                        value={chosen[0] ?? ''}
+                                        options={[{ value: '', label: intl.productListing.all }, ...values]}
+                                        disabled={values.length === 0}
+                                    />
                                 </NamedField>
                             ),
                         )}
@@ -308,9 +320,18 @@ const address = routes.page(page.id);
         )}
     </form>
     {results?.properties.compare && finderHref && (
-        <mosaik-button class="button comparison-link" variant="primary" appearance="solid" href={`${finderHref}#vergleich`} hidden>
-            <span slot="label">{formatLabel(intl.productListing.viewComparison, 0)}</span>
-        </mosaik-button>
+        <mosaik-toolbar class="comparison-bar" aria-label={intl.productListing.compare} inert>
+            <p slot="start" role="status">
+                <strong data-comparison-count />
+                <span class="meta" data-comparison-hint />
+            </p>
+            <mosaik-button slot="end" class="button is-text" variant="primary" appearance="plain" data-clear-list="comparison">
+                <span slot="label">{intl.productListing.clearComparison}</span>
+            </mosaik-button>
+            <mosaik-button slot="end" class="button" variant="primary" appearance="solid" href={`${finderHref}#vergleich`} data-opens-comparison>
+                <span slot="label">{formatLabel(intl.productListing.viewComparison, 0)}</span>
+            </mosaik-button>
+        </mosaik-toolbar>
     )}
 </section>
 <script>

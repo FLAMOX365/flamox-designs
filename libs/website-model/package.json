@@ -42,7 +42,7 @@
     },
     "dependencies": {
         "@flamox365/design-model": "workspace:^",
-        "@pixel-brewery/mosaik-elements": "^0.1.289",
+        "@pixel-brewery/mosaik-elements": "^0.1.290",
         "zod": "^4.6.7"
     },
     "publishConfig": {

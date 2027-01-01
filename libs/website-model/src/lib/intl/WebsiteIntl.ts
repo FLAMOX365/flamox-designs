@@ -32,6 +32,7 @@ import { ProductPriceIntl } from './ProductPriceIntl.js';
 import { ProductsIntl } from './ProductsIntl.js';
 import { ProjectDetailsIntl } from './ProjectDetailsIntl.js';
 import { ProjectsIntl } from './ProjectsIntl.js';
+import { QuickFactsIntl } from './QuickFactsIntl.js';
 import { RangeIntl } from './RangeIntl.js';
 import { ReviewsIntl } from './ReviewsIntl.js';
 import { SearchIntl } from './SearchIntl.js';
@@ -55,6 +56,7 @@ export class WebsiteIntl extends IntlCollection {
     public readonly header = new HeaderIntl();
     public readonly breadcrumbs = new BreadcrumbsIntl();
     public readonly footer = new FooterIntl();
+    public readonly quickFacts = new QuickFactsIntl();
     public readonly imprint = new ImprintIntl();
     public readonly privacy = new PrivacyIntl();
     public readonly productListing = new ProductListingIntl();

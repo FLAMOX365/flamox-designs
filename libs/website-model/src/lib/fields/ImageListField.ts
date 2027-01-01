@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { Field, type IFieldOptions } from './Field.js';
+import type { ImagePlace } from './ImagePlace.js';
 import type { MissingContent } from './MissingContent.js';
 
 // #endregion
@@ -15,6 +16,8 @@ export class ImageListField extends Field<string[]> {
     // #region Fields
 
     public readonly kind = 'images';
+    /** Where the website shows the images. */
+    public readonly place: ImagePlace | undefined;
     /** Whether the block works without pictures. */
     public readonly optional: boolean;
     private readonly _value: readonly string[];
@@ -23,8 +26,9 @@ export class ImageListField extends Field<string[]> {
 
     // #region Ctor
 
-    constructor(options: IFieldOptions & { readonly value?: readonly string[]; readonly optional?: boolean }) {
+    constructor(options: IFieldOptions & { readonly value?: readonly string[]; readonly optional?: boolean; readonly place?: ImagePlace }) {
         super(options);
+        this.place = options.place;
         this.optional = options.optional ?? false;
         this._value = options.value ?? [];
     }

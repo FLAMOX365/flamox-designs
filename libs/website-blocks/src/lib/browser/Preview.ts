@@ -71,6 +71,8 @@ class Preview {
     private readonly _selected = new SectionFrame('selected');
     private readonly _hovered = new SectionFrame('hovered');
     private _selectedBlockId: string | null = null;
+    /** The page with the block to show is still on its way. */
+    private _isAwaited = false;
     private _names: Readonly<Record<string, string>> = {};
 
     // #endregion
@@ -100,7 +102,7 @@ class Preview {
     }
 
     private ready(): void {
-        this.mark(this._selectedBlockId, false);
+        this.mark(this._selectedBlockId, this._isAwaited, 'instant');
         this.send({ type: 'website-preview:ready' });
         const read = (name: string) => document.querySelector<HTMLMetaElement>(`meta[${name}]`)?.content;
         const image = read('property="og:image"');
@@ -170,12 +172,19 @@ class Preview {
         if (shown !== this._hovered.section) this._hovered.show(shown, this.nameOf(shown));
     }
 
-    private mark(blockId: string | null, scroll: boolean): void {
+    private mark(blockId: string | null, scroll: boolean, behavior: ScrollBehavior = 'smooth'): void {
         this._selectedBlockId = blockId;
         const block = [...document.querySelectorAll<HTMLElement>('[data-block]')].find(({ dataset }) => dataset['block'] === blockId) ?? null;
         this._hovered.show(null);
         this._selected.show(block, this.nameOf(block));
-        if (scroll) block?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        this._isAwaited = blockId !== null && !block && (scroll || this._isAwaited);
+        if (scroll && block) this.reveal(block, behavior);
+    }
+
+    /** A section that does not fit into the window starts at its top. */
+    private reveal(block: HTMLElement, behavior: ScrollBehavior): void {
+        const isTall = block.offsetHeight > window.innerHeight;
+        block.scrollIntoView({ block: isTall ? 'start' : 'nearest', behavior });
     }
 
     private place(): void {

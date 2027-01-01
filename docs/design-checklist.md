@@ -130,17 +130,20 @@ Look at 1440, 820 and 390 px. Scroll to the end of every page and operate everyt
 
 **Products**
 
-- [ ] Search, filters and sorting stand in one straight row, with one filter and with many
+- [ ] Search, filters and sorting stand in one straight row, with one filter and with many, and with a fixed number of filters per row
 - [ ] Hundreds of values in a filter, no value, no result
 - [ ] Product: price and choices come before a long description
+- [ ] Tables in every look: with frame, without frame and as plain text, with and without lines, with two and with six columns on a desktop and a phone
 - [ ] Tables have a smallest column width and scroll sideways on a phone; documents and videos are not cut
 - [ ] Wish list and comparison with one, two and four products on a phone
+- [ ] The bar for comparing products below the list with none, one, two and three chosen products; it never covers the last product
 
 **Other pages**
 
 - [ ] Location, person, project, guide article, legal texts, comparison, wish list, page not found
 - [ ] Form: labels, fields of one row in one line, errors only after sending, confirmation after sending
 - [ ] Footer: many links, long names, opening hours, on a tablet as well
+- [ ] Logo in the header and the footer (`?logo=sign`, `both`, `name`): a wide and a tall one, light and dark, never cut
 
 **Beyond the screen**
 

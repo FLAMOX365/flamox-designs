@@ -43,7 +43,7 @@ export class ShowcaseWebsite {
             settings: { ...look, design, ...(appearance && { appearance }), ...(parameters['prices'] && { prices: parameters['prices'] === 'on' }) },
             createId: () => `block-${++count}`,
         });
-        this.website = format.parse(ShowcaseWebsite.fill(website, parameters['measure']));
+        this.website = format.parse(ShowcaseWebsite.fill(website, parameters));
         this.routes = new WebsiteRoutes(this.website, {
             basePath: `/${template.id}/${design}`,
             bookingUrl: '/appointment',
@@ -68,25 +68,26 @@ export class ShowcaseWebsite {
         const template = websiteTemplates.find((candidate) => candidate.id === templateId);
         const design = designs.find((candidate) => candidate.id === designId);
         const parameters = Object.fromEntries(
-            ['mode', 'prices', 'preview', 'measure'].flatMap((name) => (url.searchParams.has(name) ? [[name, url.searchParams.get(name) ?? '']] : [])),
+            ['mode', 'prices', 'preview', 'measure', 'logo'].flatMap((name) => (url.searchParams.has(name) ? [[name, url.searchParams.get(name) ?? '']] : [])),
         );
         return template && design && new ShowcaseWebsite(template, design.id, parameters);
     }
 
-    /** Adds what a template leaves to the organization: legal texts, the address of a video and the decision to measure visits. */
-    private static fill(website: IWebsite, measuring: string | undefined): unknown {
+    /** Adds what a template leaves to the organization: legal texts, the address of a video, the logo and the decision to measure visits. */
+    private static fill(website: IWebsite, { measure: measuring, logo }: Readonly<Record<string, string>>): unknown {
         const values: Readonly<Partial<Record<BlockType, object>>> = {
             video: { videoUrl: sampleVideoUrl },
             imprint: { text: sampleLegalText },
             privacy: { text: sampleLegalText },
         };
         const fillBlock = (block: IBlock) => ({ ...block, properties: { ...block.properties, ...values[block.type] } });
-        const { consent } = website.globals;
+        const { consent, header } = website.globals;
         return {
             ...website,
             pages: website.pages.map((page) => ({ ...page, blocks: page.blocks.map(fillBlock) })),
             globals: {
                 ...website.globals,
+                header: { ...header, properties: { ...header.properties, ...(logo && { logo, logoImage: 'logo', logoDarkImage: 'logo-dark' }) } },
                 consent: { ...consent, properties: { ...consent.properties, measure: measuring !== undefined, advertising: measuring === 'all' } },
             },
         };

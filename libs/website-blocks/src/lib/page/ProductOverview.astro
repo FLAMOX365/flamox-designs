@@ -1,7 +1,6 @@
 ---
-import { formatLabel, ProductConfigurator, selectionValues, visitParameters } from '@flamox365/website-model';
+import { formatLabel, ProductConfigurator, selectionValues, visitParameters, type IImage } from '@flamox365/website-model';
 import { MosaikButton } from '@pixel-brewery/mosaik-elements-astro/components/button';
-import { MosaikRadio, MosaikRadioGroup } from '@pixel-brewery/mosaik-elements-astro/components/radio';
 import '@pixel-brewery/mosaik-elements-foundation/components/button';
 import '@pixel-brewery/mosaik-elements-foundation/components/icon';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
@@ -32,7 +31,6 @@ const configurator = configuration && new ProductConfigurator(configuration);
 const wish = visit.selection;
 const selection = configurator?.complete(wish);
 const values = selection ? selectionValues(selection) : {};
-const maximumButtons = 6;
 const vat = 1 + (configuration?.vatRatePercent ?? 0) / 100;
 /* A rule can replace all surcharges. A single surcharge would then be misleading. */
 const showsSurcharges = settings.prices && product.price !== null && !configuration?.rules.some(({ surcharge }) => surcharge !== null);
@@ -60,7 +58,8 @@ const wished = new URLSearchParams({
 });
 const bookingHref = booking && URL.canParse(booking) ? `${booking}${booking.includes('?') ? '&' : '?'}${wished}` : undefined;
 const address = routes.page(page.id, visit.recordId);
-const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
+const signOf = ({ image, color = '' }: { readonly image?: IImage; readonly color?: string }) =>
+    image?.src ? `url("${encodeURI(image.src)}") center / cover` : /^#[0-9a-f]{6}$/iu.test(color) ? color : undefined;
 ---
 
 <section class="block product-overview" data-shows-choice>
@@ -144,29 +143,11 @@ const isColor = (value = '') => /^#[0-9a-f]{6}$/iu.test(value);
                     )}
                     {choices.map((choice) => (
                         <NamedField label={choice.label} name={choice.name}>
-                            {choice.values.length <= maximumButtons ? (
-                                <MosaikRadioGroup class="swatches" aria-label={choice.label} value={values[choice.name]}>
-                                    {choice.values.map((value) => (
-                                        <MosaikRadio
-                                            class:list={['swatch', !value.image?.src && !isColor(value.color) && 'is-text']}
-                                            value={value.key}
-                                            label={optionText(value)}
-                                        >
-                                            {value.image?.src ? (
-                                                <i slot="checkmark" style={`background:url("${encodeURI(value.image.src)}") center / cover`} />
-                                            ) : (
-                                                isColor(value.color) && <i slot="checkmark" style={`background:${value.color}`} />
-                                            )}
-                                        </MosaikRadio>
-                                    ))}
-                                </MosaikRadioGroup>
-                            ) : (
-                                <OptionSelect
-                                    label={choice.label}
-                                    value={values[choice.name] ?? ''}
-                                    options={choice.values.map((value) => ({ value: value.key, label: optionText(value) }))}
-                                />
-                            )}
+                            <OptionSelect
+                                label={choice.label}
+                                value={values[choice.name] ?? ''}
+                                options={choice.values.map((value) => ({ value: value.key, label: optionText(value), sign: signOf(value) }))}
+                            />
                         </NamedField>
                     ))}
                 </form>

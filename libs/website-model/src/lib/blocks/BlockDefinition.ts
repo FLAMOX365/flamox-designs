@@ -38,6 +38,8 @@ export interface IBlockDefinitionOptions<TFields extends BlockFields> {
     readonly fields: TFields;
     /** Texts of which at least one must be filled. */
     readonly requiresText?: readonly (keyof TFields & string)[];
+    /** Turns the properties of an older version into those of this one. It also receives properties that are already up to date. */
+    readonly upgrade?: (properties: Readonly<Record<string, unknown>>) => Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -65,6 +67,7 @@ export class BlockDefinition<TFields extends BlockFields = BlockFields> {
     public readonly placement: BlockPlacement;
     public readonly fields: TFields;
     private readonly _requiresText: readonly string[];
+    private readonly _upgrade: IBlockDefinitionOptions<TFields>['upgrade'];
 
     // #endregion
 
@@ -77,11 +80,17 @@ export class BlockDefinition<TFields extends BlockFields = BlockFields> {
         this.placement = options.placement;
         this.fields = options.fields;
         this._requiresText = options.requiresText ?? [];
+        this._upgrade = options.upgrade;
     }
 
     // #endregion
 
     // #region Methods
+
+    /** Turns stored properties of an older version into those of this one, before they are validated. */
+    public upgrade(properties: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+        return this._upgrade?.(properties) ?? properties;
+    }
 
     /**
      * Validates stored properties.

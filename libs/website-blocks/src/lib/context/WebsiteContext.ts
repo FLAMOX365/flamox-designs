@@ -29,6 +29,7 @@ import {
 import { starterPictures } from '../assets/starterImageUrls.js';
 import { SearchTexts, type WebsiteRecord } from './SearchTexts.js';
 import { WebsiteTexts } from './WebsiteTexts.js';
+import { withoutPrices } from './withoutPrices.js';
 
 // #endregion
 
@@ -117,6 +118,11 @@ export class WebsiteContext {
         return this.website.settings;
     }
 
+    /** The name in the header and the footer: the own one for the website, otherwise that of the organization. */
+    public get brandName(): string {
+        return this.website.globals.header.properties.brandName.trim() || this.company.name;
+    }
+
     /** The icon of the wish list, which depends on the design. */
     public get wishIcon(): 'bookmark' | 'heart' {
         return this.settings.design === 'classic' ? 'heart' : 'bookmark';
@@ -186,7 +192,7 @@ export class WebsiteContext {
             content.company(),
             content.categories(),
             content.sites(),
-            kind && WebsiteContext.loadRecord(content, kind, visit.recordId),
+            kind && WebsiteContext.loadRecord(options, kind, visit.recordId),
         ]);
         return kind && !record ? undefined : new WebsiteContext(options, company, categories, sites, record);
     }
@@ -247,11 +253,14 @@ export class WebsiteContext {
         return pageDefinitions.find((definition) => definition.id === page.id)?.record;
     }
 
-    private static async loadRecord(content: IWebsiteContent, kind: RecordKind, id: string): Promise<WebsiteRecord | undefined> {
+    private static async loadRecord(options: IWebsiteContextOptions, kind: RecordKind, id: string): Promise<WebsiteRecord | undefined> {
+        const { content, website, intl } = options;
         const byId = (records: readonly WebsiteRecord[]) => records.find((record) => record.id === id);
         switch (kind) {
-            case 'product':
-                return byId(await content.products([id]));
+            case 'product': {
+                const product = byId(await content.products([id])) as IProduct | undefined;
+                return product && !website.settings.prices ? { ...product, description: withoutPrices(product.description, intl?.locale) } : product;
+            }
             case 'site':
                 return byId(await content.sites());
             case 'project':

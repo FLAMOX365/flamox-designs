@@ -1,9 +1,10 @@
 // #region Imports
 
 import { WebsiteContext, WebsitePage } from '@flamox365/website-blocks';
-import { blockDefinition, designs, WebsiteIntl, websiteTemplates, type BlockType, type IWebsite } from '@flamox365/website-model';
+import { blockDefinition, designs, StaticWebsiteContent, WebsiteIntl, websiteTemplates, type BlockType, type IWebsite } from '@flamox365/website-model';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sampleData } from './content.js';
 import { ShowcaseWebsite } from './ShowcaseWebsite.js';
 
 // #endregion
@@ -195,6 +196,54 @@ describe('WebsitePage', () => {
         const html = await render(shared, url);
         expect(html).toContain('href="https://example.com/appointment/one"');
         expect(html).toContain('<meta property="og:image" content="https://example.com/media/team.jpg">');
+    });
+
+    it('shows the same logo in the header and the footer, and the name as long as there is none', async () => {
+        const { url, context } = await load('/studio/stage');
+        const logos = async (values: object) => {
+            Object.assign(context.website.globals.header.properties, { brandName: 'Stove House', logo: 'sign', logoImage: '', logoDarkImage: '', ...values });
+            return (await render(context, url)).match(/<a[^>]* class="logo[\s\S]*?<\/a>/gu) ?? [];
+        };
+        for (const logo of await logos({ logoImage: 'unknown' })) expect(logo).toMatch(/Stove House<\/span>/u);
+        const pictures = await logos({ logoImage: 'logo', logoDarkImage: 'logo-dark' });
+        expect(pictures).toHaveLength(2);
+        for (const logo of pictures) {
+            expect(logo.match(/<img/gu)).toHaveLength(2);
+            expect(logo).toContain('aria-label="Stove House');
+            expect(logo).not.toContain('Stove House</span>');
+        }
+        for (const logo of await logos({ logoDarkImage: 'logo-dark' })) expect(logo.match(/<img/gu)).toHaveLength(1);
+    });
+
+    it('keeps the prices of a description away from a website without prices', async () => {
+        const describe = async (prices: string) => {
+            const path = `/studio/stage/stoves/alva?prices=${prices}`;
+            const { url, context } = await load(path);
+            const [alva] = await context.content.products(['alva']);
+            const content = Object.assign(Object.create(context.content) as typeof context.content, {
+                products: async () => [{ ...alva, description: 'A slim stove. With storage it costs 4.990 € more.' }],
+            });
+            const { website, routes, visit } = context;
+            return render((await WebsiteContext.load({ website, content, routes, visit })) as WebsiteContext, url);
+        };
+        expect(await describe('on')).toContain('4.990 €');
+        const hidden = await describe('off');
+        expect(hidden).toContain('A slim stove.');
+        expect(hidden).not.toContain('4.990');
+    });
+
+    it('shows a filter without values only in the designer', async () => {
+        const withoutProducts = async (path: string) => {
+            const { url, context } = await load(path);
+            const { website, routes, visit } = context;
+            const content = new StaticWebsiteContent({ ...sampleData, products: [] });
+            const editing = path.includes('preview') ? { parentOrigin: origin } : undefined;
+            return render((await WebsiteContext.load({ website, content, routes, visit, editing })) as WebsiteContext, url);
+        };
+        for (const design of ['stage', 'split']) {
+            expect(await withoutProducts(`/studio/${design}/stoves`)).not.toContain('Heat output');
+            expect(await withoutProducts(`/studio/${design}/stoves?preview=1`)).toContain('Heat output');
+        }
     });
 
     it('answers an unknown address with nothing', async () => {

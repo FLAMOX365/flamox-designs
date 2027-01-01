@@ -8,6 +8,8 @@ type Props = IBlockProps<'comparisonTable'>;
 const { block, context } = Astro.props;
 const { intl } = context;
 const { properties } = block;
+const { look, lines, striped, density, align } = properties;
+const isText = look === 'text';
 ---
 
 <section class:list={['block block-comparison-table', toneClass(block, context)]} {...blockMarkers(block, context)}>
@@ -24,33 +26,38 @@ const { properties } = block;
                 </div>
             </header>
         )}
-        <div class="table-frame">
+        <div
+            class:list={['table-frame', `is-${look}`, !isText && `lines-${lines}`, !isText && striped && 'is-striped', `density-${density}`, `align-${align}`]}
+        >
             <table>
-                <thead>
+                <thead class:list={[!properties.header && 'decoy']}>
                     <tr>
-                        <th scope="col">{intl.comparisonTable.services}</th>
-                        <th scope="col">{properties.firstColumn}</th>
-                        <th scope="col">{properties.secondColumn}</th>
+                        <th scope="col">{properties.nameColumn || intl.comparisonTable.services}</th>
+                        {properties.columns.map(({ name }) => (
+                            <th scope="col">{name}</th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
                     {properties.rows.map((row) => (
                         <tr>
                             <th scope="row">{row.name}</th>
-                            {[row.first, row.second].map((value) => (
-                                <td>
-                                    {value === intl.comparisonTable.yes ? (
-                                        <span class="value-yes">
-                                            <mosaik-icon class="icon" icon="checkmark" aria-hidden="true" />
-                                            {intl.comparisonTable.yes}
-                                        </span>
-                                    ) : value === intl.comparisonTable.no ? (
-                                        <span class="value-no">{intl.comparisonTable.no}</span>
-                                    ) : (
-                                        value
-                                    )}
-                                </td>
-                            ))}
+                            {properties.columns
+                                .map(({ id }) => row[id])
+                                .map((value) => (
+                                    <td>
+                                        {value === intl.comparisonTable.yes ? (
+                                            <span class="value-yes">
+                                                <mosaik-icon class="icon" icon="checkmark" aria-hidden="true" />
+                                                {intl.comparisonTable.yes}
+                                            </span>
+                                        ) : value === intl.comparisonTable.no ? (
+                                            <span class="value-no">{intl.comparisonTable.no}</span>
+                                        ) : (
+                                            value
+                                        )}
+                                    </td>
+                                ))}
                         </tr>
                     ))}
                 </tbody>

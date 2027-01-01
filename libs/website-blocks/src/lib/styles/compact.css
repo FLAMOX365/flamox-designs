@@ -7,6 +7,9 @@
     --section-space: calc(var(--unit) * 4);
     --gutter: clamp(12px, 2vw, 28px);
     --gap: calc(var(--unit) * 2.3);
+    --logo-width: 190px;
+    --logo-height: 38px;
+    --cell-space: 9px;
 }
 body {
     background: var(--surface-sunken);
@@ -21,10 +24,6 @@ body {
 }
 .logo {
     font-size: 17px;
-}
-.logo-mark {
-    width: 32px;
-    height: 32px;
 }
 .site-navigation {
     gap: 22px;
@@ -441,7 +440,7 @@ body {
 }
 th,
 td {
-    padding: 9px 14px;
+    padding: var(--cell-space) 14px;
 }
 .table-frame {
     border-radius: var(--corner);
