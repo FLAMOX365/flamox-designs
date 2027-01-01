@@ -2,6 +2,7 @@
 
 import { ChoiceField } from '../fields/ChoiceField.js';
 import { DateField } from '../fields/DateField.js';
+import { ImageField } from '../fields/ImageField.js';
 import { SwitchField } from '../fields/SwitchField.js';
 import { TextField } from '../fields/TextField.js';
 import { BlockDefinition } from './BlockDefinition.js';
@@ -30,19 +31,37 @@ export const globalBlocks = {
     }),
     header: new BlockDefinition({
         name: 'Header',
-        description: 'Logo, menu and the most important button.',
+        description: 'Logo, name, menu and the most important button.',
         icon: 'windowPointer',
         placement: 'global',
+        // Until version 0.1.20 the design “Classic” could put the name on a dark sign.
+        upgrade: (properties) => (properties['logo'] === 'plate' ? { ...properties, logo: 'sign' } : properties),
         fields: {
+            brandName: new TextField({
+                label: 'Name on the website',
+                maxLength: 80,
+                hint: 'For the header and the footer. Without text, the name of your organization appears. Imprint and privacy policy always show the legal name.',
+            }),
             logo: new ChoiceField({
-                label: 'Logo',
+                label: 'Logo or name',
                 options: [
-                    { value: 'both', label: 'Symbol and name' },
+                    { value: 'sign', label: 'Logo only', description: 'As long as there is no logo, your name appears.' },
+                    { value: 'both', label: 'Logo and name', description: 'Your name stands beside the logo.' },
                     { value: 'name', label: 'Name only' },
-                    { value: 'sign', label: 'Symbol only' },
-                    { value: 'plate', label: 'Sign' },
                 ],
-                value: 'both',
+                value: 'sign',
+            }),
+            logoImage: new ImageField({
+                place: 'logo',
+                label: 'Logo',
+                hint: 'Appears in the header and the footer. It looks best with a transparent background.',
+                requires: { property: 'logo', equals: ['sign', 'both'] },
+            }),
+            logoDarkImage: new ImageField({
+                place: 'logo',
+                label: 'Logo for dark areas',
+                hint: 'For the dark appearance and above pictures. Without one, the logo above appears there as well.',
+                requires: { property: 'logo', equals: ['sign', 'both'] },
             }),
             actionLabel: actionLabel('Button text', 'Make an appointment'),
             actionTarget: actionTarget('booking'),

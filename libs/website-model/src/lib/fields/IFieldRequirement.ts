@@ -6,9 +6,9 @@ import type { DesignId } from '@flamox365/design-model';
  * @public
  */
 export interface IFieldRequirement {
-    /** Another setting of the same block, optionally with the value it must have. */
+    /** Another setting of the same block, optionally with the value or one of the values it must have. */
     readonly property?: string;
-    readonly equals?: string;
+    readonly equals?: string | readonly string[];
     /** A page that must be enabled. */
     readonly page?: string;
     /** Prices must be shown on the website. */

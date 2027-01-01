@@ -18,8 +18,10 @@ const sites = pick(context.sites, properties.picked);
 const people = properties.person ? await context.content.people() : [];
 const hoursHref = properties.hoursLinkLabel && context.href(properties.hoursLinkTarget);
 const isClassic = context.settings.design === 'classic';
-const cards = sites.map((site) => ({
+const images = await Promise.all(sites.map(({ id }) => (properties.images[id] ? context.image(properties.images[id]) : undefined)));
+const cards = sites.map((site, index) => ({
     site,
+    image: images[index] ?? site.image,
     person: people.find((person) => person.id === site.personId),
     href: context.href(`site:${site.id}`),
     phone: context.routes.href('phone', { phone: site.phone, email: '' }),
@@ -45,10 +47,10 @@ const id = `standorte-${block.id}`;
                 </header>
             )}
             <div {id} class:list={['grid sites', `count-${sites.length}`, names]}>
-                {cards.map(({ site, person, href, phone }) => (
+                {cards.map(({ site, image, person, href, phone }) => (
                     <mosaik-card class="card site-card" appearance="outline" role="article">
                         <a class="site-card-image picture" {href} tabindex="-1" aria-hidden="true">
-                            <img {...imageAttributes(site.image, { alt: '', space: 'card' })} />
+                            <img {...imageAttributes(image, { alt: '', space: 'card' })} />
                         </a>
                         <div class="site-card-body">
                             <h3>

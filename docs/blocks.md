@@ -12,6 +12,10 @@ A block consists of a definition in the model and one component. Both are closed
 
 The tests render every template in every design and follow every link. They also check that a block stays closed, uses registered icons and defines no custom element.
 
+## Change a block
+
+Stored websites and published files stay readable. Never rename or delete a stored identifier. When a setting gets another meaning, give the definition an `upgrade` that turns the older properties into the current ones; it runs before every validation and also receives properties that are already up to date. A property that an older version did not know receives its initial value by itself.
+
 ## Choices without a reload
 
 What a visitor chooses lives in the address, and the server renders it. So a choice can be shared and works without scripts. With scripts the page must neither load again nor move, so `PageRefresher` fetches the address and exchanges only the marked part:

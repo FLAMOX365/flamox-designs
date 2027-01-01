@@ -43,7 +43,7 @@ if (!context) return new Response(null, { status: 404 });
 - `WebsiteFormat` checks a stored website completely and adds settings that did not exist when it was saved.
 - `WebsiteRoutes` translates between destinations and addresses. Without `bookingUrl` no booking button appears, without `enquiryUrl` no form, without `postcodeUrl` no button for the location. `references` are the records of the organization, for example from `websiteReferences(data)`: with them, a page without anything to show disappears from menus and links and answers with status 404 until there is a record.
 - `WebsiteContext.load` returns nothing when a record does not exist or the page is blank. Answer with status 404 then.
-- The slot `head` of `WebsitePage` accepts additional elements, for example PNG icons. The package itself draws the icon of the browser tab as SVG. `drawWebsiteIcon` returns the same drawing in any size, so that the application can convert it.
+- The slot `head` of `WebsitePage` accepts additional elements, for example PNG icons. The package itself draws the icon of the browser tab as SVG: the first letter of the name on the main color. `drawWebsiteIcon` returns the same drawing in any size, so that the application can convert it. Pass it the `name` that the header shows.
 - `website.search` and `page.inSearch` decide whether search engines may show the website or a single page. `isInSearch` combines both, for example for a sitemap. The codes `googleVerification` and `bingVerification` appear on the home page.
 - A page without its own title or description gets both from its name, its first introduction, the places and the name of the organization. Pages of single records always use the record.
 - With an `origin` every page for search engines contains JSON-LD. The optional fields `openingTimes`, `country`, `mapUrl`, `publishedOn` and `updatedOn` of the records make it more complete. A product only appears there with a visible price.
@@ -58,6 +58,12 @@ Use the same `intl` for messages of your host, for example for an unknown page, 
 ## Content
 
 `content` is your implementation of `IWebsiteContent`. It is the only connection to your data, and it returns only what everybody may see. `StaticWebsiteContent` serves plain data, for example a published snapshot.
+
+`company.name` is the legal name. The header can carry another name for the website (`brandName`) and a logo in two versions, one for light and one for dark areas; without a picture the name appears. `content.image` finds both pictures. Imprint, privacy policy and the information for search engines always use the legal name.
+
+A fact in `company.quickFacts` needs only its `icon` and what the application knows, for example the hours of today. Without `title` the website uses its own words from `WebsiteIntl.quickFacts`, so that an organization can change them.
+
+Without `settings.prices` the package also leaves out every sentence of a product description that names an amount in euros. Texts that the organization writes itself stay as they are.
 
 A block with an empty selection shows every record of its kind, including records added later. Selected records appear in the chosen order. Pass the available records to `WebsiteFormat.emptyBlocks` to learn which sections have nothing to show yet.
 

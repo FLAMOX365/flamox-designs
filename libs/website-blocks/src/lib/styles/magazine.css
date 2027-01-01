@@ -4,6 +4,8 @@
     --title-1: clamp(46px, 9.2vw, 138px);
     --title-2: clamp(36px, 5.6vw, 82px);
     --title-3: 23px;
+    --logo-width: 340px;
+    --logo-height: 64px;
 }
 h1,
 h2 {

@@ -5,8 +5,12 @@ import { CollectionField } from '../fields/CollectionField.js';
 import { ImageField } from '../fields/ImageField.js';
 import { ImageListField } from '../fields/ImageListField.js';
 import { NumberField } from '../fields/NumberField.js';
+import { RecordImagesField } from '../fields/RecordImagesField.js';
 import { ReferenceField } from '../fields/ReferenceField.js';
 import { SelectionField } from '../fields/SelectionField.js';
+import { SwitchField } from '../fields/SwitchField.js';
+import { TableColumnsField } from '../fields/TableColumnsField.js';
+import { tableRow, TableRowsField } from '../fields/TableRowsField.js';
 import { TargetField } from '../fields/TargetField.js';
 import { TargetListField } from '../fields/TargetListField.js';
 import { TextField } from '../fields/TextField.js';
@@ -17,6 +21,17 @@ import { actionLabel, actionTarget, count, image, kicker, lead, longText, questi
 // #endregion
 
 const withImage = { property: 'background', equals: 'image' } as const;
+
+/** Until version 0.1.20 a table always had two columns, each with a setting of its own. */
+const withTableColumns = (properties: Readonly<Record<string, unknown>>) => {
+    const { firstColumn, secondColumn, ...others } = properties;
+    if ('columns' in properties || firstColumn === undefined || secondColumn === undefined) return properties;
+    const columns = [
+        { id: 'first', name: firstColumn },
+        { id: 'second', name: secondColumn },
+    ];
+    return { ...others, columns };
+};
 
 /** Blocks for the home page and for free pages. */
 export const freeBlocks = {
@@ -39,7 +54,7 @@ export const freeBlocks = {
                 ],
                 value: 'image',
             }),
-            image: new ImageField({ label: 'Image', value: 'starter:evening', requires: withImage }),
+            image: new ImageField({ label: 'Image', value: 'starter:evening', place: 'hero', requires: withImage }),
             actionLabel: actionLabel('First button', 'View stoves'),
             actionTarget: actionTarget('products'),
             secondActionLabel: actionLabel('Second button', 'Make an appointment'),
@@ -60,7 +75,7 @@ export const freeBlocks = {
             kicker: kicker(),
             title: title('With us, everything is about fire'),
             lead: longText('Tell people how it all started and who is on your team today.\n\nWhat do you do differently? A few honest sentences are enough.'),
-            image: image('starter:building'),
+            image: image('starter:building', 'introduction'),
             side: new ChoiceField({
                 label: 'Image position',
                 options: [
@@ -271,6 +286,13 @@ export const freeBlocks = {
             title: title('Come by'),
             lead: lead('This is where you find us.'),
             picked: new ReferenceField({ label: 'Locations', source: 'sites' }),
+            images: new RecordImagesField({
+                place: 'site',
+                label: 'Images of the locations',
+                hint: 'Applies only to this section. Without an own choice, the main image of the location appears.',
+                source: 'sites',
+                picked: 'picked',
+            }),
             hours: toggle('Show opening hours', true),
             person: toggle('Show contact person', false),
             area: toggle('Show nearby towns', false),
@@ -304,7 +326,7 @@ export const freeBlocks = {
         fields: {
             title: title("Let's talk about your stove"),
             lead: lead('Feel free to bring photos and measurements of your room.'),
-            image: image('starter:flame'),
+            image: image('starter:flame', 'callToAction'),
             actionLabel: actionLabel('First button', 'Make an appointment'),
             actionTarget: actionTarget('booking'),
             secondActionLabel: actionLabel('Second button', 'Call'),
@@ -331,25 +353,80 @@ export const freeBlocks = {
         description: 'Compare services or packages.',
         icon: 'table',
         placement: 'free',
+        upgrade: withTableColumns,
         fields: {
             kicker: kicker(),
             title: title('Which service plan fits?'),
-            firstColumn: new TextField({ label: 'First column', maxLength: 40, value: 'One time' }),
-            secondColumn: new TextField({ label: 'Second column', maxLength: 40, value: 'Every year' }),
-            rows: new CollectionField({
+            look: new ChoiceField({
+                label: 'Look',
+                options: [
+                    { value: 'framed', label: 'With frame' },
+                    { value: 'open', label: 'Without frame' },
+                    { value: 'text', label: 'Just text', description: 'No frame, no lines and no shading.' },
+                ],
+                value: 'framed',
+            }),
+            lines: new ChoiceField({
+                label: 'Lines',
+                compact: true,
+                options: [
+                    { value: 'rows', label: 'Between the rows' },
+                    { value: 'all', label: 'Between rows and columns' },
+                    { value: 'none', label: 'No lines' },
+                ],
+                value: 'rows',
+                requires: { property: 'look', equals: ['framed', 'open'] },
+            }),
+            striped: new SwitchField({ label: 'Shade every other row', requires: { property: 'look', equals: ['framed', 'open'] } }),
+            density: new ChoiceField({
+                label: 'Row spacing',
+                compact: true,
+                options: [
+                    { value: 'small', label: 'Small' },
+                    { value: 'medium', label: 'Medium' },
+                    { value: 'large', label: 'Large' },
+                ],
+                value: 'medium',
+            }),
+            align: new ChoiceField({
+                label: 'Alignment of the columns',
+                compact: true,
+                options: [
+                    { value: 'start', label: 'Left' },
+                    { value: 'center', label: 'Centered' },
+                    { value: 'end', label: 'Right' },
+                ],
+                value: 'start',
+                hint: 'Applies to all columns after the first one.',
+            }),
+            header: toggle('Show header row', true),
+            nameColumn: new TextField({
+                label: 'Heading above the service items',
+                maxLength: 40,
+                hint: 'Without text, the heading from the texts of your website appears.',
+                requires: { property: 'header' },
+            }),
+            columns: new TableColumnsField({
+                label: 'Columns',
+                addLabel: 'Add column',
+                rows: 'rows',
+                value: [
+                    { id: 'first', name: 'One time' },
+                    { id: 'second', name: 'Every year' },
+                ],
+            }),
+            rows: new TableRowsField({
                 label: 'Rows',
                 addLabel: 'Add row',
+                hint: '“Yes” and “No” appear as symbols.',
+                nameLabel: 'Service item',
                 limit: 20,
-                fields: {
-                    name: new TextField({ label: 'Service item', maxLength: 80 }),
-                    first: new TextField({ label: 'First column', maxLength: 40, hint: '“Yes” and “No” appear as symbols.' }),
-                    second: new TextField({ label: 'Second column', maxLength: 40 }),
-                },
+                columns: 'columns',
                 value: [
-                    { name: 'Check the seals', first: 'Yes', second: 'Yes' },
-                    { name: 'Clean the glass', first: 'Yes', second: 'Yes' },
-                    { name: 'Repair the firebricks', first: 'On request', second: 'Yes' },
-                    { name: 'Clean the flue pipe', first: 'No', second: 'Yes' },
+                    tableRow('Check the seals', 'Yes', 'Yes'),
+                    tableRow('Clean the glass', 'Yes', 'Yes'),
+                    tableRow('Repair the firebricks', 'On request', 'Yes'),
+                    tableRow('Clean the flue pipe', 'No', 'Yes'),
                 ],
             }),
             tone: tone(),
@@ -364,6 +441,7 @@ export const freeBlocks = {
             kicker: kicker(),
             title: title('A look at our rooms'),
             images: new ImageListField({
+                place: 'gallery',
                 label: 'Images',
                 value: ['starter:exhibition', 'starter:day', 'starter:loft', 'starter:country-house', 'starter:new-building'],
             }),
@@ -380,7 +458,7 @@ export const freeBlocks = {
             title: title('Lighting a fire the right way in two minutes'),
             lead: lead('The glass stays clean and there is hardly any smoke.'),
             videoUrl: new VideoField({ label: 'Link to the video', hint: "From YouTube or Vimeo. Without a link, the section doesn't appear." }),
-            image: image('starter:flame', 'Preview image'),
+            image: image('starter:flame', 'video', 'Preview image'),
             tone: tone(),
         },
     }),

@@ -12,6 +12,8 @@ const names = [
     'wishlist.saved',
     'wishlist.saveItem',
     'wishlist.removeItem',
+    'productListing.chooseAnother',
+    'productListing.chosen',
     'productListing.viewComparison',
     'consent.choose',
     'consent.selection',

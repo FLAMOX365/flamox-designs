@@ -10,11 +10,12 @@ import { PageRefresher } from './PageRefresher.js';
 type ListName = 'wishlist' | 'comparison';
 
 const limits: Readonly<Record<ListName, number>> = { wishlist: 60, comparison: maximumComparedProducts };
+const minimumComparedProducts = 2;
 
 /**
  * Keeps the wish list and the comparison of a visitor. They stay in the browser and never reach a server on their own.
  *
- * @remarks Buttons and check boxes with `data-list` and `data-product` fill the lists, `data-list-count` shows the number of entries and a page with `data-shows-lists` follows every change.
+ * @remarks Buttons and check boxes with `data-list` and `data-product` fill the lists, `data-clear-list` empties one, `data-list-count` shows the number of entries and a page with `data-shows-lists` follows every change.
  */
 class VisitorLists {
     // #region Fields
@@ -27,8 +28,9 @@ class VisitorLists {
 
     public start(): void {
         document.addEventListener('click', ({ target }) => {
-            const button = target instanceof Element ? target.closest<HTMLElement>('mosaik-button[data-list]') : null;
-            if (button) this.toggle(button);
+            const button = target instanceof Element ? target.closest<HTMLElement>('mosaik-button:is([data-list], [data-clear-list])') : null;
+            if (button?.dataset['clearList']) this.save(button.dataset['clearList'] as ListName, []);
+            else if (button) this.toggle(button);
         });
         for (const type of ['checked', 'unchecked']) {
             document.addEventListener(type, ({ target }) => {
@@ -74,9 +76,13 @@ class VisitorLists {
         const product = dataset['product'] ?? '';
         const entries = this.entries(name);
         const next = entries.includes(product) ? entries.filter((entry) => entry !== product) : [...entries, product].slice(0, limits[name]);
+        this.save(name, next, selection === undefined ? undefined : { ...this.selections(), [product]: selection });
+    }
+
+    private save(name: ListName, entries: readonly string[], selections?: Readonly<Record<string, string>>): void {
         try {
-            localStorage.setItem(`website-${name}`, JSON.stringify(next));
-            if (selection !== undefined) localStorage.setItem('website-selections', JSON.stringify({ ...this.selections(), [product]: selection }));
+            localStorage.setItem(`website-${name}`, JSON.stringify(entries));
+            if (selections) localStorage.setItem('website-selections', JSON.stringify(selections));
         } catch {
             return;
         }
@@ -87,7 +93,7 @@ class VisitorLists {
         for (const button of document.querySelectorAll<HTMLElement>('mosaik-button[data-list="wishlist"]')) this.updateButton(button);
         for (const checkbox of document.querySelectorAll<CheckboxElement>('mosaik-checkbox[data-list]')) this.updateCheckbox(checkbox);
         for (const link of document.querySelectorAll<HTMLElement>('[data-list-count]')) this.updateCount(link);
-        for (const link of document.querySelectorAll<HTMLElement>('.comparison-link')) this.updateComparisonLink(link);
+        for (const bar of document.querySelectorAll<HTMLElement>('.comparison-bar')) this.updateComparisonBar(bar);
         for (const card of document.querySelectorAll<HTMLElement>('[data-remembered]')) this.updateLinks(card);
         if (document.querySelector('[data-shows-lists]')) this.updatePage();
     }
@@ -127,12 +133,21 @@ class VisitorLists {
         if (length) link.append(Object.assign(document.createElement('b'), { slot: 'overlay', textContent: String(length) }));
     }
 
-    /** The comparison is on another page, so the way there appears with the first product. */
-    private updateComparisonLink(link: HTMLElement): void {
+    /** The comparison is on another page, so the way there slides into view with the first product and stays in sight. */
+    private updateComparisonBar(bar: HTMLElement): void {
         const { length } = this.entries('comparison');
-        const text = link.querySelector('[slot="label"]');
-        link.hidden = length === 0;
-        if (text) text.textContent = label('productListing.viewComparison', length);
+        const write = (selector: string, text: string): void => bar.querySelector(selector)?.replaceChildren(text);
+        bar.classList.toggle('is-open', length > 0);
+        bar.toggleAttribute('inert', length === 0);
+        // The words stay while the bar slides away.
+        if (length === 0) return;
+        // Most visitors never compare, so the element of the bar loads only with the first product.
+        void import('@pixel-brewery/mosaik-elements-foundation/components/toolbar');
+        const isEnough = length >= minimumComparedProducts;
+        write('[data-comparison-count]', label('productListing.chosen', length, limits.comparison));
+        write('[data-comparison-hint]', isEnough ? '' : label('productListing.chooseAnother'));
+        write('[data-opens-comparison] [slot="label"]', label('productListing.viewComparison', length));
+        bar.querySelector('[data-opens-comparison]')?.toggleAttribute('disabled', !isEnough);
     }
 
     /** The server renders the lists, so they load again with the current entries. */

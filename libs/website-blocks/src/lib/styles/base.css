@@ -43,6 +43,9 @@
     --title-2: clamp(26px, 3vw, 38px);
     --title-3: 19px;
     --sticky-top: calc(var(--header-height, 76px) + 20px);
+    --logo-width: 240px;
+    --logo-height: 48px;
+    --cell-space: 14px;
 }
 html {
     scroll-behavior: smooth;
@@ -354,9 +357,6 @@ mosaik-slider {
     --disclosure-font-line-height: 1.6;
     --disclosure-content-foreground-color: var(--text);
 }
-.swatch i {
-    display: block;
-}
 .button {
     display: inline-flex;
     --button-font-size: 16px;
@@ -632,7 +632,9 @@ a.chip:hover {
     border-bottom: 1px solid var(--border);
     z-index: 20;
     position: relative;
-    /* Until the menu has been fitted, a long one must not widen the page. */
+}
+/* Until the menu has been fitted, a long one must not widen the page. Safari also cuts off below, so an open menu lifts this. */
+.site-header:not(:has(details[open])) {
     overflow-x: clip;
 }
 .site-header.is-sticky {
@@ -683,7 +685,7 @@ mosaik-form-field,
     min-width: min-content;
     text-wrap: balance;
 }
-.logo-name.is-long {
+.site-header .logo-name.is-long {
     min-width: 190px;
     font-size: 0.82em;
     line-height: 1.2;
@@ -698,15 +700,25 @@ mosaik-form-field,
     -webkit-line-clamp: 3;
     overflow: hidden;
 }
-.logo-mark {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--corner);
-    background: var(--main);
-    color: var(--on-main);
+/* A logo keeps its shape and is never cut: a wide one gets lower, a tall one narrower. */
+.logo-picture {
+    flex: 0 1 auto;
+    min-width: 56px;
+}
+.logo-picture img {
+    display: block;
+    width: auto;
+    max-width: min(var(--logo-width), 100%);
+    height: var(--logo-height);
+    object-fit: contain;
+    object-position: left center;
+}
+.logo-picture .for-dark,
+[theme-mode='dark'] .logo-picture.has-dark img:not(.for-dark) {
+    display: none;
+}
+[theme-mode='dark'] .logo-picture .for-dark {
+    display: block;
 }
 .site-navigation {
     display: flex;
@@ -1010,15 +1022,76 @@ summary::-webkit-details-marker {
     min-height: 38px;
     padding-block: 5px;
 }
-/* It stays in sight, however long the list is, and moves nothing when it appears. */
-.comparison-link {
+/* It slides in from below with the first product, stays in sight however long the list is, and moves nothing. */
+.comparison-bar {
+    --toolbar-background-color: var(--surface);
+    --toolbar-border-width: 0;
+    --toolbar-border-radius: 0;
+    --toolbar-foreground-color: var(--text);
+    --toolbar-font-family: inherit;
+    --toolbar-font-size: 17px;
+    --toolbar-font-weight: 400;
+    --toolbar-height: auto;
+    --toolbar-gap: 20px;
+    --toolbar-padding-top: 14px;
+    --toolbar-padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    --toolbar-padding-left: max(var(--gutter), calc((100vw - var(--content-width)) / 2));
+    --toolbar-padding-right: max(var(--gutter), calc((100vw - var(--content-width)) / 2));
     position: fixed;
     z-index: 40;
-    bottom: 18px;
-    left: 50%;
-    width: max-content;
-    transform: translateX(-50%);
-    box-shadow: 0 6px 24px #0000003d;
+    inset: auto 0 0;
+    width: auto;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 30px #0000002e;
+    transform: translateY(110%);
+    visibility: hidden;
+    transition:
+        transform 0.3s ease-out,
+        visibility 0.3s;
+}
+.comparison-bar.is-open {
+    transform: none;
+    visibility: visible;
+}
+.comparison-bar p {
+    display: grid;
+    margin: 0;
+    line-height: 1.35;
+}
+.comparison-bar strong {
+    color: var(--text-strong);
+}
+.comparison-bar .button {
+    white-space: nowrap;
+}
+/* The end of the page can still be read above the bar. */
+body:has(.comparison-bar.is-open) {
+    padding-bottom: 84px;
+}
+@media (max-width: 560px) {
+    .comparison-bar {
+        --toolbar-gap: 6px 20px;
+        --toolbar-padding-top: 12px;
+    }
+    .comparison-bar::part(root) {
+        flex-wrap: wrap;
+    }
+    .comparison-bar::part(main) {
+        display: none;
+    }
+    .comparison-bar p {
+        flex: 1 0 100%;
+        grid-auto-flow: column;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+    }
+    .comparison-bar [data-opens-comparison] {
+        flex: 1;
+    }
+    body:has(.comparison-bar.is-open) {
+        padding-bottom: 116px;
+    }
 }
 .agreement mosaik-checkbox {
     align-items: flex-start;
@@ -1410,7 +1483,7 @@ table {
 th,
 td {
     text-align: left;
-    padding: 14px 20px;
+    padding: var(--cell-space) 20px;
     border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
@@ -1423,6 +1496,52 @@ thead th {
 }
 tbody th {
     font-weight: 400;
+}
+/* Without a frame the table stands directly on the ground of its section. */
+.table-frame:is(.is-open, .is-text) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+.table-frame:is(.is-open, .is-text):not(.is-striped) :is(th, td):first-child {
+    padding-left: 0;
+}
+.table-frame:is(.is-open, .is-text):not(.is-striped) :is(th, td):last-child {
+    padding-right: 0;
+}
+.table-frame:is(.is-text, .lines-none) :is(th, td) {
+    border-bottom: 0;
+}
+.table-frame.is-text :is(th, td) {
+    padding-block: calc(var(--cell-space) * 0.4);
+    vertical-align: top;
+}
+.table-frame:is(.lines-rows, .lines-all) thead :is(th, td) {
+    border-bottom: 1px solid var(--border);
+}
+.table-frame.lines-all :is(th, td) + :is(th, td) {
+    border-left: 1px solid var(--border);
+}
+.table-frame.is-striped tbody tr:nth-child(odd) {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.table-frame.density-small :is(th, td) {
+    padding-block: calc(var(--cell-space) * 0.5);
+}
+.table-frame.density-large :is(th, td) {
+    padding-block: calc(var(--cell-space) * 1.6);
+}
+.table-frame.is-text.density-small :is(th, td) {
+    padding-block: calc(var(--cell-space) * 0.15);
+}
+.table-frame.is-text.density-large :is(th, td) {
+    padding-block: calc(var(--cell-space) * 0.8);
+}
+.table-frame.align-center :is(th, td):not(:first-child) {
+    text-align: center;
+}
+.table-frame.align-end :is(th, td):not(:first-child) {
+    text-align: right;
 }
 /* Columns never get narrower than a longer word, so a wide table moves sideways instead. */
 .block-comparison-table :is(th, td) {
@@ -1766,6 +1885,10 @@ tbody th {
     /* The fields of a row stay in one line, however many lines their names need. */
     align-items: end;
 }
+/* At most the chosen number stands in a row. Where the fields would get too narrow, the next ones move down. */
+.filters.is-row.has-rows[class] {
+    grid-template-columns: repeat(auto-fit, minmax(max(150px, calc((100% - (var(--per-row) - 1) * 14px) / var(--per-row) - 1px)), 1fr));
+}
 .filter-panel > summary {
     display: none;
 }
@@ -1909,44 +2032,6 @@ tbody th {
     color: var(--text-muted);
     margin-bottom: 6px;
     font-size: 15px;
-}
-.swatches {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-.swatch {
-    gap: 10px;
-    min-height: 46px;
-    padding: 6px 16px 6px 8px;
-    border: 1px solid var(--border);
-    border-radius: 99px;
-    cursor: pointer;
-}
-.swatch.is-text {
-    --radio-gap: 0px;
-    gap: 0;
-    padding: 6px 18px;
-}
-/* The border shows the choice. A mark would only repeat it. */
-.swatch.is-text::part(checkmark) {
-    display: none;
-}
-.swatch input {
-    position: absolute;
-    opacity: 0;
-}
-.swatch i {
-    width: 30px;
-    height: 30px;
-    border-radius: 99px;
-    box-shadow: inset 0 0 0 1px #0003;
-}
-.swatch[is-checked] {
-    border-color: var(--main-text);
-    box-shadow: inset 0 0 0 1px var(--main-text);
-    background: var(--main-soft);
 }
 .block-product-description .container {
     display: grid;
@@ -2779,6 +2864,10 @@ tbody th {
     .footer-bottom {
         flex-direction: column;
     }
+    .site-header {
+        --logo-width: 170px;
+        --logo-height: 40px;
+    }
     .site-header .logo,
     .site-header .logo-name {
         min-width: 0;
@@ -2875,7 +2964,7 @@ body > main {
 @media print {
     body > :not(main),
     .breadcrumbs,
-    .comparison-link,
+    .comparison-bar,
     .buttons,
     .chips,
     .form-step .step-buttons,

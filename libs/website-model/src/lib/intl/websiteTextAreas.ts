@@ -42,7 +42,7 @@ export const websiteTextAreas: readonly IWebsiteTextArea[] = Object.freeze([
         ],
     },
     { id: 'finder', name: 'Find, compare and save', intl: ['wishlist', 'productComparison', 'productFinder'] },
-    { id: 'sites', name: 'Sites and appointments', intl: ['sites', 'siteHours', 'siteFinder', 'location', 'map', 'contactWays'] },
+    { id: 'sites', name: 'Sites and appointments', intl: ['quickFacts', 'sites', 'siteHours', 'siteFinder', 'location', 'map', 'contactWays'] },
     { id: 'enquiry', name: 'Enquiries', intl: ['enquiry', 'form', 'costCalculator'] },
     { id: 'consent', name: 'Consent and videos', intl: ['consent', 'video'] },
     { id: 'content', name: 'Projects, guide and reviews', intl: ['projects', 'projectDetails', 'guide', 'reviews', 'comparisonTable'] },

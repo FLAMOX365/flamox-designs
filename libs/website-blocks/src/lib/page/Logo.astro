@@ -1,0 +1,29 @@
+---
+import { formatLabel } from '@flamox365/website-model';
+import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { imageAttributes } from '../context/imageAttributes.js';
+
+/** The logo or the name of the organization, the same in the header and in the footer. It leads to the home page. */
+interface Props {
+    readonly context: WebsiteContext;
+    /** Loads the logo right away. */
+    readonly eager?: boolean;
+}
+
+const { context, eager = false } = Astro.props;
+const { brandName, intl } = context;
+const { logo, logoImage, logoDarkImage } = context.website.globals.header.properties;
+const find = async (id: string) => (id ? context.image(id) : undefined);
+const [light, dark] = logo !== 'name' ? await Promise.all([find(logoImage), find(logoDarkImage)]) : [];
+const picture = light ?? dark;
+---
+
+<a class="logo" href={context.href('home')} aria-label={formatLabel(intl.header.homePage, brandName)}>
+    {picture && (
+        <span class:list={['logo-picture', light && dark && 'has-dark']}>
+            <img {...imageAttributes(picture, { alt: '', eager, space: 'tile' })} />
+            {light && dark && <img class="for-dark" {...imageAttributes(dark, { alt: '', eager, space: 'tile' })} />}
+        </span>
+    )}
+    {(!picture || logo === 'both') && <span class:list={['logo-name', brandName.length > 32 && 'is-long']}>{brandName}</span>}
+</a>

@@ -7,7 +7,7 @@ import { WebsiteTarget } from '../routes/WebsiteTarget.js';
 // #endregion
 
 /**
- * The destination of a button or link.
+ * The destination of a button or link, which can also be an address of its own.
  *
  * @public
  */
@@ -31,7 +31,7 @@ export class TargetField extends Field<string> {
     // #region Properties
 
     public get schema(): z.ZodType<string> {
-        return WebsiteTarget.schema;
+        return WebsiteTarget.linkSchema;
     }
 
     // #endregion

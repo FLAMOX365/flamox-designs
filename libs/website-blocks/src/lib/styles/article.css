@@ -436,6 +436,10 @@
     }
 }
 @media (max-width: 800px) {
+    /* The buttons stay beside the logo, only the search field takes the next row. */
+    .site-header .logo {
+        flex: 1 1 0;
+    }
     .block-hero {
         display: flex;
         flex-direction: column;

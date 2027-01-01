@@ -66,6 +66,18 @@ describe('WebsiteRoutes', () => {
         expect(['booking', 'phone', 'email'].map((target) => complete.href(target, company))).toEqual(['/termin', 'tel:03012345', 'mailto:info@example.com']);
     });
 
+    it('leads to a complete address of its own and to nothing else', () => {
+        const routes = new WebsiteRoutes(website, { parameters: { vorschau: '1' } });
+        const addresses = ['https://example.com/a?b=c', 'www.example.com', '', 'javascript:alert(1)', 'products'];
+        expect(addresses.map((address) => routes.href(WebsiteTarget.link(address)))).toEqual([
+            'https://example.com/a?b=c',
+            'https://www.example.com/',
+            undefined,
+            undefined,
+            undefined,
+        ]);
+    });
+
     it.each(['https://example.com', '//example.com', 'javascript:alert(1)', '../anmelden', ''])('ignores the free address "%s"', (target) => {
         expect(new WebsiteRoutes(website).href(target)).toBeUndefined();
     });

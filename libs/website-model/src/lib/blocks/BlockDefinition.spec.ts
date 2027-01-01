@@ -65,4 +65,10 @@ describe('BlockDefinition', () => {
         expect(field.availability({ measure: false }, website()).available).toBe(false);
         expect(field.availability({ measure: true }, website()).available).toBe(true);
     });
+
+    it('offers the logo only while the header shows one', () => {
+        const { logoImage } = blockDefinitions.header.fields;
+        const shownWith = ['sign', 'both', 'name'].filter((logo) => logoImage.availability({ logo }, website()).available);
+        expect(shownWith).toEqual(['sign', 'both']);
+    });
 });

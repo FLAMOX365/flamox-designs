@@ -6,6 +6,7 @@ import type { WebsiteContext } from '../context/WebsiteContext.js';
 import { WebsiteNavigation } from '../context/WebsiteNavigation.js';
 import { blockMarkers } from '../context/blockMarkers.js';
 import { shortList } from '../context/shortList.js';
+import Logo from './Logo.astro';
 
 /** Contact, opening hours and legal links. */
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 const { context } = Astro.props;
 const { intl } = context;
 const { company, sites } = context;
-const { header, footer, consent } = context.website.globals;
+const { footer, consent } = context.website.globals;
 const { properties } = footer;
 const navigation = new WebsiteNavigation(context);
 const groups = properties.columns === 'own' ? navigation.groups(properties.groups) : [];
@@ -47,18 +48,7 @@ const legal = navigation.links(['imprint', 'privacy']);
 <footer class="site-footer" {...blockMarkers(footer, context)}>
     <div class="container">
         <div class="footer-company">
-            <a
-                class:list={['logo', header.properties.logo === 'plate' && 'is-plate']}
-                href={context.href('home')}
-                aria-label={formatLabel(intl.header.homePage, company.name)}
-            >
-                {header.properties.logo !== 'plate' && (
-                    <span class="logo-mark">
-                        <mosaik-icon class="icon" icon="flame" aria-hidden="true" />
-                    </span>
-                )}
-                <span class="logo-name">{company.name}</span>
-            </a>
+            <Logo {context} />
             <p>{properties.lead}</p>
             <div class="link-list">
                 {phoneHref && (
@@ -163,7 +153,7 @@ const legal = navigation.links(['imprint', 'privacy']);
         </div>
     )}
     <div class="container footer-bottom">
-        <p>{awards.length > 0 ? awards.map((award) => award.name).join(', ') : `© ${context.today.slice(0, 4)} ${company.name}`}</p>
+        <p>{awards.length > 0 ? awards.map((award) => award.name).join(', ') : `© ${context.today.slice(0, 4)} ${context.brandName}`}</p>
         <p>
             {legal.map((link) => (
                 <a href={link.href}>{link.label}</a>

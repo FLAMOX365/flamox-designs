@@ -28,7 +28,11 @@ export class ProductListingIntl extends ElementIntlBase {
     public byPrice = 'By price';
     public compare = 'Compare';
     /** `{0}` is the number of chosen products. */
-    public viewComparison = 'View comparison ({0})';
+    public viewComparison = 'Compare ({0})';
+    /** `{0}` is the number of chosen products, `{1}` the most that can be compared. */
+    public chosen = '{0} of {1} chosen';
+    public chooseAnother = 'Tick one more to compare.';
+    public clearComparison = 'Clear selection';
     public pages = 'Pages';
     /** `{0}` is the current page, `{1}` the number of pages. */
     public page = 'Page {0} of {1}';

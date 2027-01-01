@@ -1,5 +1,6 @@
 // #region Imports
 
+import { sentences } from './sentences.js';
 import { isHeading, withoutBullet, type TextPart } from './textParts.js';
 
 // #endregion
@@ -79,12 +80,9 @@ function readLines(lines: readonly string[]): TextPart {
 function divide(text: string, language: string): readonly [beginning: string, rest: string] {
     if (text.length <= maximumIntroduction) return [text, ''];
     let end = 0;
-    for (const { index, segment } of new Intl.Segmenter(language, { granularity: 'sentence' }).segment(text)) {
-        const next = index + segment.length;
-        // An abbreviation such as `z. B.` does not end a sentence.
-        if (!/[\p{L}\p{N}%)]{3,}[.!?]["“”»)]*\s*$/u.test(segment)) continue;
-        if (end > 0 && next > maximumIntroduction) break;
-        end = next;
+    for (const { length } of sentences(text, language)) {
+        if (end > 0 && end + length > maximumIntroduction) break;
+        end += length;
     }
-    return end === 0 ? [text, ''] : [text.slice(0, end).trim(), text.slice(end).trim()];
+    return [text.slice(0, end).trim(), text.slice(end).trim()];
 }

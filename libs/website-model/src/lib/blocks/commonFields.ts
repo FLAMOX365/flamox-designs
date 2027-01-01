@@ -3,6 +3,7 @@
 import { ChoiceField } from '../fields/ChoiceField.js';
 import { CollectionField } from '../fields/CollectionField.js';
 import { ImageField } from '../fields/ImageField.js';
+import type { ImagePlace } from '../fields/ImagePlace.js';
 import { SwitchField } from '../fields/SwitchField.js';
 import { TargetField } from '../fields/TargetField.js';
 import { TargetListField } from '../fields/TargetListField.js';
@@ -15,7 +16,7 @@ export const title = (value: string) => new TextField({ label: 'Heading', maxLen
 export const lead = (value: string, label = 'Text below', maxLength = 240) => new TextField({ label, maxLength, multiline: true, value });
 export const longText = (value: string) => new TextField({ label: 'Text', maxLength: 3000, multiline: true, value });
 export const toggle = (label: string, value: boolean, hint?: string) => new SwitchField({ label, value, hint });
-export const image = (value: string, label = 'Image') => new ImageField({ label, value });
+export const image = (value: string, place: ImagePlace, label = 'Image') => new ImageField({ label, value, place });
 export const actionLabel = (label: string, value = '') => new TextField({ label, maxLength: 40, value, hint: 'Without text, no button appears.' });
 export const actionTarget = (value: string, label = 'Button target') => new TargetField({ label, value });
 

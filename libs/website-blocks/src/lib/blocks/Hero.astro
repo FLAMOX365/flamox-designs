@@ -13,7 +13,21 @@ const { properties } = block;
 const image = properties.background === 'image' ? await context.image(properties.image) : undefined;
 const tone = { image: undefined, color: 'tone-main', gradient: 'tone-main is-gradient' }[properties.background];
 const noteHref = image && properties.imageNote && context.href(properties.imageNoteTarget);
-const facts = properties.quickFacts ? context.company.quickFacts.map((fact) => ({ ...fact, href: fact.target && context.href(fact.target) })) : [];
+const { quickFacts } = context.intl;
+/* Own words of the organization replace the labels, so a fact only brings the texts that no label can know. */
+const labels = {
+    clock: { title: quickFacts.open, text: '' },
+    call: { title: quickFacts.call, text: '' },
+    calendarDay: { title: quickFacts.advice, text: quickFacts.book },
+};
+const facts = properties.quickFacts
+    ? context.company.quickFacts.map(({ icon, title, text, target }) => ({
+          icon,
+          title: title || labels[icon].title,
+          text: text || labels[icon].text,
+          href: target && context.href(target),
+      }))
+    : [];
 const moreHref = properties.moreLabel && context.href(properties.moreTarget);
 const actionHref = properties.actionLabel && context.href(properties.actionTarget);
 const secondHref = properties.secondActionLabel && context.href(properties.secondActionTarget);
