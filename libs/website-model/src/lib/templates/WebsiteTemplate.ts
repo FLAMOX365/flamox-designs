@@ -16,7 +16,8 @@ import { WebsiteBuilder } from './WebsiteBuilder.js';
  * @public
  */
 export interface ITemplateOptions {
-    readonly companyName: string;
+    /** @deprecated The website writes the titles of its pages itself, so a template no longer needs the name. */
+    readonly companyName?: string;
     readonly references?: IWebsiteReferences;
     /** Keeps a look the user already chose. */
     readonly settings?: Partial<IWebsiteSettings>;
@@ -60,7 +61,7 @@ export abstract class WebsiteTemplate {
 
     /** Creates a complete website that the user can change afterwards. */
     public create(options: ITemplateOptions): IWebsite {
-        const builder = new WebsiteBuilder(options.companyName, options.references, options.createId, options.texts);
+        const builder = new WebsiteBuilder(options.references, options.createId, options.texts);
         const globals = this.globals(builder);
         return {
             version: 1,

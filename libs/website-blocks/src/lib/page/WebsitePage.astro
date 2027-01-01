@@ -2,6 +2,8 @@
 import { visitParameters, WebsiteTheme } from '@flamox365/website-model';
 import { browserLabels } from '../context/browserLabels.js';
 import type { WebsiteContext } from '../context/WebsiteContext.js';
+import { shareHead } from '../context/shareHead.js';
+import { StructuredData } from '../context/StructuredData.js';
 import { websiteIcon } from '../context/websiteIcon.js';
 import Block from './Block.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
@@ -32,7 +34,10 @@ const isListPage = page.id === 'products' && visit.listPage > 1 && !text && !Obj
 const listPage: Record<string, string> = isListPage ? { [visitParameters.listPage]: String(visit.listPage) } : {};
 const address = routes.page(page.id, visit.recordId, listPage);
 const canonical = origin && address && !context.editing ? new URL(address, origin).href : undefined;
-const shared = canonical ? await context.shareImage() : undefined;
+const isHome = page.kind === 'home';
+const { properties, image } = await shareHead(context, origin ?? Astro.url.origin, canonical);
+/* The designer shows what applies without own words. */
+const suggestion = context.editing && JSON.stringify(await context.suggestSearch());
 const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.id !== 'home';
 ---
 
@@ -43,17 +48,18 @@ const showsBreadcrumbs = website.globals.header.properties.breadcrumbs && page.i
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{context.title}</title>
         <meta name="description" content={context.description} />
+        <meta name="robots" content={context.isInSearch ? 'max-image-preview:large' : 'noindex'} />
+        {isHome && website.search?.googleVerification && <meta name="google-site-verification" content={website.search.googleVerification} />}
+        {isHome && website.search?.bingVerification && <meta name="msvalidate.01" content={website.search.bingVerification} />}
+        <meta name="theme-color" content={theme.variables['main']} />
         <link rel="icon" type="image/svg+xml" href={websiteIcon(settings)} />
         {canonical && <link rel="canonical" href={canonical} />}
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={context.title} />
-        <meta property="og:description" content={context.description} />
-        <meta property="og:site_name" content={context.company.name} />
-        {canonical && <meta property="og:url" content={canonical} />}
-        {shared && <meta property="og:image" content={new URL(shared.src, origin).href} />}
-        {shared?.alt && <meta property="og:image:alt" content={shared.alt} />}
-        {shared && <meta name="twitter:card" content="summary_large_image" />}
-        {context.editing && <meta name="robots" content="noindex" />}
+        {properties.map(([property, content]) => (
+            <meta {property} {content} />
+        ))}
+        {suggestion && <meta name="website-suggestion" content={suggestion} />}
+        {image && <meta name="twitter:card" content="summary_large_image" />}
+        {canonical && context.isInSearch && <script is:inline type="application/ld+json" set:html={new StructuredData(context, canonical).json} />}
         {styleSheets(settings.design, theme.webFonts).map((href) => (
             <link rel="stylesheet" {href} />
         ))}

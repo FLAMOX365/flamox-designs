@@ -1,6 +1,7 @@
 // #region Imports
 
 import type { IWebsiteSettings } from '@flamox365/website-model';
+import { reiconFlame } from '@pixel-brewery/mosaik-icons/reicon';
 import { describe, expect, it } from 'vitest';
 import { websiteIcon } from './websiteIcon.js';
 
@@ -13,5 +14,7 @@ describe('websiteIcon', () => {
         expect(type).toBe('data:image/svg+xml');
         expect(decodeURIComponent(drawing)).toContain('fill="#355641"');
         expect(decodeURIComponent(drawing)).not.toContain('currentColor');
+        const [, flame = ''] = / d="([^"]+)"/u.exec(reiconFlame.body) ?? [];
+        expect(decodeURIComponent(drawing)).toContain(flame);
     });
 });

@@ -123,6 +123,8 @@ export const sampleData: IWebsiteData = {
                 { days: 'Sunday', time: 'Closed' },
             ],
             openingHoursShort: 'Mon–Fri 10–18 · Sat 10–14',
+            openingTimes: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, from: '10:00', to: '18:00' })).concat({ weekday: 6, from: '10:00', to: '14:00' }),
+            country: 'DE',
             personId: 'jana',
             description: 'Wood stoves, storage stoves and a cooking place stand on two floors. Four of them burn every Saturday.',
             images: [

@@ -32,9 +32,11 @@ export interface IPage {
     readonly slug: string;
     readonly enabled: boolean;
     readonly inMenu: boolean;
-    /** Title and description for search engines. */
+    /** Title and description for search engines. The website writes a fitting one in place of an empty text. */
     readonly title: string;
     readonly description: string;
+    /** Turn it off to keep the page out of search engines. Everybody with the address can still open it. */
+    readonly inSearch?: boolean;
     /** The image others see when they share the page. Without one the website picks a fitting image. */
     readonly image?: string;
     readonly blocks: readonly IBlock[];
@@ -46,6 +48,20 @@ export interface IPage {
  * @public
  */
 export type GlobalBlocks = { readonly [TType in GlobalBlockType]: IBlock<TType> };
+
+/**
+ * How search engines treat the whole website.
+ *
+ * @public
+ */
+export interface IWebsiteSearch {
+    /** Turn it off to keep the whole website out of search engines. */
+    readonly enabled?: boolean;
+    /** The code with which Google Search Console confirms the owner of the website. */
+    readonly googleVerification?: string;
+    /** The code with which Bing Webmaster Tools confirm the owner of the website. */
+    readonly bingVerification?: string;
+}
 
 /**
  * A complete website as the designer stores it.
@@ -60,6 +76,7 @@ export interface IWebsite {
     readonly settings: IWebsiteSettings;
     readonly globals: GlobalBlocks;
     readonly pages: readonly IPage[];
+    readonly search?: IWebsiteSearch;
     /** Own words for texts of the website itself. The key is a `WebsiteLabel`, for example `enquiry.send`; a missing or blank one keeps the usual words. */
     readonly texts?: Readonly<Record<string, string>>;
 }

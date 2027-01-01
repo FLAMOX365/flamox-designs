@@ -18,6 +18,7 @@ import type {
 } from '@flamox365/website-model';
 import {
     blockDefinition,
+    isInSearch,
     pageDefinitions,
     ReferenceField,
     WebsiteIntl,
@@ -26,6 +27,7 @@ import {
     type ReferenceSource,
 } from '@flamox365/website-model';
 import { starterPictures } from '../assets/starterImageUrls.js';
+import { SearchTexts, type WebsiteRecord } from './SearchTexts.js';
 import { WebsiteTexts } from './WebsiteTexts.js';
 
 // #endregion
@@ -59,8 +61,6 @@ export interface IWebsiteContextOptions {
     readonly intl?: WebsiteIntl;
 }
 
-type WebsiteRecord = IProduct | ISite | IProject | IPost;
-
 /**
  * Everything the blocks of one page can use.
  *
@@ -82,6 +82,7 @@ export class WebsiteContext {
     public readonly sites: readonly ISite[];
     private readonly _pictures: Readonly<Partial<Record<string, IImage>>>;
     private readonly _record: WebsiteRecord | undefined;
+    private readonly _search: SearchTexts;
 
     // #endregion
 
@@ -101,6 +102,7 @@ export class WebsiteContext {
         this.categories = categories;
         this.sites = sites;
         this._record = record;
+        this._search = new SearchTexts(this, record);
     }
 
     // #endregion
@@ -127,15 +129,24 @@ export class WebsiteContext {
 
     /** The title for browsers and search engines. */
     public get title(): string {
-        return this._record ? `${this._record.name} | ${this.company.name}` : this.page.title;
+        return this._search.title;
     }
 
     /** The description for search engines. */
     public get description(): string {
-        const own = this._record && 'description' in this._record ? this._record.description : undefined;
-        const text = (own || this.page.description).replace(/\s+/gu, ' ').trim();
-        // A search result that ends inside of a word looks broken.
-        return text.length > maximumDescription ? `${text.slice(0, maximumDescription).replace(/\s+\S*$/u, '')} …` : text;
+        return this._search.description;
+    }
+
+    /** What title, description and picture are as long as the organization chooses nothing itself. */
+    public async suggestSearch(): Promise<{ readonly title: string; readonly description: string; readonly image?: string }> {
+        const { suggestedTitle: title, suggestedDescription: description } = this._search;
+        const image = await this.shareImage(false);
+        return { title, description, ...(image && { image: image.src }) };
+    }
+
+    /** Tells whether search engines may show the page. They never see what the designer shows. */
+    public get isInSearch(): boolean {
+        return !this.editing && isInSearch(this.website, this.page);
     }
 
     /** The product of a product page. */
@@ -218,11 +229,11 @@ export class WebsiteContext {
     }
 
     /** The image others see when they share the page: that of the record, the chosen one, the first of the page or that of the home page. */
-    public async shareImage(): Promise<IImage | undefined> {
+    public async shareImage(hasChoice = true): Promise<IImage | undefined> {
         if (this._record?.image && isPhoto(this._record.image)) return this._record.image;
         const home = this.website.pages.find(({ kind }) => kind === 'home');
         const candidates = [this.page, home].flatMap((page) => [
-            page?.image,
+            hasChoice || page !== this.page ? page?.image : undefined,
             ...(page?.blocks.filter((block) => block.enabled) ?? []).flatMap((block) => Object.values(block.properties)),
         ]);
         for (const id of candidates) {
@@ -260,10 +271,7 @@ export class WebsiteContext {
     // #endregion
 }
 
-/** Search engines show about this many letters of a description. */
-const maximumDescription = 160;
-
 /** Other services cannot show drawings. */
 function isPhoto({ src }: IImage): boolean {
-    return /^(?:https:|\/)/u.test(src) && !/\.svg(?:$|\?)/u.test(src);
+    return /^(?:https?:|\/)/u.test(src) && !/\.svg(?:$|\?)/u.test(src);
 }

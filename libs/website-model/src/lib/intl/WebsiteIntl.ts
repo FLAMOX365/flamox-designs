@@ -34,6 +34,7 @@ import { ProjectDetailsIntl } from './ProjectDetailsIntl.js';
 import { ProjectsIntl } from './ProjectsIntl.js';
 import { RangeIntl } from './RangeIntl.js';
 import { ReviewsIntl } from './ReviewsIntl.js';
+import { SearchIntl } from './SearchIntl.js';
 import { SiteExhibitionIntl } from './SiteExhibitionIntl.js';
 import { SiteFinderIntl } from './SiteFinderIntl.js';
 import { SiteHoursIntl } from './SiteHoursIntl.js';
@@ -89,6 +90,7 @@ export class WebsiteIntl extends IntlCollection {
     public readonly comparisonTable = new ComparisonTableIntl();
     public readonly pictures = new PicturesIntl();
     public readonly messages = new MessagesIntl();
+    public readonly search = new SearchIntl();
     public readonly emptyBlock = new EmptyBlockIntl();
 
     // #endregion

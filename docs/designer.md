@@ -22,13 +22,14 @@ The website renders the current draft with `editing: { parentOrigin }`. Blocks t
 
 Both sides exchange messages with `postMessage`. Read them with `parsePreviewMessage` and check source and origin first.
 
-| Message                  | Direction          | Purpose                                                               |
-| ------------------------ | ------------------ | --------------------------------------------------------------------- |
-| `website-preview:ready`  | Website → designer | The page is complete                                                  |
-| `website-preview:select` | Website → designer | The user clicked a block                                              |
-| `website-preview:mark`   | Designer → website | Highlights a block and scrolls to it on request                       |
-| `website-preview:load`   | Designer → website | Shows an address with the current draft and keeps the scroll position |
-| `website-preview:names`  | Designer → website | The name of every kind of block in the language of the user           |
+| Message                  | Direction          | Purpose                                                                                                                            |
+| ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `website-preview:ready`  | Website → designer | The page is complete                                                                                                               |
+| `website-preview:select` | Website → designer | The user clicked a block                                                                                                           |
+| `website-preview:mark`   | Designer → website | Highlights a block and scrolls to it on request                                                                                    |
+| `website-preview:load`   | Designer → website | Shows an address with the current draft and keeps the scroll position                                                              |
+| `website-preview:search` | Website → designer | Title, description and picture of the page for search engines and shared links, and as `suggestion` what applies without own words |
+| `website-preview:names`  | Designer → website | The name of every kind of block in the language of the user                                                                        |
 
 The frame around a block shows its name. Answer every `ready` with `names`, for example `{ projects: 'Kundenprojekte' }`; without them the English names appear.
 

@@ -7,7 +7,7 @@ import type { IWebsiteReferences } from '../fields/IWebsiteReferences.js';
 import type { MissingContent } from '../fields/MissingContent.js';
 import type { StarterTexts } from '../templates/StarterTexts.js';
 import { websiteSettingsSchema } from '../theme/IWebsiteSettings.js';
-import type { IBlock, IPage, IWebsite } from './IWebsite.js';
+import type { IBlock, IPage, IWebsite, IWebsiteSearch } from './IWebsite.js';
 import { pageDefinitions } from './pageDefinitions.js';
 
 // #endregion
@@ -16,6 +16,16 @@ const maximumPages = 80;
 const maximumBlocks = 40;
 const maximumTexts = 400;
 const identifier = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,79}$/u);
+const verification = z
+    .string()
+    .regex(/^[\w-]*$/u)
+    .max(120)
+    .optional();
+const search: z.ZodType<IWebsiteSearch> = z.object({
+    enabled: z.boolean().optional(),
+    googleVerification: verification,
+    bingVerification: verification,
+});
 const slug = z
     .string()
     .regex(/^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/u)
@@ -59,11 +69,12 @@ export class WebsiteFormat {
 
     /**
      * Reads a stored website and fills settings and sections that did not exist yet when it was saved. Such a section starts turned off.
+     * Titles and descriptions that an older template wrote become empty, because the website now writes better ones itself.
      *
      * @throws A ZodError that names every invalid value.
      */
     public parse(value: unknown): IWebsite {
-        return this._schema.parse(this.withNewSections(value));
+        return this.withoutStarterSearch(this._schema.parse(this.withNewSections(value)));
     }
 
     /**
@@ -110,6 +121,20 @@ export class WebsiteFormat {
         return { ...(value as IWebsite), pages: (pages as readonly IPage[]).map(complete) };
     }
 
+    /** An older template gave every page the title `Name | Company` and the same description for everybody. */
+    private withoutStarterSearch(website: IWebsite): IWebsite {
+        const company = (page: IPage) => (page.title.startsWith(`${page.name} | `) ? page.title.slice(page.name.length + 3) : undefined);
+        const companies = website.pages.map(company);
+        const isStarter = (name: string | undefined) => name !== undefined && companies.filter((other) => other === name).length > 2;
+        const pages = website.pages.map((page) => {
+            const initial = pageDefinitions.find(({ id }) => id === page.id)?.description;
+            const title = isStarter(company(page)) ? '' : page.title;
+            const description = initial && [initial, this._texts[initial]].includes(page.description) ? '' : page.description;
+            return title === page.title && description === page.description ? page : { ...page, title, description };
+        });
+        return { ...website, pages };
+    }
+
     private createSchema(): z.ZodType<IWebsite> {
         const blockSchemas = Object.fromEntries(
             (Object.keys(blockDefinitions) as BlockType[]).map((type) => [
@@ -127,6 +152,7 @@ export class WebsiteFormat {
             inMenu: z.boolean(),
             title: z.string().max(70),
             description: z.string().max(160),
+            inSearch: z.boolean().optional(),
             image: z.string().max(80).optional(),
             blocks: z.array(z.discriminatedUnion('type', [first, ...rest])).max(maximumBlocks),
         });
@@ -142,6 +168,7 @@ export class WebsiteFormat {
                     consent: blockSchemas.consent,
                 }),
                 pages: z.array(page).min(1).max(maximumPages),
+                search: search.optional(),
                 texts: z
                     .record(z.string().max(200), z.string().max(400))
                     .refine((texts) => Object.keys(texts).length <= maximumTexts, 'There are too many own texts.')

@@ -102,6 +102,26 @@ class Preview {
     private ready(): void {
         this.mark(this._selectedBlockId, false);
         this.send({ type: 'website-preview:ready' });
+        const read = (name: string) => document.querySelector<HTMLMetaElement>(`meta[${name}]`)?.content;
+        const image = read('property="og:image"');
+        const suggestion = JSON.parse(read('name="website-suggestion"') ?? '{}') as { title?: string; description?: string; image?: string };
+        this.send({
+            type: 'website-preview:search',
+            title: document.title,
+            description: read('name="description"') ?? '',
+            image: image === undefined ? undefined : this.addressOf(image),
+            suggestion: {
+                title: suggestion.title ?? '',
+                description: suggestion.description ?? '',
+                image: suggestion.image === undefined ? undefined : this.addressOf(suggestion.image),
+            },
+        });
+    }
+
+    /** The published address of a picture always uses https, the preview may run without it. */
+    private addressOf(picture: string): string {
+        const url = new URL(picture, location.href);
+        return url.host === location.host ? `${location.origin}${url.pathname}${url.search}` : url.href;
     }
 
     private receive(event: MessageEvent<unknown>): void {

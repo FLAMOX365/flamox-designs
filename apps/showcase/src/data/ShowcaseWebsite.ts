@@ -39,7 +39,6 @@ export class ShowcaseWebsite {
         const { look } = template;
         const appearance = appearances[parameters['mode'] ?? ''];
         const website = template.create({
-            companyName: sampleData.company.name,
             references: sampleReferences,
             settings: { ...look, design, ...(appearance && { appearance }), ...(parameters['prices'] && { prices: parameters['prices'] === 'on' }) },
             createId: () => `block-${++count}`,

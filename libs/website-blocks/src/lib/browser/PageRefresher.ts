@@ -181,6 +181,13 @@ export class PageRefresher {
 
     private exchangeHead(next: Document): void {
         document.title = next.title;
+        for (const name of ['meta[name="description"]', 'meta[property="og:image"]', 'meta[name="website-suggestion"]']) {
+            const current = document.querySelector(name);
+            const wanted = next.querySelector(name);
+            if (wanted && current) current.replaceWith(document.adoptNode(wanted));
+            else if (wanted) document.head.append(document.adoptNode(wanted));
+            else current?.remove();
+        }
         for (const name of ['theme-mode', 'data-appearance']) document.documentElement.setAttribute(name, next.documentElement.getAttribute(name) ?? 'light');
         const theme = next.querySelector('#website-theme');
         if (theme) document.querySelector('#website-theme')?.replaceWith(document.adoptNode(theme));

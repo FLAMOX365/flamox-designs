@@ -10,7 +10,7 @@ import { WebsiteTarget } from './WebsiteTarget.js';
 
 const template = websiteTemplates[0];
 if (!template) throw new Error('There is no template.');
-const website = template.create({ companyName: 'Ofenhaus Müller' });
+const website = template.create({});
 const without = (id: string): IWebsite => ({ ...website, pages: website.pages.map((page) => (page.id === id ? { ...page, enabled: false } : page)) });
 const resolve = (routes: WebsiteRoutes, address: string) => routes.resolve(new URL(address, 'https://example.com'));
 
