@@ -6,7 +6,7 @@ import { WebsiteVisit } from './WebsiteVisit.js';
 
 // #endregion
 
-const page = websiteTemplates[0]?.create({ companyName: 'Ofenhaus Müller' }).pages[0];
+const page = websiteTemplates[0]?.create({}).pages[0];
 if (!page) throw new Error('There is no page.');
 const visit = (parameters: string) => new WebsiteVisit(page, '', new URLSearchParams(parameters));
 

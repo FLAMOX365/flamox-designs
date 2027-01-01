@@ -18,6 +18,7 @@ export interface IFreePageOptions {
     readonly name: string;
     /** The address below the website. */
     readonly slug: string;
+    /** The description for search engines. */
     readonly description: string;
     readonly inMenu?: boolean;
     readonly blocks: readonly IBlock[];
@@ -31,7 +32,6 @@ export interface IFreePageOptions {
 export class WebsiteBuilder {
     // #region Fields
 
-    private readonly _companyName: string;
     private readonly _references: IWebsiteReferences;
     private readonly _createId: () => string;
     private readonly _texts: StarterTexts;
@@ -40,13 +40,7 @@ export class WebsiteBuilder {
 
     // #region Ctor
 
-    constructor(
-        companyName: string,
-        references: IWebsiteReferences = {},
-        createId: () => string = () => globalThis.crypto.randomUUID(),
-        texts: StarterTexts = {},
-    ) {
-        this._companyName = companyName;
+    constructor(references: IWebsiteReferences = {}, createId: () => string = () => globalThis.crypto.randomUUID(), texts: StarterTexts = {}) {
         this._references = references;
         this._createId = createId;
         this._texts = texts;
@@ -72,7 +66,7 @@ export class WebsiteBuilder {
     public standardPages(home: readonly IBlock[], service: readonly IBlock[], disabled: readonly string[] = []): IPage[] {
         return pageDefinitions.map((definition) => {
             const blocks = definition.id === 'home' ? home : definition.id === 'service' ? service : this.sections(definition);
-            return { ...this.page(definition, blocks), enabled: !disabled.includes(definition.id) };
+            return { ...this.page({ ...definition, description: '' }, blocks), enabled: !disabled.includes(definition.id) };
         });
     }
 
@@ -100,7 +94,7 @@ export class WebsiteBuilder {
             slug: this._texts[`/${definition.slug}`]?.slice(1) ?? definition.slug,
             enabled: true,
             inMenu: definition.inMenu,
-            title: `${name} | ${this._companyName}`.slice(0, 70),
+            title: '',
             description: this._texts[definition.description] ?? definition.description,
             blocks,
         };

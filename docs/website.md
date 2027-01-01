@@ -43,7 +43,11 @@ if (!context) return new Response(null, { status: 404 });
 - `WebsiteFormat` checks a stored website completely and adds settings that did not exist when it was saved.
 - `WebsiteRoutes` translates between destinations and addresses. Without `bookingUrl` no booking button appears, without `enquiryUrl` no form, without `postcodeUrl` no button for the location. `references` are the records of the organization, for example from `websiteReferences(data)`: with them, a page without anything to show disappears from menus and links and answers with status 404 until there is a record.
 - `WebsiteContext.load` returns nothing when a record does not exist or the page is blank. Answer with status 404 then.
-- The slot `head` of `WebsitePage` accepts additional elements, for example the icon of the browser tab.
+- The slot `head` of `WebsitePage` accepts additional elements, for example PNG icons. The package itself draws the icon of the browser tab as SVG. `drawWebsiteIcon` returns the same drawing in any size, so that the application can convert it.
+- `website.search` and `page.inSearch` decide whether search engines may show the website or a single page. `isInSearch` combines both, for example for a sitemap. The codes `googleVerification` and `bingVerification` appear on the home page.
+- A page without its own title or description gets both from its name, its first introduction, the places and the name of the organization. Pages of single records always use the record.
+- With an `origin` every page for search engines contains JSON-LD. The optional fields `openingTimes`, `country`, `mapUrl`, `publishedOn` and `updatedOn` of the records make it more complete. A product only appears there with a visible price.
+- `image.shareSrc` names a JPEG with 1200 × 630 pixels for shared links, because not every messenger shows WebP.
 
 ## Own words
 

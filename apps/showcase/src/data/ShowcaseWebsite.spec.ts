@@ -131,6 +131,25 @@ describe('WebsitePage', () => {
         expect(await render(withoutPosts as WebsiteContext, url)).not.toContain('block-guide');
     });
 
+    it('describes sites, products and articles to search engines', async () => {
+        const entries = async (path: string) => {
+            const { url, context } = await load(path);
+            const [, json = '{}'] = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/u.exec(await render(context, url)) ?? [];
+            return (JSON.parse(json) as { '@graph'?: readonly Record<string, unknown>[] })['@graph'] ?? [];
+        };
+        const types = (graph: readonly Record<string, unknown>[]) => graph.map((entry) => entry['@type']);
+        const home = await entries('/studio/stage');
+        expect(types(home)).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'HomeGoodsStore']));
+        expect(home.find((entry) => entry['@type'] === 'HomeGoodsStore')).toMatchObject({
+            address: { addressLocality: 'Sampletown', addressCountry: 'DE' },
+            openingHoursSpecification: expect.arrayContaining([expect.objectContaining({ opens: '10:00', closes: '18:00' })]) as unknown,
+        });
+        expect(types(await entries('/studio/stage/stoves/alva?prices=on'))).toEqual(expect.arrayContaining(['Product', 'BreadcrumbList']));
+        // Search engines reject a product without a price.
+        expect(types(await entries('/studio/stage/stoves/alva?prices=off'))).not.toContain('Product');
+        expect(await entries('/studio/stage?preview=1')).toEqual([]);
+    });
+
     it('shows prices only when the website asks for them', async () => {
         const path = '/studio/stage/stoves/alva';
         const shown = await load(`${path}?prices=on`);

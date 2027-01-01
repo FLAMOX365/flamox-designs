@@ -12,6 +12,8 @@ export interface IImage {
     readonly width?: number;
     readonly height?: number;
     readonly srcset?: string;
+    /** A JPEG with 1200 × 630 pixels for links in messengers and social networks. */
+    readonly shareSrc?: string;
 }
 
 /**
@@ -137,10 +139,14 @@ export interface ISite {
     readonly postcode: string;
     /** The place of the address. Without it the name of the site stands behind the postcode. */
     readonly place?: string;
+    /** The country as `DE`. */
+    readonly country?: string;
     readonly phone: string;
     readonly image: IImage;
     readonly openingHours: readonly { readonly days: string; readonly time: string }[];
     readonly openingHoursShort: string;
+    /** The same opening hours for search engines. Monday is 1, Sunday is 7, times are written as `09:30`. */
+    readonly openingTimes?: readonly { readonly weekday: number; readonly from: string; readonly to: string }[];
     readonly personId?: string;
     /** Places nearby in which the organization works. */
     readonly area: readonly string[];
@@ -156,6 +162,10 @@ export interface ISite {
     readonly longitude?: number;
     /** Days or periods on which the site stays closed, as `YYYY-MM-DD`. */
     readonly closingDays?: readonly { readonly name?: string; readonly from: string; readonly to: string }[];
+    /** The entry of the site in a map, for example its Google business profile. */
+    readonly mapUrl?: string;
+    /** The day of the last change as `YYYY-MM-DD`. */
+    readonly updatedOn?: string;
 }
 
 /**
@@ -233,6 +243,9 @@ export interface IPost {
     readonly topic: string;
     /** The day of publication, ready to read. */
     readonly date: string;
+    /** The days of publication and of the last change as `YYYY-MM-DD`. */
+    readonly publishedOn?: string;
+    readonly updatedOn?: string;
     readonly description: string;
     readonly minutes: number;
     readonly image: IImage;

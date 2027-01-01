@@ -5,6 +5,7 @@ import { blockDefinition } from '../blocks/blockDefinitions.js';
 import { websiteTemplates } from '../templates/websiteTemplates.js';
 import { designs } from '@flamox365/design-model';
 import type { IWebsite } from './IWebsite.js';
+import { pageDefinitions } from './pageDefinitions.js';
 import { WebsiteFormat } from './WebsiteFormat.js';
 
 // #endregion
@@ -32,7 +33,7 @@ const format = new WebsiteFormat();
 const create = (template = websiteTemplates[0]) => {
     let count = 0;
     if (!template) throw new Error('There is no template.');
-    return template.create({ companyName: 'Ofenhaus Müller', createId: () => `block-${++count}` });
+    return template.create({ createId: () => `block-${++count}` });
 };
 /** A stored website is plain JSON that somebody could have changed. */
 const changed = (change: (website: IStoredWebsite) => void): unknown => {
@@ -78,11 +79,28 @@ describe('WebsiteFormat', () => {
     });
 
     it('keeps own words for visitor texts and refuses endless ones', () => {
-        const website = websiteTemplates[0]?.create({ companyName: 'Ofenhaus Müller' });
+        const website = websiteTemplates[0]?.create({});
         expect(new WebsiteFormat().parse(website).texts).toBeUndefined();
         const texts = { 'sites.advisor': 'Berät Sie hier' };
         expect(new WebsiteFormat().parse({ ...website, texts }).texts).toEqual(texts);
         expect(() => new WebsiteFormat().parse({ ...website, texts: { Merken: 'x'.repeat(401) } })).toThrow();
+    });
+
+    it('empties the titles and descriptions of older templates but keeps own words', () => {
+        const website = create();
+        const pages = website.pages.map((page, index) => ({
+            ...page,
+            title: index === 1 ? 'Kaminöfen zum Anfassen' : `${page.name} | Ofenhaus Müller`,
+            description: pageDefinitions.find(({ id }) => id === page.id)?.description ?? '',
+        }));
+        const [home, products, ...rest] = new WebsiteFormat().parse({ ...website, pages }).pages;
+        expect([home?.title, home?.description, products?.title, products?.description]).toEqual(['', '', 'Kaminöfen zum Anfassen', '']);
+        expect(rest.some(({ title }) => title)).toBe(false);
+    });
+
+    it('accepts only a plain code to confirm the owner', () => {
+        const withCode = (googleVerification: string) => format.schema.safeParse({ ...create(), search: { googleVerification } }).success;
+        expect([withCode('abc_DEF-123'), withCode('"><script>')]).toEqual([true, false]);
     });
 
     it('names the enabled sections that have nothing to show', () => {

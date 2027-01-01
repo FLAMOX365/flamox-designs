@@ -8,7 +8,7 @@ The package is plain TypeScript with [Zod](https://zod.dev) as its only dependen
 import { WebsiteFormat, websiteTemplates } from '@flamox365/website-model';
 
 const [template] = websiteTemplates;
-const website = template.create({ companyName: 'Sample Stoves' });
+const website = template.create({});
 
 const format = new WebsiteFormat();
 const checked = format.parse(JSON.parse(stored));
